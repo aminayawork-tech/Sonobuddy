@@ -101,7 +101,7 @@ function ArticleList() {
         </div>
       </div>
 
-      <div className="px-4 pt-4 space-y-3">
+      <div className="stagger px-4 pt-4 space-y-3">
         {visibleArticles.length === 0 ? (
           <p className="text-slate-400 text-sm text-center py-12">
             {q ? 'No articles match your search.' : 'No articles yet — check back soon.'}

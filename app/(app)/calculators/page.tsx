@@ -1,5 +1,6 @@
 'use client';
 
+import CountUp from '@/components/CountUp';
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Calculator } from 'lucide-react';
@@ -42,6 +43,8 @@ function CalculatorContent() {
   }, [preselected, openPaywall]);
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [result, setResult] = useState<CalcResult | null>(null);
+  // Bumped on every Calculate tap so the result card replays its entrance.
+  const [calcCount, setCalcCount] = useState(0);
 
   const filtered = useMemo(() => {
     return query ? searchCalculators(query) : calculators;
@@ -92,6 +95,7 @@ function CalculatorContent() {
         break;
     }
     setResult(r);
+    setCalcCount((c) => c + 1);
   }
 
   return (
@@ -131,7 +135,7 @@ function CalculatorContent() {
 
       {/* Calculator list */}
       {!activeCalc && (
-        <div className="px-4 py-4 space-y-3">
+        <div className="stagger px-4 py-4 space-y-3">
           {filtered.map((c) => {
             const locked = !isPremium && !FREE_CALCULATOR_IDS.has(c.id);
             return (
@@ -209,10 +213,10 @@ function CalculatorContent() {
           </button>
 
           {result && result.value !== '—' && (
-            <div className={clsx('mt-4 border rounded-[20px] p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.18)]', RESULT_COLORS[result.color ?? 'blue'])}>
+            <div key={calcCount} className={clsx('result-in mt-4 border rounded-[20px] p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.18)]', RESULT_COLORS[result.color ?? 'blue'])}>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] opacity-60 mb-1">Result</p>
               <p className="text-3xl font-black tracking-tight mb-1">
-                {result.value} <span className="text-lg font-normal opacity-60">{result.unit}</span>
+                <CountUp value={String(result.value)} /> <span className="text-lg font-normal opacity-60">{result.unit}</span>
               </p>
               {result.interpretation && (
                 <p className="text-[14px] font-medium mt-1 leading-snug">{result.interpretation}</p>

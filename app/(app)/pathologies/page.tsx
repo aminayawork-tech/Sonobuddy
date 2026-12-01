@@ -157,7 +157,7 @@ export default function PathologiesPage() {
         <p className="text-xs text-sono-muted">{filtered.length} patholog{filtered.length !== 1 ? 'ies' : 'y'}</p>
       </div>
 
-      <div className="px-4 space-y-3 pb-4">
+      <div className="stagger px-4 space-y-3 pb-4">
         {filtered.length === 0 && (
           <div className="text-center py-12">
             <p className="text-sono-muted text-sm">No pathologies found for &ldquo;{query}&rdquo;</p>

@@ -4,7 +4,7 @@ import { protocols, DIFFICULTY_COLORS, type KeyImage } from '@/data/protocols';
 import Link from 'next/link';
 import Image from 'next/image';
 import clsx from 'clsx';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Clock, Zap, ChevronDown, Copy, Check } from 'lucide-react';
 import ImageLightbox from '@/components/ImageLightbox';
 import PaywallModal from '@/components/PaywallModal';
@@ -17,6 +17,25 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
   const [expandedTemplate, setExpandedTemplate] = useState<number | null>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<KeyImage | null>(null);
+  // Images/report items ticked off during this exam. Kept for the browsing
+  // session (survives switching tabs or screens mid-scan), cleared on Reset.
+  const doneKey = `sb_protocol_done_${id}`;
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    try { setDone(JSON.parse(sessionStorage.getItem(doneKey) ?? '{}')); } catch { /* storage blocked */ }
+  }, [doneKey]);
+  const toggleDone = (key: string) => setDone((prev) => {
+    const next = { ...prev, [key]: !prev[key] };
+    if (!next[key]) delete next[key];
+    try { sessionStorage.setItem(doneKey, JSON.stringify(next)); } catch { /* storage blocked */ }
+    return next;
+  });
+  const resetDone = (prefix: string) => setDone((prev) => {
+    const next = Object.fromEntries(Object.entries(prev).filter(([k]) => !k.startsWith(prefix)));
+    try { sessionStorage.setItem(doneKey, JSON.stringify(next)); } catch { /* storage blocked */ }
+    return next;
+  });
+  const countDone = (prefix: string) => Object.keys(done).filter((k) => k.startsWith(prefix)).length;
   const {
     isPremium, paywallOpen, openPaywall, closePaywall, requestPurchase, requestRestore,
     shareUnlocked, requestShare, requestDiscountPurchase, purchaseError, clearPurchaseError,
@@ -131,7 +150,7 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="px-4 py-4 space-y-3 pb-6">
+      <div key={activeTab} className="stagger px-4 py-4 space-y-3 pb-6">
         {/* Steps Tab */}
         {activeTab === 'steps' && protocol.steps.map((step) => (
           <div key={step.step} className="bg-sono-card border border-sono-border rounded-2xl overflow-hidden">
@@ -163,14 +182,24 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
 
         {/* Images Tab */}
         {activeTab === 'images' && (
-          <div className="space-y-2">
-            <p className="text-xs text-sono-muted mb-3">Required images to document for this exam:</p>
+          <div className="stagger space-y-2">
+            <ChecklistHeader
+              label="Tap each image as you save it:"
+              done={countDone('img-')}
+              total={protocol.keyImages.length}
+              onReset={() => resetDone('img-')}
+            />
             {protocol.keyImages.map((img, i) => (
               <div key={i} className="flex items-center gap-3 bg-sono-card border border-sono-border rounded-xl px-4 py-3">
-                <div className="w-6 h-6 rounded-full bg-green-100 border border-green-200 flex items-center justify-center shrink-0">
-                  <span className="text-[10px] font-bold text-green-700">{i + 1}</span>
-                </div>
-                <p className="text-sm text-slate-700 flex-1">{img.label}</p>
+                <button
+                  type="button"
+                  onClick={() => toggleDone(`img-${i}`)}
+                  aria-pressed={!!done[`img-${i}`]}
+                  className="flex items-center gap-3 flex-1 text-left"
+                >
+                  <CheckCircle checked={!!done[`img-${i}`]} number={i + 1} />
+                  <p className={clsx('text-sm flex-1 transition-colors', done[`img-${i}`] ? 'text-slate-400 line-through decoration-slate-300' : 'text-slate-700')}>{img.label}</p>
+                </button>
                 {img.src && (
                   <button
                     onClick={() => setLightbox(img)}
@@ -196,13 +225,26 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
           <div className="space-y-2">
 
             {/* Checklist */}
-            <p className="text-xs text-sono-muted mb-3">Items to include in your ultrasound report:</p>
-            {protocol.reportChecklist.map((item, i) => (
-              <div key={i} className="flex items-start gap-3 bg-sono-card border border-sono-border rounded-xl px-4 py-3">
-                <span className="text-sono-blue shrink-0 mt-0.5">☐</span>
-                <p className="text-sm text-slate-700">{item}</p>
-              </div>
-            ))}
+            <ChecklistHeader
+              label="Tap each item as it goes in your report:"
+              done={countDone('rep-')}
+              total={protocol.reportChecklist.length}
+              onReset={() => resetDone('rep-')}
+            />
+            <div className="stagger space-y-2">
+              {protocol.reportChecklist.map((item, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => toggleDone(`rep-${i}`)}
+                  aria-pressed={!!done[`rep-${i}`]}
+                  className="w-full flex items-start gap-3 bg-sono-card border border-sono-border rounded-xl px-4 py-3 text-left active:scale-[0.99] transition-transform"
+                >
+                  <CheckCircle checked={!!done[`rep-${i}`]} />
+                  <p className={clsx('text-sm transition-colors', done[`rep-${i}`] ? 'text-slate-400 line-through decoration-slate-300' : 'text-slate-700')}>{item}</p>
+                </button>
+              ))}
+            </div>
             {protocol.commonFindings.length > 0 && (
               <>
                 <p className="text-xs font-semibold text-sono-muted uppercase tracking-wide mt-4 mb-2">Common Findings</p>
@@ -257,5 +299,37 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
       </>
       )}
     </div>
+  );
+}
+
+/** Progress line above a checklist: "3 of 8 done · Reset". */
+function ChecklistHeader({ label, done, total, onReset }: { label: string; done: number; total: number; onReset: () => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3 mb-3">
+      <p className="text-xs text-sono-muted">{done > 0 ? `${done} of ${total} done` : label}</p>
+      {done > 0 && (
+        <button type="button" onClick={onReset} className="text-xs font-semibold text-sono-blue active:opacity-60">
+          Reset
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Numbered (or empty) circle that turns into a drawn green check when ticked. */
+function CheckCircle({ checked, number }: { checked: boolean; number?: number }) {
+  if (checked) {
+    return (
+      <span className="check-pop w-6 h-6 rounded-full bg-green-500 flex items-center justify-center shrink-0 shadow-[0_2px_8px_-2px_rgba(16,185,129,0.6)]">
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden>
+          <path className="check-draw" d="M3.5 8.5l3 3 6-7" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    );
+  }
+  return (
+    <span className="w-6 h-6 rounded-full bg-green-100 border border-green-200 flex items-center justify-center shrink-0">
+      {number !== undefined && <span className="text-[10px] font-bold text-green-700">{number}</span>}
+    </span>
   );
 }
