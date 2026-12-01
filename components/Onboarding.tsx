@@ -432,7 +432,11 @@ function Screen5({
               </p>
               <p className="text-[22px] font-black text-white">
                 {FLASH_SALE_ACTIVE ? (
+                  sale.event ? (
                   <>Today: <span className="line-through text-slate-500 font-normal text-[16px]">$9.99</span> {sale.price}</>
+                ) : (
+                  <>Just {sale.price}</>
+                )
                 ) : (
                   'Today: $9.99'
                 )}
