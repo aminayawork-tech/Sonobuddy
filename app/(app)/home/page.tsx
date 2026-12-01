@@ -549,10 +549,10 @@ export default function HomePage() {
 
           {dayKind === 'job' ? (
             !featuredJob ? (
-              <div className="px-5 pb-6 space-y-2 animate-pulse">
-                <div className="h-4 bg-slate-800 rounded w-3/4" />
-                <div className="h-3 bg-slate-800 rounded w-full" />
-                <div className="h-3 bg-slate-800 rounded w-5/6" />
+              <div className="px-5 pb-6 space-y-2.5">
+                <div className="h-4 shimmer-dark rounded w-3/4" />
+                <div className="h-3 shimmer-dark rounded w-full" />
+                <div className="h-3 shimmer-dark rounded w-5/6" />
               </div>
             ) : (
               <>
@@ -578,10 +578,10 @@ export default function HomePage() {
             // Brief skeleton for the one tick before the mount effect sets the
             // hook — this content is date-dependent, so it is never computed
             // before mount (see the effect above for why).
-            <div className="px-5 pb-6 space-y-2 animate-pulse">
-              <div className="h-4 bg-slate-800 rounded w-3/4" />
-              <div className="h-3 bg-slate-800 rounded w-full" />
-              <div className="h-3 bg-slate-800 rounded w-5/6" />
+            <div className="px-5 pb-6 space-y-2.5">
+              <div className="h-4 shimmer-dark rounded w-3/4" />
+              <div className="h-3 shimmer-dark rounded w-full" />
+              <div className="h-3 shimmer-dark rounded w-5/6" />
             </div>
           ) : (
             <>

@@ -66,7 +66,7 @@ export default function WebAccessGate({ children }: { children: React.ReactNode 
   }
 
   if (state === 'allowed') return <>{children}</>;
-  if (state === 'checking') return <div className="min-h-screen bg-sono-dark" />;
+  if (state === 'checking') return <AppSkeleton />;
 
   return (
     <div className="fixed inset-0 z-[60] bg-sono-dark overflow-y-auto">
@@ -112,6 +112,33 @@ export default function WebAccessGate({ children }: { children: React.ReactNode 
             {submitting ? 'Checking…' : 'Continue'}
           </button>
         </form>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Shown while the app starts up (it's in the prebuilt HTML, so it paints
+ * immediately): the outline of the Home screen with a soft shimmer, instead
+ * of a blank screen. Generic shapes only, no app content.
+ */
+function AppSkeleton() {
+  return (
+    <div className="min-h-screen bg-sono-dark px-5 pt-14" aria-busy="true" aria-label="Loading SonoBuddy">
+      <p className="text-[26px] font-black tracking-tight mb-1">
+        <span className="text-slate-900">Sono</span><span className="text-sky-500">Buddy</span>
+      </p>
+      <div className="h-3 w-48 shimmer rounded mb-6" />
+      <div className="h-11 w-full shimmer rounded-2xl mb-7" />
+      <div className="space-y-3 mb-7">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-[68px] w-full shimmer rounded-2xl" style={{ animationDelay: `${i * 90}ms` }} />
+        ))}
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-20 shimmer rounded-2xl" style={{ animationDelay: `${i * 90}ms` }} />
+        ))}
       </div>
     </div>
   );
