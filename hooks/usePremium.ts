@@ -128,7 +128,12 @@ export function usePremium() {
     window.__onPremiumUnlocked = (action?: string) => {
       markPremium();
       setPaywallOpen(false);
-      if (action) recordEvent(`paywall:completed:${action}`);
+      if (action) {
+        recordEvent(`paywall:completed:${action}`);
+        // Only live purchases/restores pass an action, never the silent
+        // launch-time sync, so the celebration never replays on app open.
+        window.dispatchEvent(new CustomEvent('sb:unlocked', { detail: { action } }));
+      }
     };
 
     // Called by native only when the share sheet completes (a target was
