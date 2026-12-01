@@ -9,7 +9,14 @@ on:
   # the mechanism with an actual track record. vercel.json's `crons` block
   # is removed in the same change, so only one of the two ever runs again.
   schedule:
-    - cron: '0 13 * * *'  # 9am ET (UTC-4 summer / UTC-5 winter — adjust if needed)
+    # GitHub often starts scheduled jobs hours late (14h late on Nov 30), and
+    # can skip them under load. Several tries a day are safe because
+    # /api/push/send delivers the daily tip at most once per day; whichever
+    # run gets there first sends it and the rest log "Skipped".
+    - cron: '0 13 * * *'   # 8am ET in winter (9am in summer)
+    - cron: '30 14 * * *'  # backup
+    - cron: '0 16 * * *'   # backup
+    - cron: '0 18 * * *'   # backup
   workflow_dispatch:
     inputs:
       title:
