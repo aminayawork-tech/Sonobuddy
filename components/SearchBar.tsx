@@ -84,7 +84,7 @@ export default function SearchBar({ placeholder = 'Search measurements, protocol
       </div>
 
       {open && results.length > 0 && (
-        <div className="absolute top-full mt-2 left-0 right-0 bg-white/95 backdrop-blur-xl ring-1 ring-slate-900/[0.06] rounded-2xl shadow-[0_20px_40px_-16px_rgba(15,23,42,0.25)] z-50 max-h-80 overflow-y-auto">
+        <div className="stagger absolute top-full mt-2 left-0 right-0 bg-white/95 backdrop-blur-xl ring-1 ring-slate-900/[0.06] rounded-2xl shadow-[0_20px_40px_-16px_rgba(15,23,42,0.25)] z-50 max-h-80 overflow-y-auto">
           {results.map((result) => (
             <button
               key={`${result.type}-${result.id}`}

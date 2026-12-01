@@ -126,7 +126,7 @@ export default function MeasurementsPage() {
       </div>
 
       {/* Measurement list */}
-      <div className="px-4 space-y-3 pb-4">
+      <div className="stagger px-4 space-y-3 pb-4">
         {filtered.length === 0 && (
           <div className="text-center py-12">
             <p className="text-sono-muted text-sm">No measurements found for &ldquo;{query}&rdquo;</p>

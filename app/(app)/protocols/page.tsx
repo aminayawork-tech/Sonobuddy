@@ -85,7 +85,7 @@ export default function ProtocolsPage() {
         <p className="text-xs text-sono-muted">{filtered.length} protocol{filtered.length !== 1 ? 's' : ''}</p>
       </div>
 
-      <div className="px-4 space-y-3 pb-4">
+      <div className="stagger px-4 space-y-3 pb-4">
         {filtered.length === 0 && (
           <div className="text-center py-12">
             <p className="text-sono-muted text-sm">No protocols found for &ldquo;{query}&rdquo;</p>

@@ -168,3 +168,37 @@
   .rb-band, .rb-row, .unlock-backdrop, .unlock-pop, .unlock-rise { animation: none; }
   .unlock-ripple, .unlock-spark { display: none; }
 }
+
+/* ── Staggered lists: items rise in one after another ─────────────────── */
+.stagger > * { animation: sb-row 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > *:nth-child(2) { animation-delay: 35ms; }
+.stagger > *:nth-child(3) { animation-delay: 70ms; }
+.stagger > *:nth-child(4) { animation-delay: 105ms; }
+.stagger > *:nth-child(5) { animation-delay: 140ms; }
+.stagger > *:nth-child(6) { animation-delay: 175ms; }
+.stagger > *:nth-child(7) { animation-delay: 210ms; }
+.stagger > *:nth-child(8) { animation-delay: 245ms; }
+.stagger > *:nth-child(9) { animation-delay: 280ms; }
+.stagger > *:nth-child(10) { animation-delay: 315ms; }
+.stagger > *:nth-child(n+11) { animation-delay: 350ms; }
+
+/* ── Calculator result card ────────────────────────────────────────────── */
+@keyframes sb-result {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.result-in { animation: sb-result 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ── Checklist tick ───────────────────────────────────────────────────── */
+@keyframes sb-check-draw { from { stroke-dashoffset: 18; } to { stroke-dashoffset: 0; } }
+@keyframes sb-check-pop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.check-draw { stroke-dasharray: 18; animation: sb-check-draw 280ms 60ms ease-out both; }
+.check-pop { animation: sb-check-pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *, .result-in, .check-draw, .check-pop { animation: none; }
+}
