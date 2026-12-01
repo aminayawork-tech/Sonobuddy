@@ -142,11 +142,6 @@ export default function PaywallModal({
                   <span className="text-[11px] font-semibold text-slate-500">{sale.event.endsLabel}</span>
                 </div>
               )}
-              {FLASH_SALE_ACTIVE && !sale.event && (
-                <span className="inline-flex items-center gap-1.5 bg-amber-100 ring-1 ring-amber-300/60 text-amber-700 text-[11px] font-bold uppercase tracking-wide px-3 py-1.5 rounded-full mb-4 shadow-[0_4px_12px_-4px_rgba(245,158,11,0.45)]">
-                  🔥 Limited-time sale, ends soon
-                </span>
-              )}
               <img src="/icons/icon-192.png" alt="" className="w-16 h-16 rounded-2xl mb-4 ring-1 ring-slate-900/[0.06] shadow-[0_14px_30px_-12px_rgba(14,165,233,0.65)]" />
               <h2 className="text-[28px] font-black tracking-tight leading-tight mb-1">
                 <span className="text-slate-900">Unlock </span><span className="text-slate-900">Sono</span><span className="text-[#0EA5E9]">Buddy</span>
@@ -198,7 +193,11 @@ export default function PaywallModal({
                 </p>
                 <p className="text-[22px] font-black text-white">
                   {FLASH_SALE_ACTIVE ? (
+                    sale.event ? (
                     <>Today: <span className="line-through text-slate-500 font-normal text-[16px]">$9.99</span> {sale.price}</>
+                  ) : (
+                    <>Just {sale.price}</>
+                  )
                   ) : (
                     'Today: $9.99'
                   )}
