@@ -15,7 +15,9 @@ import { useSyncExternalStore } from 'react';
 export const SALE_START = new Date(2026, 10, 13); // Fri Nov 13, 2026 (early bird)
 export const BLACK_FRIDAY = new Date(2026, 10, 27); // Fri Nov 27
 export const CYBER_MONDAY = new Date(2026, 10, 30); // Mon Nov 30
-export const SALE_END = new Date(2026, 11, 1); // Tue Dec 1 (exclusive)
+// Ended early on Nov 30, 2026 by the owner (the sale was scheduled to run
+// through Cyber Monday). Any date in the past switches the sale off.
+export const SALE_END = new Date(2026, 10, 30, 19, 0); // Mon Nov 30, 7 pm local
 
 export const FULL_PRICE = 9.99;
 export const REGULAR_SALE_PRICE = 6.99;
