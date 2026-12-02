@@ -11,6 +11,7 @@
 		AA000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000102 /* ContentView.swift */; };
 		AA000003 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000103 /* WebView.swift */; };
 		AA000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000104 /* Assets.xcassets */; };
+		AA000012 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA000112 /* PrivacyInfo.xcprivacy */; };
 		AA000008 /* WebAppSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000109 /* WebAppSchemeHandler.swift */; };
 		AA000009 /* WebApp in Resources */ = {isa = PBXBuildFile; fileRef = AA000110 /* WebApp */; };
 		AA000010 /* PurchaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000111 /* PurchaseManager.swift */; };
@@ -22,6 +23,7 @@
 		AA000102 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		AA000103 /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
 		AA000104 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA000112 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AA000105 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA000109 /* WebAppSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebAppSchemeHandler.swift; sourceTree = "<group>"; };
 		AA000110 /* WebApp */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WebApp; sourceTree = "<group>"; };
@@ -50,6 +52,7 @@
 				AA000111 /* PurchaseManager.swift */,
 				AA000110 /* WebApp */,
 				AA000104 /* Assets.xcassets */,
+				AA000112 /* PrivacyInfo.xcprivacy */,
 				AA000105 /* Info.plist */,
 				92D04A663065E54C00DFFCFD /* SonoBuddy.entitlements */,
 			);
@@ -131,6 +134,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA000004 /* Assets.xcassets in Resources */,
+				AA000012 /* PrivacyInfo.xcprivacy in Resources */,
 				AA000009 /* WebApp in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
