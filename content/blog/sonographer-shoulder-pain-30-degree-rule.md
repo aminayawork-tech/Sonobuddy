@@ -24,7 +24,7 @@ The two biggest culprits are **how far your arm is out** and **how long it stays
 
 ## The 30-Degree Rule
 
-![The 30 degree rule for sonographer shoulders](/blog/ergonomics/shoulder-30-degree-rule.svg "Keep your scanning arm close to your body|SonoBuddy")
+![The 30 degree rule for sonographer shoulders](/images/articles/ergonomics/shoulder-30-degree-rule.svg "Keep your scanning arm close to your body|SonoBuddy")
 
 Ergonomic guidance for sonographers, including the SDMS industry standards for preventing work-related injury, recommends keeping your scanning arm **within about 30 degrees of your body.** In practice, that means your elbow stays close to your side and **never rises above your shoulder.**
 

@@ -25,7 +25,7 @@ Add twisting motions for rotating between planes and very little recovery time b
 
 ## The Fixes That Help
 
-![Wrist neutral scanning checklist](/blog/ergonomics/wrist-neutral-checklist.svg "A neutral wrist checklist for every exam|SonoBuddy")
+![Wrist neutral scanning checklist](/images/articles/ergonomics/wrist-neutral-checklist.svg "A neutral wrist checklist for every exam|SonoBuddy")
 
 ### 1. Switch to a loose power grip
 
@@ -66,7 +66,7 @@ Stretches should feel like mild tension, never pain or tingling. If a stretch br
 
 ## Warning Signs: When to Get Checked
 
-![Wrist warning signs](/blog/ergonomics/wrist-warning-signs.svg "Symptoms worth a visit to your doctor or occupational health|SonoBuddy")
+![Wrist warning signs](/images/articles/ergonomics/wrist-warning-signs.svg "Symptoms worth a visit to your doctor or occupational health|SonoBuddy")
 
 Common scanning-related wrist problems include **carpal tunnel syndrome**, **De Quervain's tenosynovitis** (thumb-side wrist pain), and **tendinitis** of the forearm tendons. They overlap, and only a clinician can sort out which one you have.
 

@@ -10,7 +10,7 @@ tags: ["OB", "anatomy scan", "patient education", "fetal sex", "patient care"]
 
 It's one of the most-searched questions about sonographers, and one of the most loaded moments in an OB scan room. Here's how fetal sex determination actually works, why it isn't guaranteed, and how to handle the pressure.
 
-![How fetal sex is determined](/blog/career/baby-gender-ultrasound.svg "Ways fetal sex is determined, and what gets in the way|SonoBuddy")
+![How fetal sex is determined](/images/articles/career/baby-gender-ultrasound.svg "Ways fetal sex is determined, and what gets in the way|SonoBuddy")
 
 ## When Can the Sex Be Known?
 

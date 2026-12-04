@@ -8,7 +8,7 @@ tags: ["salary", "career", "six figures", "travel sonography", "specialization"]
 
 Yes, plenty of sonographers earn six figures. But it doesn't happen by default. The spread between the lowest- and highest-paid sonographers is huge, and a few choices explain most of it.
 
-![Sonographer pay range](/blog/career/sonographer-six-figures.svg "Sonographer pay range|SonoBuddy. Wages: U.S. Bureau of Labor Statistics, May 2024")
+![Sonographer pay range](/images/articles/career/sonographer-six-figures.svg "Sonographer pay range|SonoBuddy. Wages: U.S. Bureau of Labor Statistics, May 2024")
 
 ## The Numbers
 

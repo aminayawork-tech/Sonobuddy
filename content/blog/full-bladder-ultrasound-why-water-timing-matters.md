@@ -12,7 +12,7 @@ And the bladder on the screen is... nearly empty.
 
 It's one of the most-discussed topics in the sonography world online, and for good reason. Here's what's actually going on, written so you can share it with patients, or use it to explain the "why" calmly.
 
-![Why the full bladder rule exists](/blog/career/full-bladder-prep.svg "Full bladder prep in five lines|SonoBuddy")
+![Why the full bladder rule exists](/images/articles/career/full-bladder-prep.svg "Full bladder prep in five lines|SonoBuddy")
 
 ## Water Doesn't Go Straight to the Bladder
 

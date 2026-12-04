@@ -10,7 +10,7 @@ tags: ["career", "professional identity", "credentials", "sonographer week", "al
 
 Every sonographer hears it. Most smile and move on. But being called a nurse, or "the picture lady," or "just the tech," quietly erases what this profession actually takes. Here's what sonographers do and why it's its own expertise.
 
-![Sonographer vs nurse](/blog/career/not-nurses.svg "Sonographers and nurses: different training, different jobs|SonoBuddy")
+![Sonographer vs nurse](/images/articles/career/not-nurses.svg "Sonographers and nurses: different training, different jobs|SonoBuddy")
 
 ## Sonographers Are Allied Health Imaging Professionals
 
