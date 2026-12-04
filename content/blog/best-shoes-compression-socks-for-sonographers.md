@@ -10,7 +10,7 @@ tags: ["ergonomics", "gear", "shoes", "injury prevention", "career longevity"]
 
 This isn't a paid list. It's what to look for, so you can choose what fits **your** feet.
 
-![Shoes and gear for sonographers](/blog/career/sonographer-shoes.svg "Five things that matter in sonographer footwear|SonoBuddy")
+![Shoes and gear for sonographers](/images/articles/career/sonographer-shoes.svg "Five things that matter in sonographer footwear|SonoBuddy")
 
 ## What to Look For in a Scanning Shoe
 

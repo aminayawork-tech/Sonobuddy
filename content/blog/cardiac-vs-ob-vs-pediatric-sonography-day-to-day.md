@@ -8,7 +8,7 @@ tags: ["career", "specialization", "cardiac", "OB", "pediatric", "students"]
 
 Choosing a specialty isn't just about salary. It's about **who you'll be scanning, how fast, and what you'll carry home.** Here's the honest day-to-day of the major paths.
 
-![Cardiac vs OB vs pediatric sonography](/blog/career/specialty-day-to-day.svg "What each specialty is really like|SonoBuddy")
+![Cardiac vs OB vs pediatric sonography](/images/articles/career/specialty-day-to-day.svg "What each specialty is really like|SonoBuddy")
 
 ## Cardiac (Echocardiography)
 

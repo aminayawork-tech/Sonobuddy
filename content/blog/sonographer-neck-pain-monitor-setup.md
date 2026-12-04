@@ -21,7 +21,7 @@ Held for a whole exam and repeated all day, that leads to muscle tension, stiffn
 
 ## The 10-Second Monitor Setup
 
-![Monitor setup checklist for sonographers](/blog/ergonomics/neck-monitor-setup.svg "Set up the monitor before the first image|SonoBuddy")
+![Monitor setup checklist for sonographers](/images/articles/ergonomics/neck-monitor-setup.svg "Set up the monitor before the first image|SonoBuddy")
 
 Before you pick up the probe, take ten seconds:
 

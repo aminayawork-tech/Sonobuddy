@@ -8,7 +8,7 @@ tags: ["sonography school", "students", "physics", "SPI exam", "career"]
 
 Yes, sonography school is hard, but it's hard in specific, predictable ways. Knowing where the difficulty comes from makes it far more manageable.
 
-![What makes sonography school hard](/blog/career/sonography-school-hard.svg "Where sonography students struggle most|SonoBuddy")
+![What makes sonography school hard](/images/articles/career/sonography-school-hard.svg "Where sonography students struggle most|SonoBuddy")
 
 ## Is Sonography a Lot of Math?
 

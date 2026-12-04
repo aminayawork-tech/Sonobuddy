@@ -8,7 +8,7 @@ tags: ["career", "radiology", "MRI", "salary", "career change"]
 
 Sonography, radiologic technology (X-ray), and MRI are the three imaging careers people compare most. They share a department, but the work, pay, and training are quite different.
 
-![Sonography vs X-ray vs MRI](/blog/career/sonography-vs-radtech-mri.svg "Imaging careers compared|SonoBuddy. Median pay: U.S. Bureau of Labor Statistics, May 2024")
+![Sonography vs X-ray vs MRI](/images/articles/career/sonography-vs-radtech-mri.svg "Imaging careers compared|SonoBuddy. Median pay: U.S. Bureau of Labor Statistics, May 2024")
 
 ## Which Pays Better?
 

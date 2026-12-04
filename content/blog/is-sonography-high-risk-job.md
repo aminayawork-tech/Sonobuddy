@@ -8,7 +8,7 @@ tags: ["career", "ergonomics", "infection control", "legal", "professional pract
 
 Sonography isn't usually thought of as a dangerous job, and compared with many healthcare roles, it isn't. But it does carry real risks. Here they are, from most to least likely to affect you.
 
-![Sonography job risks](/blog/career/sonography-job-risks.svg "Occupational risks in sonography|SonoBuddy")
+![Sonography job risks](/images/articles/career/sonography-job-risks.svg "Occupational risks in sonography|SonoBuddy")
 
 ## 1. Musculoskeletal Injury (the Biggest Risk)
 

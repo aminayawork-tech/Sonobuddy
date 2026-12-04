@@ -20,7 +20,7 @@ Add helping patients reposition, pushing heavy machines, and long periods of sta
 
 ## Set Up the Bed and Yourself
 
-![Lower back protection checklist for sonographers](/blog/ergonomics/lower-back-setup.svg "Get close first: most back strain starts with a long reach|SonoBuddy")
+![Lower back protection checklist for sonographers](/images/articles/ergonomics/lower-back-setup.svg "Get close first: most back strain starts with a long reach|SonoBuddy")
 
 ### If you're standing
 

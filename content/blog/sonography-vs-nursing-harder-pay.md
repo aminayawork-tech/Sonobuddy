@@ -8,7 +8,7 @@ tags: ["career", "nursing", "salary", "sonography school", "career change"]
 
 "Should I do nursing or sonography?" is one of the most common questions from people choosing a healthcare career. Both are good jobs with solid pay. They're also very different jobs, and "harder" depends a lot on what you're good at.
 
-![Sonography vs nursing comparison](/blog/career/sonography-vs-nursing.svg "Sonography vs nursing at a glance|SonoBuddy. Median pay: U.S. Bureau of Labor Statistics, May 2024")
+![Sonography vs nursing comparison](/images/articles/career/sonography-vs-nursing.svg "Sonography vs nursing at a glance|SonoBuddy. Median pay: U.S. Bureau of Labor Statistics, May 2024")
 
 ## The Short Answer
 

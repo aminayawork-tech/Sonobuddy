@@ -8,7 +8,7 @@ tags: ["career", "burnout", "ergonomics", "job satisfaction", "career longevity"
 
 Most sonographers like their work: the problem-solving, the anatomy, and the moment you find the answer for a patient. But people do leave the field, and the reasons are remarkably consistent.
 
-![Why sonographers quit](/blog/career/why-sonographers-quit.svg "The most common reasons sonographers leave|SonoBuddy")
+![Why sonographers quit](/images/articles/career/why-sonographers-quit.svg "The most common reasons sonographers leave|SonoBuddy")
 
 ## 1. Pain and Injury
 

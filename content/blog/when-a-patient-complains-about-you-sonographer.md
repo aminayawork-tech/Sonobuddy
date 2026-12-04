@@ -10,7 +10,7 @@ The email from your manager says, "Can we chat about a patient concern?" Your st
 
 If you scan long enough, you **will** get a complaint. About pressure on a sore belly, waiting time, not "telling them what you saw," a cold room, or the gel. Some are fair. Many aren't. Here's how to handle it without losing sleep, or your confidence.
 
-![When a patient complains about you](/blog/career/patient-complaint.svg "Five steps for handling a patient complaint|SonoBuddy")
+![When a patient complains about you](/images/articles/career/patient-complaint.svg "Five steps for handling a patient complaint|SonoBuddy")
 
 ## Why Sonographers Get Complaints
 
