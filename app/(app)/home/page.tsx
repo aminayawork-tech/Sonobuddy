@@ -10,7 +10,7 @@ import { usePremium, FREE_PROTOCOL_IDS, FREE_CALCULATOR_IDS } from '@/hooks/useP
 import {
   Activity, Heart, Stethoscope, Calculator, Gauge, BarChart2,
   Ruler, ClipboardList, Microscope, Scan, Plus, X, Pencil, Check, Lock,
-  Menu, Share2, MessageSquare, ShieldCheck, Newspaper, Briefcase,
+  Menu, Share2, MessageSquare, ShieldCheck, Newspaper, Briefcase, GraduationCap,
   Waves, Footprints, BicepsFlexed, Baby, Divide, Percent,
   Siren, Hand, Map, GitMerge, Brain, ArrowDownUp, Thermometer, Filter,
   User, Layers, Calendar, Droplet, CalendarClock, Box, AudioWaveform,
@@ -22,6 +22,8 @@ import { calculators } from '@/data/calculators';
 import { getDailyHook, isJobDay, type DailyHook } from '@/lib/tips';
 import type { Job } from '@/lib/jobs';
 import NotificationPrompt from '@/components/NotificationPrompt';
+import SonoPassCard from '@/components/SonoPassCard';
+import { openSonoPass } from '@/lib/sonopass';
 
 // ── Quick Access types & defaults ────────────────────────────────────────────
 
@@ -325,6 +327,18 @@ export default function HomePage() {
                   <span className="text-white text-[16px] font-semibold">Jobs</span>
                 </button>
 
+                {/* SonoPass (sister app) */}
+                <button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openSonoPass('menu');
+                  }}
+                  className="w-full flex items-center justify-center gap-3 bg-white/[0.09] rounded-2xl px-5 py-4 mb-3 active:bg-white/[0.15] transition-colors"
+                >
+                  <GraduationCap size={18} style={{ color: "#34d399" }} strokeWidth={1.75} />
+                  <span className="text-white text-[16px] font-semibold">SonoPass · Registry Prep</span>
+                </button>
+
                 {/* Share */}
                 <button
                   onClick={() => {
@@ -619,6 +633,11 @@ export default function HomePage() {
             </>
           )}
         </div>
+      </div>
+
+      {/* Sister app cross-promo (dismissible) */}
+      <div className="px-5 mb-6">
+        <SonoPassCard placement="home" />
       </div>
 
       <div className="px-5 pb-4 text-center">

@@ -7,6 +7,8 @@ import remarkGfm from 'remark-gfm';
 import ArticleImage from '@/components/ArticleImage';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import ProUpsellCard from '@/components/ProUpsellCard';
+import SonoPassCard from '@/components/SonoPassCard';
+import { isRegistryTopic } from '@/lib/sonopass';
 import { usePremium } from '@/hooks/usePremium';
 import PaywallModal from '@/components/PaywallModal';
 import { parseLocalDate } from '@/lib/date';
@@ -166,6 +168,12 @@ export default function ArticleDetailClient({ article, related = [] }: { article
               onUnlock={() => openPaywall('article-preview')}
             />
           </>
+        )}
+
+        {isRegistryTopic(article.title, article.tags) && (
+          <div className="mt-10">
+            <SonoPassCard placement="article" />
+          </div>
         )}
 
         {related.length > 0 && (
