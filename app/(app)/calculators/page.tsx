@@ -7,6 +7,7 @@ import { Calculator } from 'lucide-react';
 import ProBadge from '@/components/ProBadge';
 import { usePremium, readPremium, FREE_CALCULATOR_IDS } from '@/hooks/usePremium';
 import PaywallModal from '@/components/PaywallModal';
+import { noteMoment } from '@/lib/review';
 import {
   calculators, searchCalculators,
   calcABI, calcResistiveIndex, calcVolume, calcAFI,
@@ -96,6 +97,7 @@ function CalculatorContent() {
     }
     setResult(r);
     setCalcCount((c) => c + 1);
+    if (r) noteMoment('calculator');
   }
 
   return (

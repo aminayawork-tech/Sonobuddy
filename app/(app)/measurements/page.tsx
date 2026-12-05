@@ -6,6 +6,7 @@ import ProBadge from '@/components/ProBadge';
 import { measurements, searchMeasurements, CATEGORY_LABELS, CATEGORY_COLORS, type MeasurementCategory } from '@/data/measurements';
 import { usePremium, readPremium, FREE_MEASUREMENT_IDS } from '@/hooks/usePremium';
 import PaywallModal from '@/components/PaywallModal';
+import { noteMoment } from '@/lib/review';
 import RangeBar from '@/components/RangeBar';
 import clsx from 'clsx';
 
@@ -143,7 +144,11 @@ export default function MeasurementsPage() {
             >
               <button
                 className="w-full px-4 py-4 text-left flex items-start justify-between gap-3 rounded-t-[20px]"
-                onClick={() => locked ? openPaywall('measurements') : setExpandedId(isExpanded ? null : m.id)}
+                onClick={() => {
+                  if (locked) { openPaywall('measurements'); return; }
+                  setExpandedId(isExpanded ? null : m.id);
+                  if (!isExpanded) noteMoment('measurement');
+                }}
               >
                 <div className="min-w-0 flex-1">
                   <span className="text-[15px] font-semibold text-slate-900">{m.name}</span>

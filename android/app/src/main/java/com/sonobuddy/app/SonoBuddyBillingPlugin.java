@@ -21,6 +21,9 @@ import com.android.billingclient.api.PurchasesUpdatedListener;
 import com.android.billingclient.api.QueryProductDetailsParams;
 import com.android.billingclient.api.QueryPurchasesParams;
 import com.getcapacitor.JSObject;
+import com.google.android.play.core.review.ReviewInfo;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -66,6 +69,22 @@ public class SonoBuddyBillingPlugin extends Plugin implements PurchasesUpdatedLi
             public void onBillingServiceDisconnected() {
                 // Library reconnects automatically on the next call.
             }
+        });
+    }
+
+    /**
+     * Native Play In-App Review sheet. The web side decides when; Google
+     * decides whether it actually shows (quota-limited, never confirms).
+     * Always resolves so the web side never sees an error.
+     */
+    @PluginMethod
+    public void requestReview(PluginCall call) {
+        if (getActivity() == null) { call.resolve(); return; }
+        ReviewManager manager = ReviewManagerFactory.create(getContext());
+        manager.requestReviewFlow().addOnCompleteListener(request -> {
+            if (!request.isSuccessful() || getActivity() == null) { call.resolve(); return; }
+            ReviewInfo info = request.getResult();
+            manager.launchReviewFlow(getActivity(), info).addOnCompleteListener(done -> call.resolve());
         });
     }
 
