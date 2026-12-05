@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import LinkPresentation
+import StoreKit
 
 /// Supplies the share sheet's link preview explicitly instead of letting it
 /// fetch og:image from the App Store page — that fetch is what was showing a
@@ -130,6 +131,18 @@ struct WebView: UIViewRepresentable {
 
             if action == "share" {
                 presentShareSheet(webView: webView)
+                return
+            }
+
+            // Native "Rate SonoBuddy" sheet. The web side decides when (happy
+            // moments, engaged users, long cooldown); Apple decides whether it
+            // actually shows (max 3 times a year, never in TestFlight).
+            if action == "requestReview" {
+                let activeScene = UIApplication.shared.connectedScenes
+                    .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
+                if let scene = webView?.window?.windowScene ?? activeScene {
+                    SKStoreReviewController.requestReview(in: scene)
+                }
                 return
             }
 

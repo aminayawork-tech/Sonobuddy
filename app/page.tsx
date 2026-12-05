@@ -12,6 +12,8 @@ import {
 
 // ── Store URLs — swap in real links when published ─────────────────────────
 const APP_STORE_URL = 'https://apps.apple.com/us/app/sonobuddy-pro/id6761020726';
+// Sister app (registry exam prep). UTM tags show these visits in SonoPass's analytics.
+const SONOPASS_URL = 'https://www.sonopass.com/?utm_source=sonobuddy&utm_medium=website&utm_campaign=';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -331,6 +333,41 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── SONOPASS PROMO ── */}
+      <section className="py-16 px-5 border-t border-gray-100">
+        <div className="max-w-5xl mx-auto">
+          <div className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 p-6 sm:p-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-10 text-center sm:text-left">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/sonopass-icon.png"
+              alt="SonoPass app icon"
+              width={96}
+              height={96}
+              className="w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] shadow-lg shadow-emerald-900/10 ring-1 ring-slate-900/[0.06] bg-white shrink-0"
+            />
+            <div className="flex-1 min-w-0">
+              <p className="text-emerald-600 text-sm font-semibold uppercase tracking-widest mb-2">
+                Studying for your registry?
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 mb-2">
+                Meet Sono<span className="text-emerald-600">Pass</span>, from the makers of SonoBuddy.
+              </h2>
+              <p className="text-gray-500 leading-relaxed max-w-xl">
+                Practice questions, timed mock exams and flashcards for SPI, Abdomen, OB/GYN, Vascular and more.
+              </p>
+            </div>
+            <a
+              href={`${SONOPASS_URL}landing_banner`}
+              target="_blank"
+              rel="noopener"
+              className="shrink-0 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-full shadow-sm transition-colors"
+            >
+              Visit SonoPass →
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* ── BOTTOM CTA ── */}
       <section className="py-20 px-5 bg-sky-500">
         <div className="max-w-2xl mx-auto text-center">
@@ -357,6 +394,7 @@ export default function LandingPage() {
           <Logo />
           <div className="flex items-center gap-5">
             <Link href="/blog" className="text-gray-400 hover:text-gray-900 text-sm transition-colors">Blog</Link>
+            <a href={`${SONOPASS_URL}landing_footer`} target="_blank" rel="noopener" className="text-gray-400 hover:text-emerald-600 text-sm transition-colors">SonoPass</a>
             <Link href="/privacy" className="text-gray-400 hover:text-gray-900 text-sm transition-colors">Privacy</Link>
             <a href="mailto:hello@sonobuddy.com" className="text-gray-400 hover:text-gray-900 text-sm transition-colors">Contact</a>
           </div>

@@ -7,6 +7,7 @@ import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { Clock, Zap, ChevronDown, Copy, Check } from 'lucide-react';
 import ImageLightbox from '@/components/ImageLightbox';
+import { noteMoment } from '@/lib/review';
 import PaywallModal from '@/components/PaywallModal';
 import ProUpsellCard from '@/components/ProUpsellCard';
 import { usePremium, FREE_PROTOCOL_IDS } from '@/hooks/usePremium';
@@ -24,12 +25,18 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
   useEffect(() => {
     try { setDone(JSON.parse(sessionStorage.getItem(doneKey) ?? '{}')); } catch { /* storage blocked */ }
   }, [doneKey]);
-  const toggleDone = (key: string) => setDone((prev) => {
-    const next = { ...prev, [key]: !prev[key] };
+  const toggleDone = (key: string) => {
+    const next = { ...done, [key]: !done[key] };
     if (!next[key]) delete next[key];
     try { sessionStorage.setItem(doneKey, JSON.stringify(next)); } catch { /* storage blocked */ }
-    return next;
-  });
+    setDone(next);
+    // Ticking the last item of a checklist is a good moment to ask for a rating.
+    if (next[key]) {
+      const prefix = key.startsWith('img-') ? 'img-' : 'rep-';
+      const total = prefix === 'img-' ? protocol?.keyImages.length ?? 0 : protocol?.reportChecklist.length ?? 0;
+      if (total > 0 && Object.keys(next).filter((k) => k.startsWith(prefix)).length === total) noteMoment('checklist');
+    }
+  };
   const resetDone = (prefix: string) => setDone((prev) => {
     const next = Object.fromEntries(Object.entries(prev).filter(([k]) => !k.startsWith(prefix)));
     try { sessionStorage.setItem(doneKey, JSON.stringify(next)); } catch { /* storage blocked */ }

@@ -4,6 +4,7 @@ import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar';
 import WebAccessGate from '@/components/WebAccessGate';
 import AndroidPushRegistrar from '@/components/AndroidPushRegistrar';
 import UnlockCelebration from '@/components/UnlockCelebration';
+import ReviewTracker from '@/components/ReviewTracker';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <ServiceWorkerRegistrar />
       <AndroidPushRegistrar />
       <UnlockCelebration />
+      <ReviewTracker />
       <DesktopSidebar />
       <main className="max-w-lg mx-auto relative lg:ml-60 lg:max-w-2xl lg:mx-0">
         {children}

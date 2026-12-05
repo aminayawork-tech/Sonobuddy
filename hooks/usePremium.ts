@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { recordEvent } from '@/lib/tap-tracking';
+import { notePaywall, notePurchaseError, noteUnlocked } from '@/lib/review';
 
 // Android counterpart to the iOS window.webkit.messageHandlers.sonobuddy
 // bridge — see android/app/src/main/java/com/sonobuddy/app/SonoBuddyBillingPlugin.java.
@@ -128,8 +129,10 @@ export function usePremium() {
     window.__onPremiumUnlocked = (action?: string) => {
       markPremium();
       setPaywallOpen(false);
+      notePaywall(false);
       if (action) {
         recordEvent(`paywall:completed:${action}`);
+        noteUnlocked();
         // Only live purchases/restores pass an action, never the silent
         // launch-time sync, so the celebration never replays on app open.
         window.dispatchEvent(new CustomEvent('sb:unlocked', { detail: { action } }));
@@ -149,6 +152,7 @@ export function usePremium() {
     // Without this the button looked broken on failure, which is what was
     // driving people to tap Restore Purchase repeatedly.
     window.__onPurchaseError = (message: string) => {
+      notePurchaseError();
       setPurchaseError(message);
     };
 
@@ -170,8 +174,9 @@ export function usePremium() {
     recordEvent(`paywall:trigger:${source}`);
     setPurchaseError(null);
     setPaywallOpen(true);
+    notePaywall(true);
   }, []);
-  const closePaywall = useCallback(() => setPaywallOpen(false), []);
+  const closePaywall = useCallback(() => { setPaywallOpen(false); notePaywall(false); }, []);
   const clearPurchaseError = useCallback(() => setPurchaseError(null), []);
 
   // Called by paywall buttons to trigger StoreKit (iOS) or Play Billing
