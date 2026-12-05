@@ -412,8 +412,7 @@ export const SONO_TIPS: string[] = [
   `When you finish a difficult scan, take 60 seconds before the next patient to <b>reset mentally</b>. The patient who just left deserves your full attention. So does the one walking in.`,
 ];
 
-/** Returns today's tip (same for the full day, changes at midnight UTC) */
-// Anchor day rollover at 9am ET (1pm UTC) so the notification and app always show the same tip.
+// Day rollover is 1pm UTC (8am ET in winter, 9am ET in summer), so the notification and app always show the same tip.
 const ET_ANCHOR_MS = 13 * 3_600_000;
 
 // Shared by every daily-rotating feature (tip, hook, and the push route's
@@ -430,8 +429,12 @@ export function getDailyTip(): string {
 import { DAILY_HOOKS, type DailyHook } from '@/data/dailyHooks';
 export type { DailyHook };
 
+// Insights only run on article days (every other day). Counting article days
+// rather than all days matters: with an even number of hooks, indexing by the
+// raw day number only ever landed on every second hook, so half of them never
+// showed. Counting article days walks through every hook in order.
 export function getDailyHook(): DailyHook {
-  return DAILY_HOOKS[getDailyIndex() % DAILY_HOOKS.length];
+  return DAILY_HOOKS[Math.floor(getDailyIndex() / 2) % DAILY_HOOKS.length];
 }
 
 // Shared by the home page, the Articles pages, the Jobs page, and the push

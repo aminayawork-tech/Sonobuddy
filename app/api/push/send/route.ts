@@ -7,7 +7,7 @@ import crypto from 'crypto';
 import { Redis } from '@upstash/redis';
 import { webpush, stripHtml, type PushSubscriptionData } from '@/lib/webpush';
 import { getDailyHook, isJobDay } from '@/lib/tips';
-import { getJobs } from '@/lib/jobs';
+import { getJobs, withFeaturedFirst } from '@/lib/jobs';
 import { analyticsDayKey } from '@/lib/date';
 import { fcmServiceAccount, fcmAccessToken, sendOneFcm } from '@/lib/fcm';
 
@@ -137,7 +137,7 @@ export async function GET(req: NextRequest) {
     if (!customTitle && !customBody && isJobDay()) {
       try {
         const [job] = await Promise.race([
-          getJobs(),
+          getJobs().then(withFeaturedFirst),
           new Promise<never>((_, reject) => setTimeout(() => reject(new Error('jobs timeout')), 5000)),
         ]);
         if (job) {
