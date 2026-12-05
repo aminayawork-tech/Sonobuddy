@@ -1,4 +1,5 @@
 import { redisConfig, redisCommand } from '@/lib/redis';
+import { getDailyIndex } from '@/lib/tips';
 
 export interface Job {
   id: string;
@@ -402,4 +403,19 @@ async function getMixedJobs(location?: string): Promise<Job[]> {
   const rest = adzuna.filter((j) => !isAgencyJob(j) && !seen.has(key(j)));
 
   return [...direct, ...rest];
+}
+
+/**
+ * Puts today's featured job ("Today's Opening") first. Every client and the
+ * push notification already feature jobs[0], so ordering it here keeps them
+ * all in agreement, including app builds already in people's hands. Picking
+ * the newest job instead meant the same top posting could be featured on
+ * several job days in a row; this steps through the top 10 one job day at a
+ * time, so back-to-back job days always feature different postings.
+ */
+export function withFeaturedFirst(jobs: Job[]): Job[] {
+  const pool = Math.min(jobs.length, 10);
+  if (pool < 2) return jobs;
+  const i = Math.floor(getDailyIndex() / 2) % pool;
+  return [jobs[i], ...jobs.slice(0, i), ...jobs.slice(i + 1)];
 }
