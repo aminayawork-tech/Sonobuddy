@@ -9,6 +9,7 @@ import { usePremium, readPremium, FREE_PATHOLOGY_IDS } from '@/hooks/usePremium'
 import PaywallModal from '@/components/PaywallModal';
 import ImageLightbox from '@/components/ImageLightbox';
 import clsx from 'clsx';
+import SourceList, { SourcesLink } from '@/components/SourceList';
 
 const CATEGORY_LABELS: Record<PathologyCategory, string> = {
   vascular: 'Vascular',
@@ -115,7 +116,7 @@ export default function PathologiesPage() {
       {/* Header */}
       <div ref={headerRef} className="sticky top-0 z-40 glass-header">
         <div className="px-4 pt-12 pb-3">
-          <h1 className="text-xl font-black tracking-tight text-slate-900 mb-3 flex items-center gap-2"><Microscope className="w-5 h-5 text-sono-blue" /> Pathologies</h1>
+          <div className="flex items-center justify-between gap-3 mb-3"><h1 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2"><Microscope className="w-5 h-5 text-sono-blue" /> Pathologies</h1><SourcesLink /></div>
           <input
             type="text"
             value={query}
@@ -224,6 +225,11 @@ export default function PathologiesPage() {
                   <div className="px-4 py-3 bg-green-50 border-t border-green-100">
                     <p className="text-[10px] font-bold text-green-700 uppercase tracking-[0.1em] mb-1.5">Reporting Tips</p>
                     <p className="text-[14px] text-green-900 leading-relaxed">{p.reportingTips}</p>
+                  </div>
+
+                  {/* Sources */}
+                  <div className="px-4 py-3 border-t border-slate-100">
+                    <SourceList kind="pathology" id={p.id} category={p.category} name={p.name} />
                   </div>
 
                   {/* Images */}

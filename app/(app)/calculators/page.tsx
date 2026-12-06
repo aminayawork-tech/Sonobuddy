@@ -15,6 +15,7 @@ import {
   type CalcResult,
 } from '@/data/calculators';
 import clsx from 'clsx';
+import SourceList, { SourcesLink } from '@/components/SourceList';
 
 const RESULT_COLORS: Record<NonNullable<CalcResult['color']>, string> = {
   green: 'bg-green-50 border-green-200 text-green-800',
@@ -115,7 +116,7 @@ function CalculatorContent() {
       {/* Header */}
       <div className="sticky top-0 z-40 glass-header">
         <div className="px-4 pt-12 pb-3">
-          <h1 className="text-xl font-black tracking-tight text-slate-900 mb-3 flex items-center gap-2"><Calculator className="w-5 h-5 text-sono-blue" /> Calculators</h1>
+          <div className="flex items-center justify-between gap-3 mb-3"><h1 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2"><Calculator className="w-5 h-5 text-sono-blue" /> Calculators</h1><SourcesLink /></div>
           {activeCalc ? (
             <button
               onClick={() => { setActiveId(null); setResult(null); }}
@@ -172,6 +173,7 @@ function CalculatorContent() {
             <h2 className="font-black text-slate-900 text-lg tracking-tight mb-1">{activeCalc.name}</h2>
             <p className="text-[13px] text-slate-500 mb-3 leading-relaxed">{activeCalc.description}</p>
             <code className="text-[11px] text-sono-blue font-mono bg-sono-blue/10 px-2 py-1 rounded block">{activeCalc.formula}</code>
+            <SourceList kind="calculator" id={activeCalc.id} category={activeCalc.category} name={activeCalc.name} className="mt-3" />
           </div>
 
           {/* Input fields */}

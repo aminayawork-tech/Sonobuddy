@@ -9,6 +9,7 @@ import PaywallModal from '@/components/PaywallModal';
 import { noteMoment } from '@/lib/review';
 import RangeBar from '@/components/RangeBar';
 import clsx from 'clsx';
+import SourceList, { SourcesLink } from '@/components/SourceList';
 
 const CATEGORIES = Object.entries(CATEGORY_LABELS) as [MeasurementCategory, string][];
 
@@ -82,7 +83,7 @@ export default function MeasurementsPage() {
       {/* Header */}
       <div ref={headerRef} className="sticky top-0 z-40 glass-header">
         <div className="px-4 pt-12 pb-3">
-          <h1 className="text-xl font-black tracking-tight text-slate-900 mb-3 flex items-center gap-2"><Ruler className="w-5 h-5 text-sono-blue" /> Measurements</h1>
+          <div className="flex items-center justify-between gap-3 mb-3"><h1 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2"><Ruler className="w-5 h-5 text-sono-blue" /> Measurements</h1><SourcesLink /></div>
           <input
             type="text"
             value={query}
@@ -176,6 +177,7 @@ export default function MeasurementsPage() {
                       <p className="text-[13px] text-slate-700 leading-relaxed">{m.clinicalNote}</p>
                     </div>
                   )}
+                  <SourceList kind="measurement" id={m.id} category={m.category} name={m.name} />
                 </div>
               )}
             </div>

@@ -8,6 +8,7 @@ import { protocols, searchProtocols, PROTOCOL_CATEGORY_LABELS, DIFFICULTY_COLORS
 import { usePremium, FREE_PROTOCOL_IDS } from '@/hooks/usePremium';
 import PaywallModal from '@/components/PaywallModal';
 import clsx from 'clsx';
+import { SourcesLink } from '@/components/SourceList';
 
 const CATEGORIES = Object.entries(PROTOCOL_CATEGORY_LABELS) as [ProtocolCategory, string][];
 
@@ -43,7 +44,7 @@ export default function ProtocolsPage() {
       {/* Header */}
       <div className="sticky top-0 z-40 glass-header">
         <div className="px-4 pt-12 pb-3">
-          <h1 className="text-xl font-black tracking-tight text-slate-900 mb-3 flex items-center gap-2"><ClipboardList className="w-5 h-5 text-sono-blue" /> Protocols</h1>
+          <div className="flex items-center justify-between gap-3 mb-3"><h1 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2"><ClipboardList className="w-5 h-5 text-sono-blue" /> Protocols</h1><SourcesLink /></div>
           <input
             type="text"
             value={query}
