@@ -7,10 +7,11 @@ import PaywallModal from '@/components/PaywallModal';
 import SearchBar from '@/components/SearchBar';
 import { type SearchResult } from '@/lib/search';
 import { usePremium, FREE_PROTOCOL_IDS, FREE_CALCULATOR_IDS } from '@/hooks/usePremium';
+import HomeMenu from '@/components/HomeMenu';
 import {
   Activity, Heart, Stethoscope, Calculator, Gauge, BarChart2,
   Ruler, ClipboardList, Microscope, Scan, Plus, X, Pencil, Check, Lock,
-  Menu, Share2, MessageSquare, ShieldCheck, Newspaper, Briefcase, GraduationCap,
+  Menu,
   Waves, Footprints, BicepsFlexed, Baby, Divide, Percent,
   Siren, Hand, Map, GitMerge, Brain, ArrowDownUp, Thermometer, Filter,
   User, Layers, Calendar, Droplet, CalendarClock, Box, AudioWaveform,
@@ -290,59 +291,21 @@ export default function HomePage() {
           onClearError={clearPurchaseError}
         />}
 
-      {/* Hamburger menu bottom sheet */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col">
-          <div className="flex-1 bg-black/60" onClick={() => { setMenuOpen(false); setPrivacyOpen(false); }} />
-          {/* Outer wrapper bg fills the rounded-corner notches so no white bleeds through */}
-          <div className="bg-black">
-            {!privacyOpen ? (
-              /* ── Main menu ── */
-              <div className="bg-black rounded-t-3xl px-5 pt-4 pb-6" style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
-                <div className="flex justify-center mb-5">
-                  <div className="w-10 h-1 bg-white/20 rounded-full" />
-                </div>
-
-                {/* Blog / Articles */}
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    router.push('/articles');
-                  }}
-                  className="w-full flex items-center justify-center gap-3 bg-white/[0.09] rounded-2xl px-5 py-4 mb-3 active:bg-white/[0.15] transition-colors"
-                >
-                  <Newspaper size={18} style={{ color: "#39a5e9" }} strokeWidth={1.75} />
-                  <span className="text-white text-[16px] font-semibold">Blog & Articles</span>
-                </button>
-
-                {/* Jobs */}
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    router.push('/jobs');
-                  }}
-                  className="w-full flex items-center justify-center gap-3 bg-white/[0.09] rounded-2xl px-5 py-4 mb-3 active:bg-white/[0.15] transition-colors"
-                >
-                  <Briefcase size={18} style={{ color: "#39a5e9" }} strokeWidth={1.75} />
-                  <span className="text-white text-[16px] font-semibold">Jobs</span>
-                </button>
-
-                {/* SonoPass (sister app) */}
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    openSonoPass('menu');
-                  }}
-                  className="w-full flex items-center justify-center gap-3 bg-white/[0.09] rounded-2xl px-5 py-4 mb-3 active:bg-white/[0.15] transition-colors"
-                >
-                  <GraduationCap size={18} style={{ color: "#34d399" }} strokeWidth={1.75} />
-                  <span className="text-white text-[16px] font-semibold">SonoPass · Registry Prep</span>
-                </button>
-
-                {/* Share */}
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
+      {/* Menu (full screen) */}
+      {menuOpen && !privacyOpen && (
+        <HomeMenu
+          isPremium={isPremium}
+          onClose={() => setMenuOpen(false)}
+          onUnlock={() => { setMenuOpen(false); openPaywall('menu'); }}
+          onRestore={() => { setMenuOpen(false); requestRestore(); }}
+          onArticles={() => { setMenuOpen(false); router.push('/articles'); }}
+          onJobs={() => { setMenuOpen(false); router.push('/jobs'); }}
+          onSources={() => { setMenuOpen(false); router.push('/sources'); }}
+          onFeedback={() => { setMenuOpen(false); setFeedbackOpen(true); }}
+          onPrivacy={() => setPrivacyOpen(true)}
+          onSonoPass={() => { setMenuOpen(false); openSonoPass('menu'); }}
+          onShare={() => {
+            setMenuOpen(false);
                     if (navigator.share) {
                       const isNativeApp = navigator.userAgent.includes('SonoBuddyApp/iOS') || navigator.userAgent.includes('SonoBuddyApp/Android');
                       const shareUrl = isNativeApp
@@ -354,51 +317,23 @@ export default function HomePage() {
                         url: shareUrl,
                       }).catch(() => {});
                     }
-                  }}
-                  className="w-full flex items-center justify-center gap-3 bg-white/[0.09] rounded-2xl px-5 py-4 mb-3 active:bg-white/[0.15] transition-colors"
-                >
-                  <Share2 size={18} style={{ color: "#39a5e9" }} strokeWidth={1.75} />
-                  <span className="text-white text-[16px] font-semibold">Share SonoBuddy</span>
-                </button>
+          }}
+        />
+      )}
 
-                {/* Feedback */}
-                <button
-                  onClick={() => { setMenuOpen(false); setFeedbackOpen(true); }}
-                  className="w-full flex items-center justify-center gap-3 bg-white/[0.09] rounded-2xl px-5 py-4 mb-3 active:bg-white/[0.15] transition-colors"
-                >
-                  <MessageSquare size={18} style={{ color: "#39a5e9" }} strokeWidth={1.75} />
-                  <span className="text-white text-[16px] font-semibold">Send Feedback</span>
-                </button>
-
-                {/* Privacy Policy — opens inline */}
-                <button
-                  onClick={() => setPrivacyOpen(true)}
-                  className="w-full flex items-center justify-center gap-3 bg-white/[0.09] rounded-2xl px-5 py-4 active:bg-white/[0.15] transition-colors"
-                >
-                  <ShieldCheck size={18} style={{ color: "#39a5e9" }} strokeWidth={1.75} />
-                  <span className="text-white text-[16px] font-semibold">Privacy Policy</span>
-                </button>
-              </div>
-            ) : (
-              /* ── Privacy Policy inline view ── */
-              <div className="bg-black rounded-t-3xl flex flex-col" style={{ maxHeight: '85vh' }}>
-                {/* Handle */}
-                <div className="flex justify-center pt-4 pb-2 shrink-0">
-                  <div className="w-10 h-1 bg-white/20 rounded-full" />
-                </div>
-                {/* Header */}
-                <div className="flex items-center justify-between px-5 py-3 border-b border-white/10 shrink-0">
-                  <button onClick={() => setPrivacyOpen(false)} className="text-[#0EA5E9] text-sm font-medium">← Back</button>
-                  <span className="font-bold text-[15px]"><span className="text-white">Sono</span><span className="text-[#39a5e9]">Buddy</span> <span className="text-white/60 font-normal">Privacy</span></span>
-                  <button onClick={() => { setMenuOpen(false); setPrivacyOpen(false); }}>
-                    <X size={18} className="text-white/50" />
-                  </button>
-                </div>
-                {/* Scrollable content */}
-                <div className="overflow-y-auto px-5 py-4 space-y-4" style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom))' }}>
-                  <p className="text-white/50 text-xs">Last updated: March 24, 2026</p>
-                  <p className="text-white/80 text-[13px] leading-relaxed">SonoBuddy — Ultrasound Reference is a clinical reference tool. We do not require an account, we do not sell your data, and we do not share your personal information with third parties for advertising. We may collect anonymous usage analytics to improve the app.</p>
-
+      {/* Privacy Policy (opened from the menu) */}
+      {menuOpen && privacyOpen && (
+        <div className="menu-in fixed inset-0 z-50 bg-white flex flex-col">
+          <div className="flex items-center justify-between px-5 pt-14 pb-4 border-b border-slate-100 shrink-0">
+            <button onClick={() => setPrivacyOpen(false)} className="text-sono-blue text-[15px] font-semibold">← Menu</button>
+            <span className="text-[16px] font-bold text-slate-900">Privacy Policy</span>
+            <button onClick={() => { setMenuOpen(false); setPrivacyOpen(false); }} aria-label="Close" className="w-10 h-10 -mr-2 flex items-center justify-center rounded-xl text-slate-500 active:bg-slate-100">
+              <X size={22} />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4" style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom))' }}>
+            <p className="text-slate-400 text-xs">Last updated: March 24, 2026</p>
+            <p className="text-slate-700 text-[14px] leading-relaxed">SonoBuddy — Ultrasound Reference is a clinical reference tool. We do not require an account, we do not sell your data, and we do not share your personal information with third parties for advertising. We may collect anonymous usage analytics to improve the app.</p>
                   {[
                     { heading: '1. Who We Are', body: 'SonoBuddy — Ultrasound Reference is operated by SonoBuddy. We provide a mobile reference application for sonographers and ultrasound technologists. Questions? Contact us via the Feedback button.', jsx: null },
                     { heading: '2. Information We Collect', body: 'No account required. You can use all core features without providing any personal information.\n\nUsage analytics: We record which screens are opened, which buttons are tapped and roughly where on the screen, how far down a screen is read, and the order screens are visited in. Each visit is grouped by a random identifier that is discarded when you close the app; it is not tied to you or your device and does not persist between sessions.\n\nSearches: If a search returns no results, we record the search term so we know what reference content to add. Searches that return results are not recorded, and terms that look like identifiers — anything containing an @ or a run of four or more digits — are discarded on your device before being sent.\n\nFeedback: If you use the Feedback form, we receive your message and, if you choose to provide it, your email address, solely to respond.\n\nWe do not collect: your medical records, patient data, precise location, financial information, contacts, or advertising identifiers. All clinical reference content is stored locally on your device.', jsx: null },
@@ -414,13 +349,10 @@ export default function HomePage() {
                     { heading: '12. Contact', body: 'Questions about this privacy policy? Email us at contact us via the Feedback button' },
                   ].map(({ heading, body, jsx }) => (
                     <div key={heading}>
-                      <p className="text-white font-bold text-[13px] mb-1">{heading}</p>
-                      <p className="text-white/70 text-[13px] leading-relaxed whitespace-pre-line">{jsx ?? body}</p>
+                      <p className="text-slate-900 font-bold text-[14px] mb-1">{heading}</p>
+                      <p className="text-slate-600 text-[14px] leading-relaxed whitespace-pre-line">{jsx ?? body}</p>
                     </div>
                   ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
       )}
