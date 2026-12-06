@@ -7,6 +7,7 @@ import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { Clock, Zap, ChevronDown, Copy, Check } from 'lucide-react';
 import ImageLightbox from '@/components/ImageLightbox';
+import SourceList from '@/components/SourceList';
 import { noteMoment } from '@/lib/review';
 import PaywallModal from '@/components/PaywallModal';
 import ProUpsellCard from '@/components/ProUpsellCard';
@@ -125,6 +126,7 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
           <p className="text-[11px] font-bold text-[#0EA5E9] uppercase tracking-widest mb-2">Indications</p>
           <p className="text-[15px] text-[#f1f5f9] leading-relaxed">{protocol.indication}</p>
         </div>
+        <SourceList kind="protocol" id={protocol.id} category={protocol.category} name={protocol.name} />
       </div>
 
       {locked ? (
