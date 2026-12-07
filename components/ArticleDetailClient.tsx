@@ -51,12 +51,39 @@ function ArticleBody({ content }: { content: string }) {
           img: ({ src, alt, title }) => (
             <ArticleImage src={typeof src === 'string' ? src : undefined} alt={alt} title={title} />
           ),
+          a: ({ href, children }) => <ArticleLink href={href}>{children}</ArticleLink>,
         }}
       >
         {content}
       </ReactMarkdown>
     </div>
   );
+}
+
+/**
+ * Links inside article text. Articles are written for the website, where
+ * other articles live at /blog/<slug>, but the app has no /blog pages (they
+ * aren't in the iPhone bundle), so those links opened a "Not found" page.
+ * Article links go to the in-app reader at /articles/<slug>/, other app
+ * pages navigate in place, and outside sites open in the browser.
+ */
+function appHref(href: string): string | null {
+  const own = href.replace(/^https?:\/\/(www\.)?sonobuddy\.com/, '');
+  if (!own.startsWith('/')) return null;
+  const article = own.match(/^\/(?:blog|articles)\/([^/?#]+)\/?(#.*)?$/);
+  if (article) return `/articles/${article[1]}/${article[2] ?? ''}`;
+  const [rest, hash = ''] = own.split('#');
+  const [path, query = ''] = rest.split('?');
+  // Pages need the trailing slash the static export uses; files don't.
+  const isFile = /\.[a-z0-9]+$/i.test(path);
+  const clean = isFile || path.endsWith('/') ? path : `${path}/`;
+  return `${clean}${query ? `?${query}` : ''}${hash ? `#${hash}` : ''}`;
+}
+
+function ArticleLink({ href, children }: { href?: string; children: React.ReactNode }) {
+  const inApp = href ? appHref(href) : null;
+  if (inApp) return <Link href={inApp}>{children}</Link>;
+  return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 
 const PREVIEW_MAX_CHARS = 1600;
