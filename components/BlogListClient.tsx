@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Calendar, Tag, ArrowRight, Search } from 'lucide-react';
 import { parseLocalDate } from '@/lib/date';
 import type { BlogPostMeta } from '@/lib/blog';
+import { searchByWords } from '@/lib/fuzzy';
 
 function formatDate(dateStr: string) {
   return parseLocalDate(dateStr).toLocaleDateString('en-US', {
@@ -19,11 +20,7 @@ export default function BlogListClient({ posts }: { posts: BlogPostMeta[] }) {
 
   const q = query.trim().toLowerCase();
   const visiblePosts = q
-    ? posts.filter((post) =>
-        post.title.toLowerCase().includes(q) ||
-        post.excerpt.toLowerCase().includes(q) ||
-        post.tags.some((tag) => tag.toLowerCase().includes(q))
-      )
+    ? searchByWords(posts, q, (p) => [p.title, p.excerpt, ...p.tags], (p) => [p.title, ...p.tags])
     : posts;
 
   return (

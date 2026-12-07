@@ -13,6 +13,7 @@ import ArticleDetailClient from '@/components/ArticleDetailClient';
 import { getRelatedArticles } from '@/lib/related-articles';
 import { getDailyHook, isJobDay } from '@/lib/tips';
 import { useSearchMiss } from '@/hooks/useSearchMiss';
+import { searchByWords } from '@/lib/fuzzy';
 
 const API_BASE = 'https://www.sonobuddy.com';
 type ArticleMeta = Omit<Article, 'content'>;
@@ -75,11 +76,7 @@ function ArticleList() {
 
   const q = query.trim().toLowerCase();
   const visibleArticles = q
-    ? articles.filter((a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.excerpt.toLowerCase().includes(q) ||
-        a.tags.some((tag) => tag.toLowerCase().includes(q))
-      )
+    ? searchByWords(articles, q, (a) => [a.title, a.excerpt, ...a.tags], (a) => [a.title, ...a.tags])
     : articles;
   useSearchMiss(query, visibleArticles.length === 0 && articles.length > 0);
 

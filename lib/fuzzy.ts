@@ -60,3 +60,55 @@ export function withTypoFallback<T>(exact: T[], all: T[], query: string, fields:
   if (exact.length > 0 || query.trim().length < 4) return exact;
   return all.filter((item) => fuzzyMatches(query, fields(item)));
 }
+
+const STOPWORDS = new Set(['a', 'an', 'the', 'in', 'of', 'to', 'for', 'and', 'on', 'at', 'is', 'with', 'my', 'i', 'as', 'or']);
+
+/**
+ * Word-based match for free-text search (articles): every meaningful typed
+ * word must start some word in the fields, in any order, ignoring hyphens
+ * and punctuation. "work from" finds "Work-From-Home"; "home work" does too.
+ */
+/** "working" → "work", "jobs" → "job", so word forms still match. */
+function stem(w: string): string {
+  for (const suf of ['ing', 'ed', 'es', 's']) {
+    if (w.length - suf.length >= 3 && w.endsWith(suf)) return w.slice(0, -suf.length);
+  }
+  return w;
+}
+
+function typedWords(query: string): string[] {
+  return words(query).filter((w) => !STOPWORDS.has(w));
+}
+
+function hits(t: string, candidates: string[]): boolean {
+  const s = stem(t);
+  return candidates.some((w) => w.startsWith(t) || w.startsWith(s));
+}
+
+export function wordsMatch(query: string, fields: string[]): boolean {
+  const typed = typedWords(query);
+  if (typed.length === 0) return false;
+  const candidates = fields.flatMap(words);
+  return typed.every((t) => hits(t, candidates));
+}
+
+/**
+ * Article-style search: word matches over title, excerpt and tags, titles
+ * that contain the words ranked first; if nothing matches, typo-tolerant
+ * matches over the title and tags.
+ */
+export function searchByWords<T>(items: T[], query: string, fields: (item: T) => string[], typoFields: (item: T) => string[]): T[] {
+  if (!query.trim()) return items;
+  const exact = items.filter((item) => wordsMatch(query, fields(item)));
+  if (exact.length === 0) return withTypoFallback(exact, items, query, typoFields);
+  const typed = typedWords(query);
+  // Rank by how many typed words appear in the title (the first field).
+  const score = (item: T) => {
+    const title = words(fields(item)[0] ?? '');
+    return typed.filter((t) => hits(t, title)).length;
+  };
+  return exact
+    .map((item, i) => ({ item, i, s: score(item) }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .map((x) => x.item);
+}
