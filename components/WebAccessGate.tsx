@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { previewMode } from '@/lib/preview';
 import AppStoreBadge from '@/components/AppStoreBadge';
 import GooglePlayBadge from '@/components/GooglePlayBadge';
 
@@ -21,6 +22,11 @@ function isExempt(): boolean {
   // can't race the way the custom user agent (set in onStart) can.
   if ('androidBridge' in window) return true;
   if (window.webkit?.messageHandlers?.sonobuddy) return true; // iOS purchase bridge
+  // The analytics dashboard renders screens in a frame for its tap heatmap
+  // (see lib/preview.ts), only once this browser has signed in to it.
+  try {
+    if (previewMode() && localStorage.getItem('sb_analytics_token')) return true;
+  } catch { /* storage blocked: not exempt */ }
   try {
     return Capacitor.isNativePlatform(); // Android app loading the live site
   } catch {

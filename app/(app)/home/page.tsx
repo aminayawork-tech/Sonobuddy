@@ -8,6 +8,7 @@ import SearchBar from '@/components/SearchBar';
 import { type SearchResult } from '@/lib/search';
 import { usePremium, FREE_PROTOCOL_IDS, FREE_CALCULATOR_IDS } from '@/hooks/usePremium';
 import HomeMenu from '@/components/HomeMenu';
+import { previewMode } from '@/lib/preview';
 import {
   Activity, Heart, Stethoscope, Calculator, Gauge, BarChart2,
   Ruler, ClipboardList, Microscope, Scan, Plus, X, Pencil, Check, Lock,
@@ -213,7 +214,7 @@ export default function HomePage() {
   const [feedbackStatus, setFeedbackStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
   useEffect(() => {
-    if (!localStorage.getItem('sonobuddy_onboarded')) {
+    if (!previewMode() && !localStorage.getItem('sonobuddy_onboarded')) {
       setShowOnboarding(true);
     }
   }, []);

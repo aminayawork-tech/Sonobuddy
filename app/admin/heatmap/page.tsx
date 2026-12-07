@@ -130,6 +130,8 @@ export default function HeatmapAdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showHeat, setShowHeat] = useState(true);
+  // Show the screen as a free or Pro user saw it (lock badges, upsells).
+  const [previewAs, setPreviewAs] = useState<'free' | 'pro'>('free');
   const [vw, setVw] = useState<string | null>(null);
   const [frameH, setFrameH] = useState(844);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
@@ -305,13 +307,20 @@ export default function HeatmapAdminPage() {
 
   /** Grow the iframe to the full document height so nothing needs scrolling. */
   const onFrameLoad = useCallback(() => {
-    try {
-      const doc = frameRef.current?.contentDocument;
-      const h = doc?.body?.scrollHeight;
-      if (h && h > 200) setFrameH(Math.min(h, 12000));
-    } catch {
-      // Cross-origin would throw; same-origin here, so this is just defensive.
-    }
+    // The screen finishes rendering after the frame's load event (access
+    // check, data, images), so measure again as it settles. A height taken
+    // too early cuts the screen short and misplaces heat further down.
+    const measure = () => {
+      try {
+        const doc = frameRef.current?.contentDocument;
+        const h = doc ? Math.max(doc.body?.scrollHeight ?? 0, doc.documentElement?.scrollHeight ?? 0) : 0;
+        if (h && h > 200) setFrameH(Math.min(h, 12000));
+      } catch {
+        // Cross-origin would throw; same-origin here, so this is just defensive.
+      }
+    };
+    measure();
+    [400, 1200, 2500].forEach((ms) => setTimeout(measure, ms));
   }, []);
 
   const url = route ? previewUrl(route) : null;
@@ -958,6 +967,17 @@ export default function HeatmapAdminPage() {
                         ))}
                       </select>
                     )}
+                    <div className="inline-flex rounded-full bg-slate-100 p-0.5" title="Show the screen as a free or Pro user saw it">
+                      {(['free', 'pro'] as const).map((v) => (
+                        <button
+                          key={v}
+                          onClick={() => setPreviewAs(v)}
+                          className={`px-2.5 py-1 rounded-full text-xs font-semibold ${previewAs === v ? 'bg-slate-900 text-white' : 'text-slate-500'}`}
+                        >
+                          {v === 'free' ? 'Free' : 'Pro'}
+                        </button>
+                      ))}
+                    </div>
                     <label className="flex items-center gap-2 text-xs text-slate-500">
                       <input
                         type="checkbox"
@@ -980,12 +1000,13 @@ export default function HeatmapAdminPage() {
                 </p>
               ) : (
                 <div
-                  className="relative rounded-2xl overflow-hidden border border-slate-200 bg-white"
+                  className="relative -mx-4 sm:mx-0 rounded-none sm:rounded-2xl overflow-hidden border-y sm:border border-slate-200 bg-white"
                   style={{ width: PHONE_W }}
                 >
                   <iframe
                     ref={frameRef}
-                    src={url}
+                    key={`${url}:${previewAs}`}
+                    src={`${url}?sbpreview=${previewAs}`}
                     onLoad={onFrameLoad}
                     title={`Preview of ${route}`}
                     width={PHONE_W}
