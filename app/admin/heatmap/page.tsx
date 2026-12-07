@@ -114,6 +114,10 @@ function previewUrl(route: string): string | null {
 
 export default function HeatmapAdminPage() {
   const [token, setToken] = useState('');
+  // What's typed in the sign-in box. Only checked when Sign in is pressed —
+  // checking on every keystroke counted each partial entry as a wrong
+  // attempt and tripped the lockout.
+  const [draft, setDraft] = useState('');
   // iOS, not web, by default — purchases only ever happen in a native app
   // (StoreKit/Play Billing don't exist on the website), so every
   // revenue-relevant section (paywall funnel, price test, completed sales)
@@ -151,6 +155,18 @@ export default function HeatmapAdminPage() {
         headers: { Authorization: `Bearer ${token}` },
         referrerPolicy: 'no-referrer',
       });
+      if (res.status === 401 || res.status === 429) {
+        // Wrong or locked out: forget the token so it isn't retried on every
+        // refresh, and send the user back to the sign-in box.
+        try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+        setToken('');
+        setData(null);
+        setInsights(null);
+        setError(res.status === 429
+          ? 'Too many attempts. Wait 15 minutes, then try again.'
+          : 'That token didn’t work. Check it and try again.');
+        return;
+      }
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error || `Request failed (${res.status})`);
@@ -514,16 +530,16 @@ export default function HeatmapAdminPage() {
     <div className="min-h-screen bg-[#F3F5F8] text-slate-800">
       {/* ── Top bar ─────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-30 bg-white/85 backdrop-blur border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-5 h-16 flex items-center gap-4">
-          <div className="flex items-center gap-2.5 mr-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-5 h-16 flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-2.5 mr-auto min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/icon-192.png" alt="" className="w-8 h-8 rounded-[10px]" />
-            <p className="text-[17px] font-black tracking-tight">
+            <img src="/icons/icon-192.png" alt="" className="w-8 h-8 rounded-[10px] shrink-0" />
+            <p className="text-[17px] font-black tracking-tight whitespace-nowrap">
               <span className="text-slate-900">Sono</span><span className="text-sky-500">Buddy</span>
-              <span className="text-slate-400 font-semibold"> Analytics</span>
+              <span className="hidden sm:inline text-slate-400 font-semibold"> Analytics</span>
             </p>
           </div>
-          <div className="hidden md:inline-flex rounded-full bg-slate-100 p-1">
+          <div className="hidden lg:inline-flex rounded-full bg-slate-100 p-1">
             {SURFACES.map((sf) => (
               <button
                 key={sf.id}
@@ -537,32 +553,47 @@ export default function HeatmapAdminPage() {
           <select
             value={surface}
             onChange={(e) => { setSurface(e.target.value); setRoute(null); }}
-            className="md:hidden bg-slate-100 rounded-full px-3 py-1.5 text-sm font-semibold"
+            aria-label="App or website"
+            className="lg:hidden shrink-0 bg-slate-100 rounded-full pl-3 pr-2 py-1.5 text-sm font-semibold max-w-[120px]"
           >
             {SURFACES.map((sf) => <option key={sf.id} value={sf.id}>{sf.label}</option>)}
           </select>
           <button
             onClick={() => { void load(); void loadInsights(); }}
-            className="bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-full px-4 py-2 text-sm"
+            aria-label="Refresh"
+            className="shrink-0 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-full w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 text-sm flex items-center justify-center"
           >
-            {loading || insightsLoading ? 'Loading…' : 'Refresh'}
+            <span className="sm:hidden text-base leading-none">{loading || insightsLoading ? '…' : '↻'}</span>
+            <span className="hidden sm:inline">{loading || insightsLoading ? 'Loading…' : 'Refresh'}</span>
           </button>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-5 py-8">
-        {!token || (error && !data) ? (
+      <main className="max-w-7xl mx-auto px-4 sm:px-5 py-6 sm:py-8">
+        {!token ? (
           <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-8 mt-10 shadow-sm">
             <h1 className="text-xl font-black text-slate-900 mb-1">Sign in</h1>
-            <p className="text-sm text-slate-500 mb-4">Enter your analytics access token.</p>
-            <input
-              type="password"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              placeholder="Access token"
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm mb-3"
-            />
-            {error && <p className="text-red-600 text-sm">{error}</p>}
+            <p className="text-sm text-slate-500 mb-4">Enter your access token.</p>
+            <form
+              onSubmit={(e) => { e.preventDefault(); if (draft.trim()) { setError(null); setToken(draft.trim()); } }}
+            >
+              <input
+                type="password"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Access token"
+                autoComplete="current-password"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base mb-3"
+              />
+              <button
+                type="submit"
+                disabled={!draft.trim() || loading}
+                className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-semibold rounded-xl py-3 text-sm"
+              >
+                {loading ? 'Checking…' : 'Sign in'}
+              </button>
+            </form>
+            {error && <p className="text-red-600 text-sm mt-3">{error}</p>}
           </div>
         ) : (
           <>
@@ -581,12 +612,12 @@ export default function HeatmapAdminPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               <Card dark onOpen={isStore ? () => setPanel('purchases') : undefined}>
                 <Label dark>Revenue · all time</Label>
-                <p className="text-[34px] font-black tracking-tight tabular-nums mt-1">${revenue.toFixed(2)}</p>
+                <p className="text-[28px] sm:text-[34px] font-black tracking-tight tabular-nums mt-1">${revenue.toFixed(2)}</p>
                 <p className="text-xs text-slate-400 mt-1">before {storeCutLabel(surface)}</p>
               </Card>
               <Card onOpen={isStore ? () => setPanel('purchases') : undefined}>
                 <Label>Purchases · all time</Label>
-                <p className="text-[34px] font-black tracking-tight tabular-nums text-slate-900 mt-1">{purchaseCount}</p>
+                <p className="text-[28px] sm:text-[34px] font-black tracking-tight tabular-nums text-slate-900 mt-1">{purchaseCount}</p>
                 <p className="text-xs text-slate-500 mt-1">
                   {isStore ? `${insights?.purchasesByDay?.length ?? 0} days with sales · view by day` : 'Purchases happen in the apps'}
                 </p>
@@ -594,7 +625,7 @@ export default function HeatmapAdminPage() {
               <Card onOpen={() => setPanel('months')}>
                 <Label>Sessions · {mom?.current.label ?? 'this month'}</Label>
                 <div className="flex items-baseline gap-2 mt-1">
-                  <p className="text-[34px] font-black tracking-tight tabular-nums text-slate-900">{mom?.current.sessions ?? 0}</p>
+                  <p className="text-[28px] sm:text-[34px] font-black tracking-tight tabular-nums text-slate-900">{mom?.current.sessions ?? 0}</p>
                   <Delta pct={mom?.deltaPct?.sessions ?? null} />
                 </div>
                 <p className="text-xs text-slate-500 mt-1">{mom?.current.views ?? 0} views · {mom?.current.taps ?? 0} taps</p>
@@ -616,7 +647,7 @@ export default function HeatmapAdminPage() {
               <Card onOpen={() => setPanel('funnels')}>
                 <Label>Paywall conversion</Label>
                 <div className="flex items-baseline gap-2 mt-1">
-                  <p className="text-[34px] font-black tracking-tight tabular-nums text-slate-900">{paywallConv === null ? '—' : `${paywallConv}%`}</p>
+                  <p className="text-[28px] sm:text-[34px] font-black tracking-tight tabular-nums text-slate-900">{paywallConv === null ? '—' : `${paywallConv}%`}</p>
                   <p className="text-xs text-slate-500">of paywall views bought</p>
                 </div>
                 <MiniFunnel rows={allTimeFunnel.filter((f) => !f.label.includes('restore') && !(f.label.includes('completed') && allTimeFunnel.indexOf(f) > 2))} />
@@ -646,13 +677,13 @@ export default function HeatmapAdminPage() {
                 <h2 className="text-[22px] font-black tracking-tight text-slate-900">Day</h2>
                 <p className="text-sm text-slate-500">One day of {surfaceLabel(surface)}. Offline taps arrive when the app reconnects.</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <input
                   type="date"
                   value={day}
                   max={todayLocalStr()}
                   onChange={(e) => { if (e.target.value) { setDay(e.target.value); setRoute(null); setVw(null); } }}
-                  className="bg-white border border-slate-200 rounded-full px-4 py-2 text-sm font-semibold"
+                  className="flex-1 sm:flex-none bg-white border border-slate-200 rounded-full px-4 py-2 text-sm font-semibold"
                 />
                 {data && data.days.length > 0 && (
                   <select
@@ -1155,7 +1186,7 @@ function funnelRows(rows: { label: string; count: number; pct: number | null }[]
 }
 
 function Card({ children, onOpen, dark, className = '' }: { children: React.ReactNode; onOpen?: () => void; dark?: boolean; className?: string }) {
-  const base = `flex flex-col justify-start items-stretch text-left rounded-3xl p-5 border transition-all ${dark ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200/80'} ${className}`;
+  const base = `flex flex-col justify-start items-stretch text-left rounded-3xl p-4 sm:p-5 border min-w-0 transition-all ${dark ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200/80'} ${className}`;
   if (!onOpen) return <div className={base}>{children}</div>;
   return (
     <button type="button" onClick={onOpen} className={`${base} relative group hover:shadow-[0_10px_30px_-12px_rgba(15,23,42,0.25)] hover:-translate-y-0.5`}>
@@ -1170,7 +1201,7 @@ function Label({ children, dark }: { children: React.ReactNode; dark?: boolean }
 }
 
 function Big({ children }: { children: React.ReactNode }) {
-  return <p className="text-[30px] font-black tracking-tight tabular-nums mt-1">{children}</p>;
+  return <p className="text-[26px] sm:text-[30px] font-black tracking-tight tabular-nums mt-1">{children}</p>;
 }
 
 function Delta({ pct }: { pct: number | null }) {
@@ -1253,11 +1284,11 @@ function Drawer({ open, title, onClose, wide, children }: { open: boolean; title
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-[2px]" onClick={onClose} />
       <div className={`relative h-full w-full ${wide ? 'max-w-6xl' : 'max-w-xl'} bg-[#F8FAFC] shadow-2xl flex flex-col drawer-in`}>
-        <div className="flex items-center justify-between px-6 h-16 border-b border-slate-200 bg-white shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-6 h-16 border-b border-slate-200 bg-white shrink-0">
           <h2 className="text-lg font-black tracking-tight text-slate-900">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-lg">×</button>
         </div>
-        <div className="flex-1 overflow-y-auto p-6">{children}</div>
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</div>
       </div>
     </div>
   );
