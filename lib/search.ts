@@ -16,10 +16,17 @@ export type SearchResult = {
 
 export function globalSearch(query: string): SearchResult[] {
   if (!query.trim()) return [];
+  // Exact matches across every section first; typo matches only when
+  // nothing at all matched, so they never crowd out real results.
+  const exact = collect(query, false);
+  return exact.length > 0 ? exact : collect(query, true);
+}
+
+function collect(query: string, typos: boolean): SearchResult[] {
 
   const results: SearchResult[] = [];
 
-  searchMeasurements(query).forEach((m: Measurement) => {
+  searchMeasurements(query, typos).forEach((m: Measurement) => {
     results.push({
       type: 'measurement',
       id: m.id,
@@ -30,7 +37,7 @@ export function globalSearch(query: string): SearchResult[] {
     });
   });
 
-  searchProtocols(query).forEach((p: Protocol) => {
+  searchProtocols(query, typos).forEach((p: Protocol) => {
     results.push({
       type: 'protocol',
       id: p.id,
@@ -41,7 +48,7 @@ export function globalSearch(query: string): SearchResult[] {
     });
   });
 
-  searchCalculators(query).forEach((c: Calculator) => {
+  searchCalculators(query, typos).forEach((c: Calculator) => {
     results.push({
       type: 'calculator',
       id: c.id,
@@ -52,7 +59,7 @@ export function globalSearch(query: string): SearchResult[] {
     });
   });
 
-  searchPathologies(query).forEach((p: Pathology) => {
+  searchPathologies(query, typos).forEach((p: Pathology) => {
     results.push({
       type: 'pathology',
       id: p.id,

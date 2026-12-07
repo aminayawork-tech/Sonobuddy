@@ -1,3 +1,4 @@
+import { withTypoFallback } from '@/lib/fuzzy';
 export type NormalRange = {
   min?: number;
   max?: number;
@@ -922,16 +923,18 @@ export const measurements: Measurement[] = [
   },
 ];
 
-export function searchMeasurements(query: string): Measurement[] {
+export function searchMeasurements(query: string, typos = true): Measurement[] {
   if (!query.trim()) return measurements;
   const q = query.toLowerCase();
-  return measurements.filter(
+  const exact = measurements.filter(
     (m) =>
       m.name.toLowerCase().includes(q) ||
       m.tags.some((t) => t.toLowerCase().includes(q)) ||
       m.subcategory?.toLowerCase().includes(q) ||
       m.clinicalNote?.toLowerCase().includes(q)
   );
+  if (!typos) return exact;
+  return withTypoFallback(exact, measurements, query, (m) => [m.name, m.subcategory ?? '', ...m.tags]);
 }
 
 export function getMeasurementsByCategory(category: MeasurementCategory): Measurement[] {

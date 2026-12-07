@@ -1,3 +1,4 @@
+import { withTypoFallback } from '@/lib/fuzzy';
 export type PathologyImage = {
   src: string;       // path under /public, e.g. "/pathologies/cholecystitis/01-gallstone.jpg"
   caption: string;   // short description
@@ -839,7 +840,7 @@ export const pathologies: Pathology[] = [
     differentials: ['Epididymo-orchitis (increased flow on Doppler, gradual onset, fever, dysuria)', 'Torsion of testicular appendage (small echogenic mass at upper pole, focal tenderness — blue dot sign clinically)', 'Incarcerated inguinal hernia (bowel extending into scrotum)', 'Trauma (history, hematocele)'],
     clinicalContext: 'Acute severe unilateral scrotal pain, often with nausea/vomiting. Peak ages: neonatal and adolescent (12–18 years). Viability window: >90% salvage <6 hours; ~50% at 12–24 hours; near-zero >24 hours. Cremasteric reflex typically absent. Do NOT delay surgery for imaging if clinical diagnosis is clear.',
     reportingTips: 'NEVER delay surgery for imaging if clinical torsion is obvious. Ultrasound role: confirm diagnosis or evaluate atypical presentations. State: "Absent testicular blood flow right/left testis. Findings consistent with testicular torsion. Urgent urology consultation recommended." Normal Doppler does NOT exclude intermittent torsion.',
-    tags: ['testicular torsion', 'torsion', 'testis', 'scrotal', 'absent flow', 'whirlpool sign', 'acute scrotum', 'urologic emergency', 'abdomen'],
+    tags: ['testicular torsion', 'torsion', 'testis', 'testicle', 'testes', 'scrotum', 'scrotal', 'absent flow', 'whirlpool sign', 'acute scrotum', 'urologic emergency', 'abdomen'],
     images: [
       { src: '/pathologies/testicular_torsion.jpg', caption: 'Testicular torsion — absent Doppler flow to affected testis' },
       { src: '/pathologies/testicular_torsion_2.jpg', caption: 'Testicular torsion — whirlpool sign of twisted spermatic cord' },
@@ -1505,14 +1506,16 @@ export const pathologies: Pathology[] = [
   },
 ];
 
-export function searchPathologies(query: string): Pathology[] {
+export function searchPathologies(query: string, typos = true): Pathology[] {
   if (!query.trim()) return pathologies;
   const q = query.toLowerCase();
-  return pathologies.filter(
+  const exact = pathologies.filter(
     (p) =>
       p.name.toLowerCase().includes(q) ||
       p.aliases.some((a) => a.toLowerCase().includes(q)) ||
       p.tags.some((t) => t.toLowerCase().includes(q)) ||
       p.clinicalContext.toLowerCase().includes(q)
   );
+  if (!typos) return exact;
+  return withTypoFallback(exact, pathologies, query, (p) => [p.name, ...p.aliases, ...p.tags]);
 }

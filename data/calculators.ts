@@ -1,3 +1,4 @@
+import { withTypoFallback } from '@/lib/fuzzy';
 export type CalculatorField = {
   id: string;
   label: string;
@@ -299,14 +300,16 @@ export const calculators: Calculator[] = [
   },
 ];
 
-export function searchCalculators(query: string): Calculator[] {
+export function searchCalculators(query: string, typos = true): Calculator[] {
   if (!query.trim()) return calculators;
   const q = query.toLowerCase();
-  return calculators.filter(
+  const exact = calculators.filter(
     (c) =>
       c.name.toLowerCase().includes(q) ||
       c.shortName.toLowerCase().includes(q) ||
       c.tags.some((t) => t.toLowerCase().includes(q)) ||
       c.description.toLowerCase().includes(q)
   );
+  if (!typos) return exact;
+  return withTypoFallback(exact, calculators, query, (c) => [c.name, c.shortName, ...c.tags]);
 }
