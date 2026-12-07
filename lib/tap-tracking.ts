@@ -37,9 +37,11 @@ export interface TapEvent {
   /**
    * 'tap' a click on a control, 'view' arriving on a screen, 'dead' a tap on
    * something non-interactive, 'scroll' how far down a screen was read,
-   * 'event' a named milestone such as a paywall step.
+   * 'event' a named milestone such as a paywall step, 'source' where a
+   * website visit came from (once per visit), 'goal' a store-download tap
+   * credited to that source.
    */
-  type: 'tap' | 'view' | 'dead' | 'scroll' | 'event' | 'searchmiss';
+  type: 'tap' | 'view' | 'dead' | 'scroll' | 'event' | 'searchmiss' | 'source' | 'goal';
   /** 'ios'/'android' for the native app shells, 'iostest' for TestFlight builds, 'web' for the site */
   surface: string;
   /** Route with dynamic segments collapsed, e.g. /articles/[slug] */
@@ -364,6 +366,109 @@ function record(e: MouseEvent): void {
   enqueue(event);
 }
 
+
+// ── Traffic sources (website only) ─────────────────────────────────────────
+// Where each website visit came from, recorded once per visit: the utm_*
+// tags on the link if there are any, otherwise the referring site, otherwise
+// the in-app browser it was opened in (TikTok and Instagram hide the
+// referrer), otherwise "direct". Stored as "source|medium|campaign".
+const SOURCE_KEY = 'sb_traffic_source_v1';
+
+const SEARCH_HOSTS = /(^|\.)(google|bing|duckduckgo|yahoo|ecosia|brave|baidu|yandex|startpage|qwant)\./;
+const SOCIAL: [RegExp, string][] = [
+  [/(^|\.)tiktok\.com$/, 'tiktok'],
+  [/(^|\.)instagram\.com$/, 'instagram'],
+  [/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, 'facebook'],
+  [/(^|\.)(t\.co|twitter\.com|x\.com)$/, 'x'],
+  [/(^|\.)(linkedin\.com|lnkd\.in)$/, 'linkedin'],
+  [/(^|\.)reddit\.com$/, 'reddit'],
+  [/(^|\.)(youtube\.com|youtu\.be)$/, 'youtube'],
+  [/(^|\.)pinterest\.[a-z.]+$/, 'pinterest'],
+  [/(^|\.)threads\.net$/, 'threads'],
+  [/(^|\.)snapchat\.com$/, 'snapchat'],
+];
+const IN_APP: [RegExp, string][] = [
+  [/BytedanceWebview|musical_ly|TikTok/i, 'tiktok'],
+  [/Instagram/, 'instagram'],
+  [/FBAN|FBAV|FB_IAB/, 'facebook'],
+  [/LinkedInApp/, 'linkedin'],
+  [/Snapchat/, 'snapchat'],
+  [/Pinterest/, 'pinterest'],
+];
+
+/** Lowercase, safe characters only, short — these become dashboard labels. */
+function tag(v: string | null): string {
+  return (v ?? '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+}
+
+function detectSource(): string {
+  const q = new URLSearchParams(window.location.search);
+  const utmSource = tag(q.get('utm_source'));
+  if (utmSource) {
+    return `${utmSource}|${tag(q.get('utm_medium')) || 'link'}|${tag(q.get('utm_campaign'))}`;
+  }
+  let host = '';
+  try { host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch { /* bad referrer */ }
+  const own = window.location.hostname.replace(/^www\./, '');
+  if (host && host !== own) {
+    const engine = SEARCH_HOSTS.exec(`.${host}`);
+    if (engine) return `${engine[2]}|search|`;
+    const social = SOCIAL.find(([re]) => re.test(host));
+    if (social) return `${social[1]}|social|`;
+    return `${tag(host)}|referral|`;
+  }
+  const inApp = IN_APP.find(([re]) => re.test(navigator.userAgent));
+  if (inApp) return `${inApp[1]}|social-app|`;
+  return 'direct||';
+}
+
+let currentSource = '';
+
+function recordSource(): void {
+  if (surface() !== 'web') return; // the apps have no referrer or link tags
+  try {
+    const saved = sessionStorage.getItem(SOURCE_KEY);
+    if (saved) { currentSource = saved; return; } // already counted this visit
+    currentSource = detectSource();
+    sessionStorage.setItem(SOURCE_KEY, currentSource);
+  } catch {
+    currentSource = detectSource();
+  }
+  enqueue({
+    type: 'source',
+    surface: 'web',
+    route: normalizeRoute(window.location.pathname),
+    path: cleanPath(window.location.pathname),
+    label: currentSource.slice(0, 60),
+    cell: '',
+    pcell: '',
+    vw: window.innerWidth,
+    ts: Date.now(),
+    session: sessionId(),
+  });
+}
+
+/** Credits App Store / Google Play taps on the website to the visit's source. */
+function recordStoreTap(e: MouseEvent): void {
+  if (!currentSource) return;
+  const link = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+  if (!link) return;
+  const store = /apps\.apple\.com/.test(link.href) ? 'ios' : /play\.google\.com/.test(link.href) ? 'android' : '';
+  if (!store) return;
+  enqueue({
+    type: 'goal',
+    surface: 'web',
+    route: normalizeRoute(window.location.pathname),
+    path: cleanPath(window.location.pathname),
+    label: `${currentSource}|${store}`.slice(0, 60),
+    cell: '',
+    pcell: '',
+    vw: window.innerWidth,
+    ts: Date.now(),
+    session: sessionId(),
+  });
+}
+
 let started = false;
 let trackingActive = false;
 
@@ -384,6 +489,8 @@ export function startTapTracking(): () => void {
 
   document.addEventListener('click', record, { capture: true, passive: true });
   window.addEventListener('scroll', trackDepth, { passive: true });
+  recordSource();
+  document.addEventListener('click', recordStoreTap, { capture: true, passive: true });
 
   // Send whatever is pending when the app is backgrounded — on iOS this is
   // frequently the last chance before the webview is suspended.
@@ -399,6 +506,7 @@ export function startTapTracking(): () => void {
   return () => {
     trackingActive = false;
     document.removeEventListener('click', record, { capture: true });
+    document.removeEventListener('click', recordStoreTap, { capture: true });
     window.removeEventListener('scroll', trackDepth);
     document.removeEventListener('visibilitychange', onHide);
     window.removeEventListener('pagehide', onHide);

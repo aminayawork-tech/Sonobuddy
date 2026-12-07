@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import TrafficSources, { type Traffic } from './TrafficSources';
 import { todayLocalStr } from '@/lib/date';
 import { FULL_PRICE, REGULAR_SALE_PRICE, salePriceOn } from '@/lib/sale';
 
@@ -53,6 +54,7 @@ interface Insights {
   topArticles: Pair[];
   named: Pair[];
   purchasesByDay?: { day: string; full: number; sale: number }[];
+  traffic?: Traffic | null;
   months: MonthTotals[];
   monthOverMonth: {
     current: MonthTotals;
@@ -694,6 +696,14 @@ export default function HeatmapAdminPage() {
                       ))}
                     </ul>
                   )}
+                </div>
+
+                {/* Traffic sources (website) */}
+                <div className="lg:col-span-3">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
+                    Traffic sources · where website visitors come from
+                  </h3>
+                  <TrafficSources traffic={insights.traffic} />
                 </div>
 
                 {/* Top articles */}
