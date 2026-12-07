@@ -72,6 +72,7 @@ interface Summary {
   views: Pair[];
   named: Pair[];
   searchMisses: Pair[];
+  searchMissWhere?: Pair[];
   deadRoutes: Pair[];
   deadCells: Pair[];
   scroll: Pair[];
@@ -777,8 +778,11 @@ export default function HeatmapAdminPage() {
                     <Label>Searches with no results</Label>
                     {data.searchMisses.length === 0 ? <p className="text-sm text-slate-500 mt-2">None recorded.</p> : (
                       <div className="flex flex-wrap gap-1.5 mt-3">
-                        {data.searchMisses.slice(0, 10).map((q) => (
-                          <span key={q.name} className="bg-slate-100 rounded-full px-2.5 py-1 text-xs text-slate-700">{q.name} <span className="text-slate-400">{q.count}</span></span>
+                        {missRows(data).slice(0, 10).map((m) => (
+                          <span key={`${m.box}|${m.term}`} className="bg-slate-100 rounded-full pl-2.5 pr-1 py-1 text-xs text-slate-700 inline-flex items-center gap-1.5">
+                            {m.term} <span className="text-slate-400">{m.count}</span>
+                            {m.box && <span className="bg-white text-slate-500 rounded-full px-1.5 py-px text-[10px] font-semibold">{m.box}</span>}
+                          </span>
                         ))}
                       </div>
                     )}
@@ -893,12 +897,16 @@ export default function HeatmapAdminPage() {
       </Drawer>
 
       <Drawer open={panel === 'searches'} title={`Searches with no results · ${day}`} onClose={() => setPanel(null)}>
-        <p className="text-sm text-slate-500 mb-4">What people looked for and didn&apos;t find: content worth adding.</p>
-        <div className="flex flex-wrap gap-2">
-          {(data?.searchMisses ?? []).map((q) => (
-            <span key={q.name} className="bg-slate-100 rounded-full px-3 py-1.5 text-sm text-slate-700">{q.name} <span className="text-slate-400 text-xs">{q.count}</span></span>
-          ))}
-        </div>
+        <p className="text-sm text-slate-500 mb-4">
+          What people looked for and didn&apos;t find, grouped by the search box they used. Often a misspelling
+          (worth matching) or a topic worth adding.
+        </p>
+        {data && missRows(data).length === 0 && <p className="text-sm text-slate-500">None recorded.</p>}
+        {data && Array.from(groupBy(missRows(data), (m) => m.box || 'Search box not recorded')).map(([box, rows]) => (
+          <Section key={box} title={box}>
+            <Rows rows={rows.map((m) => ({ name: m.term, value: m.count }))} />
+          </Section>
+        ))}
       </Drawer>
 
       <Drawer open={panel === 'journeys'} title={`Journeys · ${day}`} wide onClose={() => setPanel(null)}>
@@ -1216,6 +1224,41 @@ const SURFACES = [
   { id: 'iostest', label: 'iOS test' },
   { id: 'androidtest', label: 'Android test' },
 ];
+
+const SEARCH_BOXES: Record<string, string> = {
+  '/home': 'Home search',
+  '/measurements': 'Measurements',
+  '/protocols': 'Protocols',
+  '/calculators': 'Calculators',
+  '/pathologies': 'Pathologies',
+  '/articles': 'Articles',
+  '/jobs': 'Jobs',
+};
+
+/**
+ * No-result searches with the search box they came from. Days before the box
+ * was recorded only have the term, so those show without a box.
+ */
+function missRows(d: { searchMisses: Pair[]; searchMissWhere?: Pair[] }) {
+  const rows = (d.searchMissWhere ?? []).map((p) => {
+    const i = p.name.indexOf('|');
+    const path = p.name.slice(0, i);
+    return { term: p.name.slice(i + 1), box: SEARCH_BOXES[path] ?? path, count: p.count };
+  });
+  // Whatever part of a term's count has no box recorded (searches from
+  // before boxes were tracked) is kept, unlabeled, rather than dropped.
+  for (const p of d.searchMisses) {
+    const placed = rows.filter((r) => r.term === p.name).reduce((s, r) => s + r.count, 0);
+    if (p.count > placed) rows.push({ term: p.name, box: '', count: p.count - placed });
+  }
+  return rows.sort((a, b) => b.count - a.count);
+}
+
+function groupBy<T>(items: T[], key: (t: T) => string): Map<string, T[]> {
+  const m = new Map<string, T[]>();
+  for (const it of items) { const k = key(it); m.set(k, [...(m.get(k) ?? []), it]); }
+  return m;
+}
 
 function funnelRows(rows: { label: string; count: number; pct: number | null }[]) {
   return rows.map((f) => ({ name: f.label, value: f.pct === null ? f.count : `${f.count} · ${f.pct}%` }));

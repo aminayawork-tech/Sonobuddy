@@ -93,6 +93,9 @@ export async function POST(req: NextRequest) {
       if (e.type === 'searchmiss' && label) {
         // Queries that found nothing — the content gap list.
         cmds.push(['HINCRBY', `searchmiss:${day}:${surface}`, label, '1']);
+        // Which search box it was typed in (the page it's on), so the
+        // dashboard can tell the Home search from each section's search.
+        cmds.push(['HINCRBY', `searchmisswhere:${day}:${surface}`, `${path}|${label}`.slice(0, 200), '1']);
         continue;
       }
 

@@ -9,6 +9,7 @@ import { usePremium, FREE_PROTOCOL_IDS } from '@/hooks/usePremium';
 import PaywallModal from '@/components/PaywallModal';
 import clsx from 'clsx';
 import { SourcesLink } from '@/components/SourceList';
+import { useSearchMiss } from '@/hooks/useSearchMiss';
 
 const CATEGORIES = Object.entries(PROTOCOL_CATEGORY_LABELS) as [ProtocolCategory, string][];
 
@@ -28,6 +29,7 @@ export default function ProtocolsPage() {
     }
     return results;
   }, [query, activeCategory]);
+  useSearchMiss(query, filtered.length === 0 && activeCategory === 'all');
 
   return (
     <div className="min-h-screen pb-nav">
