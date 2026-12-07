@@ -496,429 +496,384 @@ export default function HeatmapAdminPage() {
     return Array.from(byRoute.values()).sort((a, b) => (b.views - a.views) || (b.taps - a.taps));
   })();
 
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 px-5 py-10">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-2xl font-black tracking-tight text-white mb-1">Tap Analytics</h1>
-        <p className="text-slate-400 text-sm mb-8">
-          Where people tap, shown on the real screen. Offline taps queue on device and
-          appear once the app reconnects, so recent numbers may lag.
-        </p>
+  // Which detail panel is open (null = overview only).
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const purchaseCount = priceComparison.reduce((s, p) => s + p.count, 0);
+  const revenue = priceComparison.reduce((s, p) => s + p.revenue, 0);
+  const mom = insights?.monthOverMonth ?? null;
+  const monthsAsc = insights ? [...insights.months].reverse().slice(-6) : [];
+  const maxMonthViews = monthsAsc.reduce((m, x) => Math.max(m, x.views), 0);
+  const paywallConv = (() => {
+    const shown = allTimeFunnel[0]?.count ?? 0;
+    const done = allTimeFunnel.find((f) => f.label.includes('completed'))?.count ?? 0;
+    return shown ? Math.round((done / shown) * 1000) / 10 : null;
+  })();
+  const isStore = surface === 'ios' || surface === 'android';
 
-        <div className="flex flex-wrap gap-3 mb-8">
-          <input
-            type="password"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder="Access token"
-            className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm min-w-[200px]"
-          />
+  return (
+    <div className="min-h-screen bg-[#F3F5F8] text-slate-800">
+      {/* ── Top bar ─────────────────────────────────────────────────── */}
+      <header className="sticky top-0 z-30 bg-white/85 backdrop-blur border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-5 h-16 flex items-center gap-4">
+          <div className="flex items-center gap-2.5 mr-auto">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/icon-192.png" alt="" className="w-8 h-8 rounded-[10px]" />
+            <p className="text-[17px] font-black tracking-tight">
+              <span className="text-slate-900">Sono</span><span className="text-sky-500">Buddy</span>
+              <span className="text-slate-400 font-semibold"> Analytics</span>
+            </p>
+          </div>
+          <div className="hidden md:inline-flex rounded-full bg-slate-100 p-1">
+            {SURFACES.map((sf) => (
+              <button
+                key={sf.id}
+                onClick={() => { setSurface(sf.id); setRoute(null); }}
+                className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-colors ${surface === sf.id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'}`}
+              >
+                {sf.label}
+              </button>
+            ))}
+          </div>
           <select
             value={surface}
             onChange={(e) => { setSurface(e.target.value); setRoute(null); }}
-            className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+            className="md:hidden bg-slate-100 rounded-full px-3 py-1.5 text-sm font-semibold"
           >
-            <option value="web">Website</option>
-            <option value="ios">iOS app</option>
-            <option value="android">Android app</option>
-            <option value="iostest">iOS TestFlight (test data)</option>
-            <option value="androidtest">Android test purchases</option>
+            {SURFACES.map((sf) => <option key={sf.id} value={sf.id}>{sf.label}</option>)}
           </select>
-          <input
-            type="date"
-            value={day}
-            max={todayLocalStr()}
-            onChange={(e) => { if (e.target.value) { setDay(e.target.value); setRoute(null); setVw(null); } }}
-            className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm [color-scheme:dark]"
-          />
           <button
-            onClick={() => void load()}
-            className="bg-sky-500 text-white font-semibold rounded-lg px-4 py-2 text-sm"
+            onClick={() => { void load(); void loadInsights(); }}
+            className="bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-full px-4 py-2 text-sm"
           >
-            {loading ? 'Loading…' : 'Refresh'}
+            {loading || insightsLoading ? 'Loading…' : 'Refresh'}
           </button>
         </div>
+      </header>
 
-        {/* Cross-day overview — independent of the day picker below */}
-        {token && (
-          <section className="mb-10 pb-10 border-b border-slate-800">
-            <h2 className="text-lg font-black tracking-tight text-white mb-1">Insights</h2>
-            <p className="text-slate-400 text-xs mb-5">
-              Across every day on record for {surfaceLabel(surface)}
-              {insights?.range ? ` (${insights.range.from} – ${insights.range.to})` : ''}.
-            </p>
+      <main className="max-w-7xl mx-auto px-5 py-8">
+        {!token || (error && !data) ? (
+          <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-8 mt-10 shadow-sm">
+            <h1 className="text-xl font-black text-slate-900 mb-1">Sign in</h1>
+            <p className="text-sm text-slate-500 mb-4">Enter your analytics access token.</p>
+            <input
+              type="password"
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder="Access token"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm mb-3"
+            />
+            {error && <p className="text-red-600 text-sm">{error}</p>}
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+              <div>
+                <h1 className="text-[28px] font-black tracking-tight text-slate-900">Overview</h1>
+                <p className="text-sm text-slate-500">
+                  All time for {surfaceLabel(surface)}
+                  {insights?.range ? ` · ${insights.range.from} – ${insights.range.to}` : ''}. Click any card for details.
+                </p>
+              </div>
+              {insightsError && <p className="text-red-600 text-sm">{insightsError}</p>}
+            </div>
 
-            {insightsLoading && !insights && (
-              <p className="text-slate-500 text-sm">Loading…</p>
-            )}
-            {insightsError && (
-              <p className="text-red-400 text-sm">{insightsError}</p>
-            )}
-
-            {insights && insights.dayCount === 0 && (
-              <p className="text-slate-500 text-sm">No data recorded yet for this surface.</p>
-            )}
-
-            {insights && insights.dayCount > 0 && (
-              <>
-                {/* Headline purchase stat — the "Price test" tile below has
-                    the same numbers, but as one of six equal-weight cards
-                    it's easy to miss. This is the one place that answers
-                    "did I sell anything" at a glance, always visible (even
-                    at $0) rather than only appearing once there's a sale. */}
-                <div className="mb-6 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-5 py-4 flex flex-wrap items-center gap-x-10 gap-y-3">
-                  <div>
-                    <p className="text-emerald-400 text-[11px] font-semibold uppercase tracking-wide mb-1">
-                      Purchases · all time
-                    </p>
-                    <p className="text-3xl font-black text-white tabular-nums">
-                      {priceComparison.reduce((s, p) => s + p.count, 0)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-emerald-400 text-[11px] font-semibold uppercase tracking-wide mb-1">
-                      Revenue · all time (before {storeCutLabel(surface)})
-                    </p>
-                    <p className="text-3xl font-black text-white tabular-nums">
-                      ${priceComparison.reduce((s, p) => s + p.revenue, 0).toFixed(2)}
-                    </p>
-                  </div>
-                  {priceComparison.reduce((s, p) => s + p.count, 0) === 0 && (
-                    <p className="text-slate-400 text-xs">
-                      No completed purchases yet for {surfaceLabel(surface)} — try the iOS or Android surface if you expected a sale to show here.
-                    </p>
-                  )}
+            {/* ── All-time overview ─────────────────────────────────── */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+              <Card dark onOpen={isStore ? () => setPanel('purchases') : undefined}>
+                <Label dark>Revenue · all time</Label>
+                <p className="text-[34px] font-black tracking-tight tabular-nums mt-1">${revenue.toFixed(2)}</p>
+                <p className="text-xs text-slate-400 mt-1">before {storeCutLabel(surface)}</p>
+              </Card>
+              <Card onOpen={isStore ? () => setPanel('purchases') : undefined}>
+                <Label>Purchases · all time</Label>
+                <p className="text-[34px] font-black tracking-tight tabular-nums text-slate-900 mt-1">{purchaseCount}</p>
+                <p className="text-xs text-slate-500 mt-1">
+                  {isStore ? `${insights?.purchasesByDay?.length ?? 0} days with sales · view by day` : 'Purchases happen in the apps'}
+                </p>
+              </Card>
+              <Card onOpen={() => setPanel('months')}>
+                <Label>Sessions · {mom?.current.label ?? 'this month'}</Label>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <p className="text-[34px] font-black tracking-tight tabular-nums text-slate-900">{mom?.current.sessions ?? 0}</p>
+                  <Delta pct={mom?.deltaPct?.sessions ?? null} />
                 </div>
-
-                {/* Reconcile with the store: every day with a recorded sale,
-                    and a way to move a test purchase out of the real count. */}
-                {(surface === 'ios' || surface === 'android') && (insights.purchasesByDay?.length ?? 0) > 0 && (
-                  <div className="mb-6 bg-slate-900 border border-slate-800 rounded-xl px-5 py-4">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-                      Purchases by day
-                    </h3>
-                    <p className="text-slate-500 text-xs mb-3">
-                      Compare with {surface === 'android' ? 'Play Console → Order management' : 'App Store Connect → Sales and Trends'}.
-                      If one of these was your own test purchase, use “Move to test” to take it out of the real numbers.
-                      It goes to the {surface === 'android' ? 'Android test purchases' : 'iOS TestFlight (test data)'} view, so it can be moved back.
-                    </p>
-                    <ul className="divide-y divide-slate-800">
-                      {insights.purchasesByDay!.flatMap((p) => ([
-                        ['full', 'Full price ($9.99)', p.full],
-                        ['sale', `Sale price ($${salePriceOn(p.day).toFixed(2)})`, p.sale],
-                      ] as const).filter(([, , n]) => n > 0).map(([kind, label, n]) => (
-                        <li key={`${p.day}:${kind}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
-                          <span className="tabular-nums text-slate-300 w-24">{p.day}</span>
-                          <span className="text-slate-400 flex-1 min-w-[140px]">{label}</span>
-                          <span className="tabular-nums font-bold text-white w-8 text-right">{n}</span>
-                          <button
-                            onClick={() => void movePurchase(p.day, kind)}
-                            disabled={moving !== null}
-                            className="text-xs font-semibold text-amber-300 border border-amber-500/40 hover:bg-amber-500/10 disabled:opacity-50 rounded-lg px-3 py-1.5"
-                          >
-                            {moving === `${p.day}:${kind}` ? 'Moving…' : 'Move 1 to test'}
-                          </button>
-                        </li>
-                      )))}
-                    </ul>
-                  </div>
-                )}
-
-                <div className="grid lg:grid-cols-3 gap-6">
-                {/* Month over month */}
-                <div>
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-                    Month over month
-                  </h3>
-                  {insights.monthOverMonth ? (
-                    <div className="space-y-2">
-                      <div className="bg-slate-900 rounded-lg px-3 py-2.5">
-                        <p className="text-xs text-slate-500 mb-1">{insights.monthOverMonth.current.label}</p>
-                        <div className="flex items-baseline gap-4 text-sm">
-                          <span>{insights.monthOverMonth.current.views} <span className="text-slate-500 text-xs">views</span></span>
-                          <span>{insights.monthOverMonth.current.taps} <span className="text-slate-500 text-xs">taps</span></span>
-                          <span>{insights.monthOverMonth.current.sessions} <span className="text-slate-500 text-xs">sessions</span></span>
-                        </div>
-                      </div>
-                      {insights.monthOverMonth.previous ? (
-                        <>
-                          <div className="bg-slate-900/50 rounded-lg px-3 py-2.5">
-                            <p className="text-xs text-slate-500 mb-1">{insights.monthOverMonth.previous.label}</p>
-                            <div className="flex items-baseline gap-4 text-sm text-slate-400">
-                              <span>{insights.monthOverMonth.previous.views} views</span>
-                              <span>{insights.monthOverMonth.previous.taps} taps</span>
-                              <span>{insights.monthOverMonth.previous.sessions} sessions</span>
-                            </div>
-                          </div>
-                          {insights.monthOverMonth.deltaPct && (
-                            <div className="flex gap-3 text-xs pt-1">
-                              {(['views', 'taps', 'sessions'] as const).map((k) => {
-                                const pct = insights.monthOverMonth!.deltaPct![k];
-                                const positive = pct !== null && pct >= 0;
-                                return (
-                                  <span
-                                    key={k}
-                                    className={pct === null ? 'text-slate-500' : positive ? 'text-emerald-400' : 'text-red-400'}
-                                  >
-                                    {k} {pct === null ? 'new' : `${positive ? '+' : ''}${pct}%`}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        <p className="text-slate-500 text-xs">No prior month to compare against yet.</p>
-                      )}
+                <p className="text-xs text-slate-500 mt-1">{mom?.current.views ?? 0} views · {mom?.current.taps ?? 0} taps</p>
+              </Card>
+              <Card onOpen={() => setPanel('months')}>
+                <Label>Views by month</Label>
+                <div className="flex items-end gap-1.5 h-16 mt-3">
+                  {monthsAsc.length === 0 ? <p className="text-xs text-slate-400">No data yet</p> : monthsAsc.map((m) => (
+                    <div key={m.month} className="flex-1 flex flex-col items-center gap-1" title={`${m.label}: ${m.views} views`}>
+                      <div className="w-full rounded-md bg-sky-500/85" style={{ height: `${maxMonthViews ? Math.max(6, (m.views / maxMonthViews) * 56) : 6}px` }} />
+                      <span className="text-[10px] text-slate-400">{m.label.slice(0, 3)}</span>
                     </div>
-                  ) : (
-                    <p className="text-slate-500 text-sm">Not enough data yet.</p>
-                  )}
+                  ))}
+                </div>
+              </Card>
+            </div>
+
+            <div className="grid lg:grid-cols-3 gap-4 mb-10">
+              <Card onOpen={() => setPanel('funnels')}>
+                <Label>Paywall conversion</Label>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <p className="text-[34px] font-black tracking-tight tabular-nums text-slate-900">{paywallConv === null ? '—' : `${paywallConv}%`}</p>
+                  <p className="text-xs text-slate-500">of paywall views bought</p>
+                </div>
+                <MiniFunnel rows={allTimeFunnel.filter((f) => !f.label.includes('restore') && !(f.label.includes('completed') && allTimeFunnel.indexOf(f) > 2))} />
+              </Card>
+
+              <Card onOpen={() => setPanel('traffic')}>
+                <Label>Traffic sources · 30 days</Label>
+                {!insights?.traffic ? (
+                  <p className="text-sm text-slate-500 mt-3">Website only. Switch to <b>Website</b> to see where visitors come from.</p>
+                ) : (
+                  <MiniBars
+                    rows={insights.traffic.last30.rows.slice(0, 5).map((r) => ({ name: r.source + (r.campaign ? ` · ${r.campaign}` : ''), count: r.visits }))}
+                    empty="No visits recorded yet."
+                  />
+                )}
+              </Card>
+
+              <Card onOpen={() => setPanel('pages')}>
+                <Label>Top pages · all time</Label>
+                <MiniBars rows={(insights?.topPages ?? []).slice(0, 5)} mono empty="No taps recorded yet." />
+              </Card>
+            </div>
+
+            {/* ── Selected day ──────────────────────────────────────── */}
+            <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+              <div>
+                <h2 className="text-[22px] font-black tracking-tight text-slate-900">Day</h2>
+                <p className="text-sm text-slate-500">One day of {surfaceLabel(surface)}. Offline taps arrive when the app reconnects.</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="date"
+                  value={day}
+                  max={todayLocalStr()}
+                  onChange={(e) => { if (e.target.value) { setDay(e.target.value); setRoute(null); setVw(null); } }}
+                  className="bg-white border border-slate-200 rounded-full px-4 py-2 text-sm font-semibold"
+                />
+                {data && data.days.length > 0 && (
+                  <select
+                    value={data.days.includes(day) ? day : ''}
+                    onChange={(e) => { if (e.target.value) { setDay(e.target.value); setRoute(null); setVw(null); } }}
+                    className="bg-white border border-slate-200 rounded-full px-3 py-2 text-sm"
+                    title="Days with data"
+                  >
+                    {!data.days.includes(day) && <option value="">Days with data</option>}
+                    {data.days.map((d) => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                )}
+              </div>
+            </div>
+
+            {data && (data.futureDays?.length ?? 0) > 0 && (
+              <div className="mb-4 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-wrap items-center gap-3 text-xs">
+                <p className="text-amber-800 flex-1 min-w-[240px]">
+                  {data.futureDays!.length} future date{data.futureDays!.length === 1 ? '' : 's'} ({data.futureDays!.join(', ')}) came from a device with its clock set ahead.
+                </p>
+                <button
+                  onClick={() => void clearFutureDays(data.futureDays!)}
+                  disabled={clearingFuture}
+                  className="px-3 py-1.5 rounded-full border border-amber-300 text-amber-800 hover:bg-amber-100 disabled:opacity-50 font-semibold"
+                >
+                  {clearingFuture ? 'Clearing…' : 'Clear future dates'}
+                </button>
+              </div>
+            )}
+
+            {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
+
+            {data && (
+              <>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                  <Card><Label>Sessions</Label><Big>{data.sessionCount}</Big></Card>
+                  <Card><Label>Screen views</Label><Big>{totalViews}</Big></Card>
+                  <Card><Label>Taps</Label><Big>{totalTaps}</Big></Card>
+                  <Card dark={!!todaySales && todaySales.count > 0}>
+                    <Label dark={!!todaySales && todaySales.count > 0}>Sales · {day}</Label>
+                    <Big>{todaySales?.count ?? 0}</Big>
+                    <p className={`text-xs mt-1 ${todaySales && todaySales.count > 0 ? 'text-slate-400' : 'text-slate-500'}`}>${(todaySales?.revenue ?? 0).toFixed(2)} before {storeCutLabel(surface)}</p>
+                  </Card>
                 </div>
 
-                {/* Top pages */}
-                <div>
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-                    Most tapped pages · all time
-                  </h3>
-                  {insights.topPages.length === 0 ? (
-                    <p className="text-slate-500 text-sm">No taps recorded yet.</p>
-                  ) : (
-                    <ul className="space-y-1">
-                      {insights.topPages.map((p) => (
-                        <li
-                          key={p.name}
-                          className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                        >
-                          <span className="font-mono text-xs truncate">{p.name}</span>
-                          <span className="tabular-nums text-slate-300 shrink-0">{p.count}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                <div className="grid lg:grid-cols-3 gap-4">
+                  <Card onOpen={() => setPanel('heatmap')} className="lg:row-span-2">
+                    <Label>Screens · tap heatmap</Label>
+                    <p className="text-xs text-slate-500 mb-3">views / taps · click to see the heatmap</p>
+                    {screenRows.length === 0 ? <p className="text-sm text-slate-500">Nothing recorded for this day.</p> : (
+                      <ul className="space-y-1.5">
+                        {screenRows.slice(0, 9).map((r) => (
+                          <li key={r.name} className="flex items-center justify-between gap-3 text-sm">
+                            <span className="font-mono text-xs truncate text-slate-700">{r.name}</span>
+                            <span className="tabular-nums text-xs shrink-0"><span className="text-slate-900 font-semibold">{r.views}</span><span className="text-slate-300"> / </span><span className="text-slate-500">{r.taps}</span></span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Card>
+
+                  <Card onOpen={() => setPanel('dayFunnels')}>
+                    <Label>Paywall today</Label>
+                    <MiniFunnel rows={funnel.filter((f) => !f.label.includes('restore') && !(f.label.includes('completed') && funnel.indexOf(f) > 2))} empty="No paywall activity this day." />
+                    {paywallTriggers.length > 0 && (
+                      <p className="text-xs text-slate-500 mt-3">Top trigger: <span className="font-semibold text-slate-700">{paywallTriggers[0].name}</span> ({paywallTriggers[0].count})</p>
+                    )}
+                  </Card>
+
+                  <Card onOpen={() => setPanel('searches')}>
+                    <Label>Searches with no results</Label>
+                    {data.searchMisses.length === 0 ? <p className="text-sm text-slate-500 mt-2">None recorded.</p> : (
+                      <div className="flex flex-wrap gap-1.5 mt-3">
+                        {data.searchMisses.slice(0, 10).map((q) => (
+                          <span key={q.name} className="bg-slate-100 rounded-full px-2.5 py-1 text-xs text-slate-700">{q.name} <span className="text-slate-400">{q.count}</span></span>
+                        ))}
+                      </div>
+                    )}
+                  </Card>
+
+                  <Card onOpen={() => setPanel('journeys')} className="lg:col-span-2">
+                    <Label>Journeys</Label>
+                    {data.journeys.length === 0 ? <p className="text-sm text-slate-500 mt-2">No journeys yet.</p> : (
+                      <ul className="space-y-2 mt-3">
+                        {data.journeys.slice(0, 3).map((j) => (
+                          <li key={j.session} className="text-[11px] font-mono text-slate-600 truncate">
+                            {j.path.join('  →  ')}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Card>
                 </div>
 
-                {/* Traffic sources (website) */}
-                <div className="lg:col-span-3">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-                    Traffic sources · where website visitors come from
-                  </h3>
-                  <TrafficSources traffic={insights.traffic} />
-                </div>
-
-                {/* Top articles */}
-                <div>
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-                    Most viewed articles · all time
-                  </h3>
-                  {insights.topArticles.length === 0 ? (
-                    <p className="text-slate-500 text-sm">No article views recorded yet.</p>
-                  ) : (
-                    <ul className="space-y-1">
-                      {insights.topArticles.map((a) => (
-                        <li
-                          key={a.name}
-                          className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                        >
-                          <span className="font-mono text-xs truncate">{a.name}</span>
-                          <span className="tabular-nums text-slate-300 shrink-0">{a.count}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                {/* Paywall funnel, all time */}
-                <div>
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-                    Paywall funnel · all time
-                  </h3>
-                  {allTimeFunnel.length === 0 ? (
-                    <p className="text-slate-500 text-sm">No paywall activity recorded yet.</p>
-                  ) : (
-                    <ul className="space-y-1">
-                      {allTimeFunnel.map((f) => (
-                        <li
-                          key={f.label}
-                          className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                        >
-                          <span>{f.label}</span>
-                          <span className="tabular-nums text-slate-300">
-                            {f.count}
-                            {f.pct !== null && <span className="text-slate-500 text-xs"> · {f.pct}%</span>}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                {/* Full price vs sale price completions, all time — the
-                    direct answer to "did the $9.99 test convert better or
-                    worse than the usual $6.99 sale." */}
-                <div>
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-                    Price test · all time
-                  </h3>
-                  {priceComparison.length === 0 ? (
-                    <p className="text-slate-500 text-sm">No completed purchases recorded yet.</p>
-                  ) : (
-                    <ul className="space-y-1">
-                      {priceComparison.map((p) => (
-                        <li
-                          key={p.label}
-                          className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                        >
-                          <span>{p.label}</span>
-                          <span className="tabular-nums text-slate-300">
-                            {p.count}
-                            <span className="text-slate-500 text-xs"> · ${p.revenue.toFixed(2)}</span>
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                {/* Share-to-save funnel, all time — answers "how many people
-                    total decline the discount offer." */}
-                <div>
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-                    Share to save $3 · all time
-                  </h3>
-                  {allTimeShareFunnel.length === 0 ? (
-                    <p className="text-slate-500 text-sm">No share offers recorded yet.</p>
-                  ) : (
-                    <ul className="space-y-1">
-                      {allTimeShareFunnel.map((f) => (
-                        <li
-                          key={f.label}
-                          className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                        >
-                          <span>{f.label}</span>
-                          <span className="tabular-nums text-slate-300">
-                            {f.count}
-                            {f.pct !== null && <span className="text-slate-500 text-xs"> · {f.pct}%</span>}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                {/* Onboarding funnel, all time */}
-                <div>
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-                    Onboarding · all time
-                  </h3>
-                  {allTimeOnboardingFunnel.length === 0 ? (
-                    <p className="text-slate-500 text-sm">No onboarding activity recorded yet.</p>
-                  ) : (
-                    <ul className="space-y-1">
-                      {allTimeOnboardingFunnel.map((f) => (
-                        <li
-                          key={f.label}
-                          className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                        >
-                          <span>{f.label}</span>
-                          <span className="tabular-nums text-slate-300">
-                            {f.count}
-                            {f.pct !== null && <span className="text-slate-500 text-xs"> · {f.pct}%</span>}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+                <div className="flex justify-end mt-6">
+                  <button
+                    onClick={reset}
+                    disabled={resetting}
+                    className="text-xs px-3 py-1.5 rounded-full border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    title="Delete all recorded data for this day and surface"
+                  >
+                    {resetting ? 'Clearing…' : `Clear ${day} (${surface})`}
+                  </button>
                 </div>
               </>
             )}
-          </section>
+          </>
         )}
+      </main>
 
-        {data && (data.futureDays?.length ?? 0) > 0 && (
-          <div className="mb-6 -mt-4 bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3 flex flex-wrap items-center gap-3 text-xs">
-            <p className="text-amber-200 flex-1 min-w-[240px]">
-              {data.futureDays!.length} future date{data.futureDays!.length === 1 ? '' : 's'} ({data.futureDays!.join(', ')}) have
-              data from a device with its clock set ahead. They&apos;re hidden here; clear them so they don&apos;t mix into
-              those days&apos; real numbers.
-            </p>
-            <button
-              onClick={() => void clearFutureDays(data.futureDays!)}
-              disabled={clearingFuture}
-              className="px-3 py-1.5 rounded-lg border border-amber-500/50 text-amber-200 hover:bg-amber-500/10 disabled:opacity-50 font-semibold"
-            >
-              {clearingFuture ? 'Clearing…' : 'Clear future dates'}
-            </button>
-          </div>
-        )}
-
-        {data && data.days.length > 0 && (
-          <div className="flex flex-wrap items-center gap-3 mb-6 -mt-4">
-            <label className="flex items-center gap-2 text-xs text-slate-500">
-              <span className="uppercase tracking-wide">Days with data</span>
-              <select
-                value={data.days.includes(day) ? day : ''}
-                onChange={(e) => { if (e.target.value) { setDay(e.target.value); setRoute(null); setVw(null); } }}
-                className="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300"
+      {/* ── Detail panels ─────────────────────────────────────────── */}
+      <Drawer open={panel === 'purchases'} title="Purchases by day" onClose={() => setPanel(null)}>
+        <p className="text-sm text-slate-500 mb-4">
+          Compare with {surface === 'android' ? 'Play Console → Order management' : 'App Store Connect → Sales and Trends'}.
+          If one was your own test purchase, “Move 1 to test” takes it out of the real numbers. It can be moved back from the {surface === 'android' ? 'Android test purchases' : 'iOS TestFlight'} view.
+        </p>
+        <Rows rows={priceComparison.map((p) => ({ name: p.label, value: `${p.count} · $${p.revenue.toFixed(2)}` }))} empty="No completed purchases yet." />
+        <ul className="divide-y divide-slate-100 mt-5">
+          {(insights?.purchasesByDay ?? []).flatMap((p) => ([
+            ['full', 'Full price ($9.99)', p.full],
+            ['sale', `Sale price ($${salePriceOn(p.day).toFixed(2)})`, p.sale],
+          ] as const).filter(([, , n]) => n > 0).map(([kind, label, n]) => (
+            <li key={`${p.day}:${kind}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 text-sm">
+              <span className="tabular-nums text-slate-700 w-24">{p.day}</span>
+              <span className="text-slate-500 flex-1 min-w-[140px]">{label}</span>
+              <span className="tabular-nums font-bold text-slate-900 w-8 text-right">{n}</span>
+              <button
+                onClick={() => void movePurchase(p.day, kind)}
+                disabled={moving !== null}
+                className="text-xs font-semibold text-amber-700 border border-amber-300 hover:bg-amber-50 disabled:opacity-50 rounded-full px-3 py-1.5"
               >
-                {!data.days.includes(day) && <option value="">— pick a day —</option>}
-                {data.days.map((d) => (
-                  <option key={d} value={d}>{d}</option>
+                {moving === `${p.day}:${kind}` ? 'Moving…' : 'Move 1 to test'}
+              </button>
+            </li>
+          )))}
+        </ul>
+      </Drawer>
+
+      <Drawer open={panel === 'months'} title="Month over month" onClose={() => setPanel(null)}>
+        <ul className="space-y-2">
+          {(insights?.months ?? []).map((m, i) => (
+            <li key={m.month} className={`rounded-2xl px-4 py-3 ${i === 0 ? 'bg-sky-50' : 'bg-slate-50'}`}>
+              <p className="text-xs font-semibold text-slate-500 mb-1">{m.label}</p>
+              <p className="text-sm text-slate-700 flex gap-5">
+                <span><b className="text-slate-900">{m.views}</b> views</span>
+                <span><b className="text-slate-900">{m.taps}</b> taps</span>
+                <span><b className="text-slate-900">{m.sessions}</b> sessions</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+        {mom?.deltaPct && (
+          <p className="text-sm mt-4 flex gap-4">
+            {(['views', 'taps', 'sessions'] as const).map((k) => <span key={k} className="flex items-center gap-1">{k} <Delta pct={mom.deltaPct![k]} /></span>)}
+          </p>
+        )}
+      </Drawer>
+
+      <Drawer open={panel === 'funnels'} title="Funnels · all time" onClose={() => setPanel(null)}>
+        <Section title="Paywall"><Rows rows={funnelRows(allTimeFunnel)} empty="No paywall activity yet." /></Section>
+        <Section title="Price test"><Rows rows={priceComparison.map((p) => ({ name: p.label, value: `${p.count} · $${p.revenue.toFixed(2)}` }))} empty="No completed purchases yet." /></Section>
+        <Section title="Share to save $3"><Rows rows={funnelRows(allTimeShareFunnel)} empty="No share offers yet." /></Section>
+        <Section title="Onboarding"><Rows rows={funnelRows(allTimeOnboardingFunnel)} empty="No onboarding activity yet." /></Section>
+      </Drawer>
+
+      <Drawer open={panel === 'traffic'} title="Traffic sources" wide onClose={() => setPanel(null)}>
+        <TrafficSources traffic={insights?.traffic} />
+      </Drawer>
+
+      <Drawer open={panel === 'pages'} title="Pages · all time" onClose={() => setPanel(null)}>
+        <Section title="Most tapped pages"><Rows mono rows={(insights?.topPages ?? []).map((p) => ({ name: p.name, value: p.count }))} empty="No taps yet." /></Section>
+        <Section title="Most viewed articles"><Rows mono rows={(insights?.topArticles ?? []).map((p) => ({ name: p.name, value: p.count }))} empty="No article views yet." /></Section>
+      </Drawer>
+
+      <Drawer open={panel === 'dayFunnels'} title={`Paywall & onboarding · ${day}`} onClose={() => setPanel(null)}>
+        <Section title="Paywall funnel"><Rows rows={funnelRows(funnel)} empty="No paywall activity this day." /></Section>
+        <Section title="Paywall triggered by"><Rows mono rows={paywallTriggers.map((t) => ({ name: t.name, value: t.count }))} empty="No paywall activity this day." /></Section>
+        <Section title="Share to save $3"><Rows rows={funnelRows(shareFunnel)} empty="No share offers this day." /></Section>
+        <Section title="Onboarding"><Rows rows={funnelRows(onboardingFunnel)} empty="No onboarding this day." /></Section>
+        <Section title="Jobs">
+          <Rows rows={jobsStats ? [
+            { name: 'Page views', value: jobsStats.views },
+            { name: 'Taps', value: jobsStats.taps },
+            { name: '→ Hit paywall', value: jobsStats.paywallFromJobs },
+          ] : []} empty="No Jobs activity this day." />
+        </Section>
+      </Drawer>
+
+      <Drawer open={panel === 'searches'} title={`Searches with no results · ${day}`} onClose={() => setPanel(null)}>
+        <p className="text-sm text-slate-500 mb-4">What people looked for and didn&apos;t find: content worth adding.</p>
+        <div className="flex flex-wrap gap-2">
+          {(data?.searchMisses ?? []).map((q) => (
+            <span key={q.name} className="bg-slate-100 rounded-full px-3 py-1.5 text-sm text-slate-700">{q.name} <span className="text-slate-400 text-xs">{q.count}</span></span>
+          ))}
+        </div>
+      </Drawer>
+
+      <Drawer open={panel === 'journeys'} title={`Journeys · ${day}`} wide onClose={() => setPanel(null)}>
+        <ul className="space-y-2">
+          {(data?.journeys ?? []).slice(0, 40).map((j) => (
+            <li key={j.session} className="bg-slate-50 rounded-xl px-3 py-2.5 flex items-start gap-3">
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
+                {j.path.map((step, i) => (
+                  <span key={i} className="flex items-center gap-1.5">
+                    {i > 0 && <span className="text-slate-300">&rarr;</span>}
+                    <button onClick={() => { setRoute(step); setPanel('heatmap'); }} className="font-mono text-[11px] text-sky-700 hover:underline">{step}</button>
+                  </span>
                 ))}
-              </select>
-            </label>
-            <button
-              onClick={reset}
-              disabled={resetting}
-              className="ml-auto text-xs px-3 py-1 rounded-full border border-red-900 text-red-400 hover:bg-red-950 disabled:opacity-50 transition-colors"
-              title="Delete all recorded data for this day and surface"
-            >
-              {resetting ? 'Clearing…' : `Clear ${day} (${surface})`}
-            </button>
-          </div>
-        )}
+              </div>
+              <span className="ml-auto text-[11px] text-slate-400 tabular-nums shrink-0">{j.path.length}</span>
+            </li>
+          ))}
+        </ul>
+      </Drawer>
 
-        {/* Sales for just the selected day, separate from the all-time
-            headline above — the one place that answers "did today's
-            traffic convert," which is what to check against App Store
-            Connect's or Play Console's own per-day numbers when something
-            looks off. */}
-        {data && todaySales && (
-          <div className="mb-6 -mt-2 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-5 py-4 flex flex-wrap items-center gap-x-10 gap-y-3">
-            <div>
-              <p className="text-emerald-400 text-[11px] font-semibold uppercase tracking-wide mb-1">
-                Purchases · {day}
-              </p>
-              <p className="text-3xl font-black text-white tabular-nums">{todaySales.count}</p>
-            </div>
-            <div>
-              <p className="text-emerald-400 text-[11px] font-semibold uppercase tracking-wide mb-1">
-                Revenue · {day} (before {storeCutLabel(surface)})
-              </p>
-              <p className="text-3xl font-black text-white tabular-nums">${todaySales.revenue.toFixed(2)}</p>
-            </div>
-            {todaySales.count === 0 && (
-              <p className="text-slate-400 text-xs">
-                No completed purchases recorded for this day/surface — check {surface === 'android' ? "Play Console's own per-day order report" : "App Store Connect's own per-day Sales report"} if you expected one here.
-              </p>
-            )}
-          </div>
-        )}
-
-        {error && (
-          <div className="bg-red-950 border border-red-800 text-red-300 rounded-lg px-4 py-3 text-sm mb-6">
-            {error}
-          </div>
-        )}
-
-        {!token && <p className="text-slate-500 text-sm">Enter your access token to load data.</p>}
-
+      <Drawer open={panel === 'heatmap'} title={`Tap heatmap · ${day}`} wide onClose={() => setPanel(null)}>
         {data && (
-          <div className="grid lg:grid-cols-[280px_1fr_260px] gap-8 items-start">
+          <div className="grid xl:grid-cols-[240px_390px_minmax(220px,1fr)] gap-8 items-start">
             {/* Screens */}
             <section>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
                 Screens
               </h2>
               <p className="text-xs text-slate-500 mb-3">
@@ -933,13 +888,13 @@ export default function HeatmapAdminPage() {
                       <button
                         onClick={() => { setRoute(r.name); setVw(null); }}
                         className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm text-left transition-colors ${
-                          route === r.name ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-900 hover:bg-slate-800'
+                          route === r.name ? 'bg-sky-50 text-sky-700' : 'bg-slate-50 hover:bg-slate-100'
                         }`}
                       >
                         <span className="font-mono truncate text-xs">{r.name}</span>
                         <span className="tabular-nums text-xs shrink-0">
-                          <span className="text-slate-200">{r.views}</span>
-                          <span className="text-slate-600"> / </span>
+                          <span className="text-slate-800">{r.views}</span>
+                          <span className="text-slate-400"> / </span>
                           <span className="text-slate-500">{r.taps}</span>
                         </span>
                       </button>
@@ -947,13 +902,13 @@ export default function HeatmapAdminPage() {
                   ))}
                 </ul>
               )}
-              <p className="text-[11px] text-slate-600 mt-2">views / taps</p>
+              <p className="text-[11px] text-slate-400 mt-2">views / taps</p>
             </section>
 
             {/* The screen, with heat on top */}
             <section>
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   {route ? `Screen · ${route}` : 'Screen'}
                 </h2>
                 {route && (
@@ -963,7 +918,7 @@ export default function HeatmapAdminPage() {
                         value={data.vw}
                         onChange={(e) => setVw(e.target.value)}
                         title="Screen width the taps came from"
-                        className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs"
+                        className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs"
                       >
                         {data.viewports.map((v) => (
                           <option key={v} value={v}>
@@ -972,7 +927,7 @@ export default function HeatmapAdminPage() {
                         ))}
                       </select>
                     )}
-                    <label className="flex items-center gap-2 text-xs text-slate-400">
+                    <label className="flex items-center gap-2 text-xs text-slate-500">
                       <input
                         type="checkbox"
                         checked={showHeat}
@@ -994,7 +949,7 @@ export default function HeatmapAdminPage() {
                 </p>
               ) : (
                 <div
-                  className="relative rounded-2xl overflow-hidden border border-slate-700 bg-white"
+                  className="relative rounded-2xl overflow-hidden border border-slate-200 bg-white"
                   style={{ width: PHONE_W }}
                 >
                   <iframe
@@ -1068,7 +1023,7 @@ export default function HeatmapAdminPage() {
                 </div>
               )}
               {route && url && (
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-xs text-slate-500">
                   <span className="flex items-center gap-2">
                     <span
                       className="inline-block w-5 h-5 rounded-full shrink-0"
@@ -1091,7 +1046,7 @@ export default function HeatmapAdminPage() {
                   </span>
                   <span className="text-slate-500">Hover any mark for its count.</span>
                   {data.heatRoute && data.heatRoute !== route && (
-                    <span className="text-amber-500/80">
+                    <span className="text-amber-600">
                       Positions pooled across{' '}
                       <span className="font-mono">{data.heatRoute}</span> — every page of this
                       type shares one layout. Reading depth below is for this page alone.
@@ -1109,149 +1064,17 @@ export default function HeatmapAdminPage() {
                 </p>
               )}
             </section>
-
-            {/* Onboarding funnel, what drove people to the paywall, share-to-save, Jobs */}
-            <section className="lg:col-span-3 grid md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <section className="space-y-6">
               <div>
-                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-                  Onboarding
-                </h2>
-                <p className="text-xs text-slate-500 mb-3">
-                  The intro screens shown on first launch — where people finish or bail.
-                </p>
-                {onboardingFunnel.length === 0 ? (
-                  <p className="text-slate-500 text-sm">No onboarding activity this day.</p>
+                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-3">Controls tapped</h2>
+                {!route ? <p className="text-slate-500 text-sm">Select a screen.</p> : data.elements.length === 0 ? (
+                  <p className="text-slate-500 text-sm">No control data for this screen.</p>
                 ) : (
-                  <ul className="space-y-1">
-                    {onboardingFunnel.map((f) => (
-                      <li
-                        key={f.label}
-                        className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                      >
-                        <span>{f.label}</span>
-                        <span className="tabular-nums text-slate-300">
-                          {f.count}
-                          {f.pct !== null && (
-                            <span className="text-slate-500 text-xs"> · {f.pct}%</span>
-                          )}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <Rows rows={data.elements.slice(0, 30).map((el) => ({ name: el.name, value: el.count }))} />
                 )}
               </div>
-
               <div>
-                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-                  Paywall triggered by
-                </h2>
-                <p className="text-xs text-slate-500 mb-3">
-                  Which locked feature someone was using right before hitting the paywall.
-                </p>
-                {paywallTriggers.length === 0 ? (
-                  <p className="text-slate-500 text-sm">No paywall activity this day.</p>
-                ) : (
-                  <ul className="space-y-1">
-                    {paywallTriggers.map((t) => (
-                      <li
-                        key={t.name}
-                        className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                      >
-                        <span className="font-mono">{t.name}</span>
-                        <span className="tabular-nums text-slate-300">{t.count}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div>
-                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-                  Share to save $3
-                </h2>
-                <p className="text-xs text-slate-500 mb-3">
-                  Of the people offered the discount for sharing, how many actually did.
-                </p>
-                {shareFunnel.length === 0 ? (
-                  <p className="text-slate-500 text-sm">No share offers shown this day.</p>
-                ) : (
-                  <ul className="space-y-1">
-                    {shareFunnel.map((f) => (
-                      <li
-                        key={f.label}
-                        className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                      >
-                        <span>{f.label}</span>
-                        <span className="tabular-nums text-slate-300">
-                          {f.count}
-                          {f.pct !== null && (
-                            <span className="text-slate-500 text-xs"> · {f.pct}%</span>
-                          )}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div>
-                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-                  Jobs
-                </h2>
-                <p className="text-xs text-slate-500 mb-3">
-                  The job board — gated behind the same paywall as everything else.
-                </p>
-                {!jobsStats ? (
-                  <p className="text-slate-500 text-sm">No Jobs activity this day.</p>
-                ) : (
-                  <ul className="space-y-1">
-                    <li className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm">
-                      <span>Page views</span>
-                      <span className="tabular-nums text-slate-300">{jobsStats.views}</span>
-                    </li>
-                    <li className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm">
-                      <span>Taps</span>
-                      <span className="tabular-nums text-slate-300">{jobsStats.taps}</span>
-                    </li>
-                    <li className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm">
-                      <span>→ Hit paywall</span>
-                      <span className="tabular-nums text-slate-300">{jobsStats.paywallFromJobs}</span>
-                    </li>
-                  </ul>
-                )}
-              </div>
-            </section>
-
-            {/* Paywall funnel, reading depth, dead taps */}
-            <section className="lg:col-span-3 grid md:grid-cols-3 gap-6">
-              <div>
-                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-                  Paywall funnel
-                </h2>
-                {funnel.length === 0 ? (
-                  <p className="text-slate-500 text-sm">No paywall activity this day.</p>
-                ) : (
-                  <ul className="space-y-1">
-                    {funnel.map((f) => (
-                      <li
-                        key={f.label}
-                        className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                      >
-                        <span>{f.label}</span>
-                        <span className="tabular-nums text-slate-300">
-                          {f.count}
-                          {f.pct !== null && (
-                            <span className="text-slate-500 text-xs"> · {f.pct}%</span>
-                          )}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div>
-                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
+                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-3">
                   Reading depth {route ? `· ${route}` : ''}
                 </h2>
                 {!route ? (
@@ -1265,12 +1088,12 @@ export default function HeatmapAdminPage() {
                       const count = hit?.count ?? 0;
                       const total = data.scroll.reduce((s2, x) => s2 + x.count, 0) || 1;
                       return (
-                        <li key={b} className="bg-slate-900 px-3 py-2 rounded-lg text-sm">
+                        <li key={b} className="bg-slate-50 px-3 py-2 rounded-lg text-sm">
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-slate-300">{b === '10' ? '<25' : b}% read</span>
-                            <span className="tabular-nums text-slate-400">{count}</span>
+                            <span className="text-slate-700">{b === '10' ? '<25' : b}% read</span>
+                            <span className="tabular-nums text-slate-500">{count}</span>
                           </div>
-                          <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                          <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
                             <div
                               className="h-full bg-sky-500"
                               style={{ width: `${Math.round((count / total) * 100)}%` }}
@@ -1284,7 +1107,7 @@ export default function HeatmapAdminPage() {
               </div>
 
               <div>
-                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
+                <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
                   Dead taps
                 </h2>
                 <p className="text-xs text-slate-500 mb-3">
@@ -1299,10 +1122,10 @@ export default function HeatmapAdminPage() {
                       <li key={d.name}>
                         <button
                           onClick={() => setRoute(d.name)}
-                          className="w-full flex items-center justify-between gap-3 bg-slate-900 hover:bg-slate-800 px-3 py-2 rounded-lg text-sm"
+                          className="w-full flex items-center justify-between gap-3 bg-slate-50 hover:bg-slate-100 px-3 py-2 rounded-lg text-sm"
                         >
                           <span className="font-mono text-xs truncate">{d.name}</span>
-                          <span className="tabular-nums text-slate-400">{d.count}</span>
+                          <span className="tabular-nums text-slate-500">{d.count}</span>
                         </button>
                       </li>
                     ))}
@@ -1310,102 +1133,131 @@ export default function HeatmapAdminPage() {
                 )}
               </div>
             </section>
-
-            {/* Searches that found nothing */}
-            <section className="lg:col-span-3">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-                Searches with no results
-              </h2>
-              <p className="text-xs text-slate-500 mb-3">
-                What people looked for and didn&apos;t find — a direct list of content worth
-                adding. Successful searches are not recorded.
-              </p>
-              {data.searchMisses.length === 0 ? (
-                <p className="text-slate-500 text-sm">None recorded.</p>
-              ) : (
-                <ul className="flex flex-wrap gap-2">
-                  {data.searchMisses.slice(0, 40).map((q) => (
-                    <li
-                      key={q.name}
-                      className="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full text-sm"
-                    >
-                      <span>{q.name}</span>
-                      <span className="tabular-nums text-slate-500 text-xs">{q.count}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            {/* Journeys */}
-            <section className="lg:col-span-3">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-                Journeys
-              </h2>
-              <p className="text-xs text-slate-500 mb-3">
-                The path each session took through the app, longest first.
-              </p>
-              {data.journeys.length === 0 ? (
-                <p className="text-slate-500 text-sm">
-                  No journeys yet. These are recorded from this deploy onward.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {data.journeys.slice(0, 20).map((j) => (
-                    <li
-                      key={j.session}
-                      className="bg-slate-900 rounded-lg px-3 py-2.5 flex items-start gap-3"
-                    >
-                      <span className="text-[10px] font-mono text-slate-600 shrink-0 mt-1 w-14 truncate">
-                        {j.session}
-                      </span>
-                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
-                        {j.path.map((step, i) => (
-                          <span key={i} className="flex items-center gap-1.5">
-                            {i > 0 && <span className="text-slate-700">&rarr;</span>}
-                            <button
-                              onClick={() => setRoute(step)}
-                              className="font-mono text-[11px] text-sky-300/80 hover:text-sky-300"
-                            >
-                              {step}
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                      <span className="ml-auto text-[11px] text-slate-500 tabular-nums shrink-0">
-                        {j.path.length}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            {/* Controls */}
-            <section>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-                Controls tapped
-              </h2>
-              {!route ? (
-                <p className="text-slate-500 text-sm">Select a screen.</p>
-              ) : data.elements.length === 0 ? (
-                <p className="text-slate-500 text-sm">No control data for this screen.</p>
-              ) : (
-                <ul className="space-y-1">
-                  {data.elements.slice(0, 30).map((el) => (
-                    <li
-                      key={el.name}
-                      className="flex items-center justify-between gap-3 bg-slate-900 px-3 py-2 rounded-lg text-sm"
-                    >
-                      <span className="truncate">{el.name}</span>
-                      <span className="tabular-nums text-slate-400 shrink-0">{el.count}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
           </div>
         )}
+      </Drawer>
+    </div>
+  );
+}
+
+type Panel = 'purchases' | 'months' | 'funnels' | 'traffic' | 'pages' | 'dayFunnels' | 'searches' | 'journeys' | 'heatmap';
+
+const SURFACES = [
+  { id: 'ios', label: 'iOS' },
+  { id: 'android', label: 'Android' },
+  { id: 'web', label: 'Website' },
+  { id: 'iostest', label: 'iOS test' },
+  { id: 'androidtest', label: 'Android test' },
+];
+
+function funnelRows(rows: { label: string; count: number; pct: number | null }[]) {
+  return rows.map((f) => ({ name: f.label, value: f.pct === null ? f.count : `${f.count} · ${f.pct}%` }));
+}
+
+function Card({ children, onOpen, dark, className = '' }: { children: React.ReactNode; onOpen?: () => void; dark?: boolean; className?: string }) {
+  const base = `flex flex-col justify-start items-stretch text-left rounded-3xl p-5 border transition-all ${dark ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200/80'} ${className}`;
+  if (!onOpen) return <div className={base}>{children}</div>;
+  return (
+    <button type="button" onClick={onOpen} className={`${base} relative group hover:shadow-[0_10px_30px_-12px_rgba(15,23,42,0.25)] hover:-translate-y-0.5`}>
+      <span className={`absolute top-4 right-4 w-7 h-7 rounded-full flex items-center justify-center text-sm transition-colors ${dark ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-sky-500 group-hover:text-white'}`} aria-hidden>↗</span>
+      {children}
+    </button>
+  );
+}
+
+function Label({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
+  return <p className={`text-[11px] font-semibold uppercase tracking-wide pr-8 ${dark ? 'text-slate-400' : 'text-slate-500'}`}>{children}</p>;
+}
+
+function Big({ children }: { children: React.ReactNode }) {
+  return <p className="text-[30px] font-black tracking-tight tabular-nums mt-1">{children}</p>;
+}
+
+function Delta({ pct }: { pct: number | null }) {
+  if (pct === null) return <span className="text-xs font-semibold text-slate-400">new</span>;
+  const up = pct >= 0;
+  return <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${up ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>{up ? '+' : ''}{pct}%</span>;
+}
+
+function MiniBars({ rows, mono, empty }: { rows: { name: string; count: number }[]; mono?: boolean; empty: string }) {
+  if (rows.length === 0) return <p className="text-sm text-slate-500 mt-3">{empty}</p>;
+  const max = rows.reduce((m, r) => Math.max(m, r.count), 0) || 1;
+  return (
+    <ul className="space-y-2.5 mt-3">
+      {rows.map((r) => (
+        <li key={r.name}>
+          <div className="flex items-center justify-between gap-3 text-sm mb-1">
+            <span className={`truncate text-slate-700 ${mono ? 'font-mono text-xs' : 'font-medium'}`}>{r.name}</span>
+            <span className="tabular-nums text-slate-900 font-semibold text-xs">{r.count}</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-full rounded-full bg-sky-500" style={{ width: `${(r.count / max) * 100}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function MiniFunnel({ rows, empty = 'No activity yet.' }: { rows: { label: string; count: number; pct: number | null }[]; empty?: string }) {
+  if (rows.length === 0) return <p className="text-sm text-slate-500 mt-2">{empty}</p>;
+  const base = rows[0].count || 1;
+  return (
+    <ul className="space-y-2 mt-3">
+      {rows.slice(0, 4).map((f, i) => (
+        <li key={`${f.label}-${i}`} className="flex items-center gap-3">
+          <span className="w-28 shrink-0 text-xs text-slate-600 truncate">{f.label.trim()}</span>
+          <div className="flex-1 h-5 rounded-md bg-slate-100 overflow-hidden">
+            <div className={`h-full rounded-md ${i === 0 ? 'bg-slate-900' : 'bg-sky-500'}`} style={{ width: `${Math.max(2, (f.count / base) * 100)}%` }} />
+          </div>
+          <span className="w-10 text-right text-xs tabular-nums font-semibold text-slate-900">{f.count}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Rows({ rows, mono, empty = 'Nothing yet.' }: { rows: { name: string; value: string | number }[]; mono?: boolean; empty?: string }) {
+  if (rows.length === 0) return <p className="text-sm text-slate-500">{empty}</p>;
+  return (
+    <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 overflow-hidden">
+      {rows.map((r, i) => (
+        <li key={`${r.name}-${i}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm bg-white">
+          <span className={`truncate text-slate-700 ${mono ? 'font-mono text-xs' : ''}`}>{r.name}</span>
+          <span className="tabular-nums text-slate-900 font-semibold shrink-0">{r.value}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mb-6">
+      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-2">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Slide-over panel for a card's full details. Esc or the backdrop closes it. */
+function Drawer({ open, title, onClose, wide, children }: { open: boolean; title: string; onClose: () => void; wide?: boolean; children: React.ReactNode }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-[2px]" onClick={onClose} />
+      <div className={`relative h-full w-full ${wide ? 'max-w-6xl' : 'max-w-xl'} bg-[#F8FAFC] shadow-2xl flex flex-col drawer-in`}>
+        <div className="flex items-center justify-between px-6 h-16 border-b border-slate-200 bg-white shrink-0">
+          <h2 className="text-lg font-black tracking-tight text-slate-900">{title}</h2>
+          <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-lg">×</button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-6">{children}</div>
       </div>
     </div>
   );
