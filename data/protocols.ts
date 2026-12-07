@@ -1,3 +1,4 @@
+import { withTypoFallback } from '@/lib/fuzzy';
 export type ProtocolStep = {
   step: number;
   title: string;
@@ -1839,7 +1840,7 @@ export const protocols: Protocol[] = [
         text: 'Scrotal ultrasound demonstrates a [right/left] intratesticular [hypoechoic/heterogeneous] solid mass measuring ___ × ___ × ___ cm in the [upper/mid/lower] pole. The lesion demonstrates internal vascularity on color Doppler. [No / Punctate] calcifications are identified. The contralateral testis is unremarkable. Inguinal lymphadenopathy was not assessed on this examination.',
       },
     ],
-    tags: ['male pelvis', 'scrotal', 'testicular', 'prostate', 'bladder', 'bph', 'pvr', 'epididymis', 'hydrocele', 'varicocele', 'torsion', 'orchitis', 'urologic', 'infertility', 'psa', 'abdomen'],
+    tags: ['male pelvis', 'scrotal', 'scrotum', 'testicular', 'testicle', 'testis', 'testes', 'prostate', 'bladder', 'bph', 'pvr', 'epididymis', 'hydrocele', 'varicocele', 'torsion', 'orchitis', 'urologic', 'infertility', 'psa', 'abdomen'],
   },
   {
     id: 'hernia-abdominal-wall',
@@ -2410,16 +2411,18 @@ export const protocols: Protocol[] = [
   },
 ];
 
-export function searchProtocols(query: string): Protocol[] {
+export function searchProtocols(query: string, typos = true): Protocol[] {
   if (!query.trim()) return protocols;
   const q = query.toLowerCase();
-  return protocols.filter(
+  const exact = protocols.filter(
     (p) =>
       p.name.toLowerCase().includes(q) ||
       p.shortName.toLowerCase().includes(q) ||
       p.tags.some((t) => t.toLowerCase().includes(q)) ||
       p.indication.toLowerCase().includes(q)
   );
+  if (!typos) return exact;
+  return withTypoFallback(exact, protocols, query, (p) => [p.name, p.shortName, ...p.tags]);
 }
 
 export function getProtocolsByCategory(category: ProtocolCategory): Protocol[] {
