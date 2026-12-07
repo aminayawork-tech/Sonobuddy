@@ -557,7 +557,7 @@ export default function HeatmapAdminPage() {
         {!token || (error && !data) ? (
           <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-8 mt-10 shadow-sm">
             <h1 className="text-xl font-black text-slate-900 mb-1">Sign in</h1>
-            <p className="text-sm text-slate-500 mb-4">Enter your analytics access token. It&apos;s remembered on this device after the first time.</p>
+            <p className="text-sm text-slate-500 mb-4">Enter your access token.</p>
             <input
               type="password"
               value={token}
@@ -566,9 +566,6 @@ export default function HeatmapAdminPage() {
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm mb-3"
             />
             {error && <p className="text-red-600 text-sm">{error}</p>}
-            <p className="text-xs text-slate-400 mt-4 leading-relaxed">
-              Forgot it? It&apos;s the <span className="font-mono">ANALYTICS_TOKEN</span> value in Vercel → Settings → Environment Variables.
-            </p>
           </div>
         ) : (
           <>
