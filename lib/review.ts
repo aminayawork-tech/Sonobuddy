@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { recordEvent } from '@/lib/tap-tracking';
+import { previewMode } from '@/lib/preview';
 
 /**
  * "Rate SonoBuddy" prompt. Shows the stores' own native review sheet
@@ -80,7 +81,7 @@ function nativePlatform(): 'ios' | 'android' | null {
 
 /** Call once per app launch (not per page view). */
 export function noteAppOpen() {
-  if (openedThisSession) return;
+  if (openedThisSession || previewMode()) return;
   openedThisSession = true;
   const s = load();
   s.opens += 1;

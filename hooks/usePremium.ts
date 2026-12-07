@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { recordEvent } from '@/lib/tap-tracking';
+import { previewMode } from '@/lib/preview';
 import { notePaywall, notePurchaseError, noteUnlocked } from '@/lib/review';
 
 // Android counterpart to the iOS window.webkit.messageHandlers.sonobuddy
@@ -85,6 +86,8 @@ const premiumListeners = new Set<() => void>();
 // mount), where the hook's value may still be the pre-hydration `false`.
 export function readPremium(): boolean {
   if (typeof window === 'undefined') return false;
+  const preview = previewMode();
+  if (preview) return preview === 'pro';
   if (window.__isPremium === true) return true;
   try {
     return localStorage.getItem('sb_premium') === '1';
