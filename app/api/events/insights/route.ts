@@ -86,13 +86,62 @@ export async function GET(req: NextRequest) {
     const viewsCmds = allDays.map((d) => ['HGETALL', `views:${d}:${surface}`]);
     const namedCmds = allDays.map((d) => ['HGETALL', `named:${d}:${surface}`]);
     const sessionKeysCmds = allDays.map((d) => ['SCARD', `sessions:${d}:${surface}`]);
+    // Traffic sources only exist for the website; skip the reads elsewhere.
+    const webOnly = surface === 'web';
+    const sourcesCmds = webOnly ? allDays.map((d) => ['HGETALL', `sources:${d}:${surface}`]) : [];
+    const goalsCmds = webOnly ? allDays.map((d) => ['HGETALL', `sourcegoals:${d}:${surface}`]) : [];
+    const landingCmds = webOnly ? allDays.map((d) => ['HGETALL', `sourcelanding:${d}:${surface}`]) : [];
 
-    const [routesResults, viewsResults, namedResults, sessionCounts] = await Promise.all([
+    const [routesResults, viewsResults, namedResults, sessionCounts, sourcesResults, goalsResults, landingResults] = await Promise.all([
       redisPipeline(cfg, routesCmds),
       redisPipeline(cfg, viewsCmds),
       redisPipeline(cfg, namedCmds),
       redisPipeline(cfg, sessionKeysCmds),
+      webOnly ? redisPipeline(cfg, sourcesCmds) : Promise.resolve([] as unknown[]),
+      webOnly ? redisPipeline(cfg, goalsCmds) : Promise.resolve([] as unknown[]),
+      webOnly ? redisPipeline(cfg, landingCmds) : Promise.resolve([] as unknown[]),
     ]);
+
+    // Traffic sources summed over the last 7 days, 30 days and all time.
+    // Visits and store taps are both keyed "source|medium|campaign" (store
+    // taps add "|ios" or "|android"), so they line up row by row.
+    const windowStart = (n: number) => analyticsDayKey(Date.now() - (n - 1) * 86_400_000);
+    const trafficWindow = (from: string | null) => {
+      const visits = new Map<string, number>();
+      const ios = new Map<string, number>();
+      const android = new Map<string, number>();
+      const landing = new Map<string, number>();
+      allDays.forEach((d, i) => {
+        if (from && d < from) return;
+        mergeCounts(visits, toPairs(sourcesResults[i]));
+        for (const g of toPairs(goalsResults[i])) {
+          const parts = g.name.split('|');
+          const store = parts.pop();
+          const key = parts.join('|');
+          const target = store === 'ios' ? ios : android;
+          target.set(key, (target.get(key) ?? 0) + g.count);
+        }
+        mergeCounts(landing, toPairs(landingResults[i]));
+      });
+      const keys = new Set([...Array.from(visits.keys()), ...Array.from(ios.keys()), ...Array.from(android.keys())]);
+      const rows = Array.from(keys, (key) => {
+        const [source, medium, campaign] = key.split('|');
+        return {
+          source, medium: medium ?? '', campaign: campaign ?? '',
+          visits: visits.get(key) ?? 0,
+          ios: ios.get(key) ?? 0,
+          android: android.get(key) ?? 0,
+        };
+      }).sort((a, b) => b.visits - a.visits || (b.ios + b.android) - (a.ios + a.android));
+      const pages = Array.from(landing, ([name, count]) => {
+        const [key, page] = name.split('>');
+        return { source: key.split('|')[0], page: page ?? '', count };
+      }).sort((a, b) => b.count - a.count).slice(0, 25);
+      return { rows, landing: pages };
+    };
+    const traffic = webOnly
+      ? { last7: trafficWindow(windowStart(7)), last30: trafficWindow(windowStart(30)), all: trafficWindow(null) }
+      : null;
 
     // Per-day breakdown, so month buckets can be built without re-fetching.
     const perDay = allDays.map((day, i) => ({
@@ -186,6 +235,7 @@ export async function GET(req: NextRequest) {
         named: Array.from(allNamed, ([name, count]) => ({ name, count })),
         months,
         monthOverMonth,
+        traffic,
       },
       { headers: { 'Cache-Control': 'no-store' } }
     );

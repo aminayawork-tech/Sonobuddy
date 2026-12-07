@@ -96,6 +96,18 @@ export async function POST(req: NextRequest) {
         continue;
       }
 
+      if (e.type === 'source' && label && /^[a-z0-9._-]+\|[a-z0-9._-]*\|[a-z0-9._-]*$/.test(label)) {
+        // Where a website visit came from ("source|medium|campaign"), and
+        // which page it landed on.
+        cmds.push(['HINCRBY', `sources:${day}:${surface}`, label, '1']);
+        cmds.push(['HINCRBY', `sourcelanding:${day}:${surface}`, `${label}>${path}`.slice(0, 200), '1']);
+        continue;
+      }
+      if (e.type === 'goal' && label && /^[a-z0-9._-]+\|[a-z0-9._-]*\|[a-z0-9._-]*\|(ios|android)$/.test(label)) {
+        // App Store / Google Play taps, credited to the visit's source.
+        cmds.push(['HINCRBY', `sourcegoals:${day}:${surface}`, label, '1']);
+        continue;
+      }
       if (e.type === 'event' && label) {
         // Named milestones (paywall funnel steps and similar).
         cmds.push(['HINCRBY', `named:${day}:${surface}`, label, '1']);
