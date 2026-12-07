@@ -135,6 +135,17 @@ export default function HeatmapAdminPage() {
   const [vw, setVw] = useState<string | null>(null);
   const [frameH, setFrameH] = useState(844);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
+  // Shrink the phone preview to the space available (narrow phones).
+  const [fitScale, setFitScale] = useState(1);
+  const fitObserver = useRef<ResizeObserver | null>(null);
+  const fitRef = useCallback((el: HTMLDivElement | null) => {
+    fitObserver.current?.disconnect();
+    if (!el) return;
+    const update = () => setFitScale(Math.min(1, el.clientWidth / PHONE_W));
+    update();
+    fitObserver.current = new ResizeObserver(update);
+    fitObserver.current.observe(el);
+  }, []);
 
   useEffect(() => {
     try {
@@ -910,7 +921,7 @@ export default function HeatmapAdminPage() {
 
       <Drawer open={panel === 'heatmap'} title={`Tap heatmap · ${day}`} wide onClose={() => setPanel(null)}>
         {data && (
-          <div className="grid xl:grid-cols-[240px_390px_minmax(220px,1fr)] gap-8 items-start">
+          <div className="grid grid-cols-1 xl:grid-cols-[240px_390px_minmax(220px,1fr)] gap-8 items-start [&>*]:min-w-0">
             {/* Screens */}
             <section>
               <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
@@ -947,12 +958,12 @@ export default function HeatmapAdminPage() {
 
             {/* The screen, with heat on top */}
             <section>
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   {route ? `Screen · ${route}` : 'Screen'}
                 </h2>
                 {route && (
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     {data.viewports.length > 0 && (
                       <select
                         value={data.vw}
@@ -999,9 +1010,12 @@ export default function HeatmapAdminPage() {
                   Control counts are still shown on the right.
                 </p>
               ) : (
+                // Scaled to fit the panel, so a phone narrower than the 390px
+                // preview never has to scroll sideways. Heat scales with it.
+                <div ref={fitRef} className="w-full max-w-[390px]" style={{ height: frameH * fitScale }}>
                 <div
-                  className="relative -mx-4 sm:mx-0 rounded-none sm:rounded-2xl overflow-hidden border-y sm:border border-slate-200 bg-white"
-                  style={{ width: PHONE_W }}
+                  className="relative rounded-2xl overflow-hidden border border-slate-200 bg-white origin-top-left"
+                  style={{ width: PHONE_W, transform: fitScale < 1 ? `scale(${fitScale})` : undefined }}
                 >
                   <iframe
                     ref={frameRef}
@@ -1072,6 +1086,7 @@ export default function HeatmapAdminPage() {
                       })}
                     </div>
                   )}
+                </div>
                 </div>
               )}
               {route && url && (
@@ -1309,7 +1324,7 @@ function Drawer({ open, title, onClose, wide, children }: { open: boolean; title
           <h2 className="text-lg font-black tracking-tight text-slate-900">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-lg">×</button>
         </div>
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6">{children}</div>
       </div>
     </div>
   );
