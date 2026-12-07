@@ -114,6 +114,10 @@ function previewUrl(route: string): string | null {
 
 export default function HeatmapAdminPage() {
   const [token, setToken] = useState('');
+  // What's typed in the sign-in box. Only checked when Sign in is pressed —
+  // checking on every keystroke counted each partial entry as a wrong
+  // attempt and tripped the lockout.
+  const [draft, setDraft] = useState('');
   // iOS, not web, by default — purchases only ever happen in a native app
   // (StoreKit/Play Billing don't exist on the website), so every
   // revenue-relevant section (paywall funnel, price test, completed sales)
@@ -151,6 +155,18 @@ export default function HeatmapAdminPage() {
         headers: { Authorization: `Bearer ${token}` },
         referrerPolicy: 'no-referrer',
       });
+      if (res.status === 401 || res.status === 429) {
+        // Wrong or locked out: forget the token so it isn't retried on every
+        // refresh, and send the user back to the sign-in box.
+        try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+        setToken('');
+        setData(null);
+        setInsights(null);
+        setError(res.status === 429
+          ? 'Too many attempts. Wait 15 minutes, then try again.'
+          : 'That token didn’t work. Check it and try again.');
+        return;
+      }
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error || `Request failed (${res.status})`);
@@ -554,18 +570,30 @@ export default function HeatmapAdminPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-5 py-6 sm:py-8">
-        {!token || (error && !data) ? (
+        {!token ? (
           <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-8 mt-10 shadow-sm">
             <h1 className="text-xl font-black text-slate-900 mb-1">Sign in</h1>
             <p className="text-sm text-slate-500 mb-4">Enter your access token.</p>
-            <input
-              type="password"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              placeholder="Access token"
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm mb-3"
-            />
-            {error && <p className="text-red-600 text-sm">{error}</p>}
+            <form
+              onSubmit={(e) => { e.preventDefault(); if (draft.trim()) { setError(null); setToken(draft.trim()); } }}
+            >
+              <input
+                type="password"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Access token"
+                autoComplete="current-password"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base mb-3"
+              />
+              <button
+                type="submit"
+                disabled={!draft.trim() || loading}
+                className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-semibold rounded-xl py-3 text-sm"
+              >
+                {loading ? 'Checking…' : 'Sign in'}
+              </button>
+            </form>
+            {error && <p className="text-red-600 text-sm mt-3">{error}</p>}
           </div>
         ) : (
           <>
