@@ -12,6 +12,7 @@ import { usePremium } from '@/hooks/usePremium';
 import ArticleDetailClient from '@/components/ArticleDetailClient';
 import { getRelatedArticles } from '@/lib/related-articles';
 import { getDailyHook, isJobDay } from '@/lib/tips';
+import { useSearchMiss } from '@/hooks/useSearchMiss';
 
 const API_BASE = 'https://www.sonobuddy.com';
 type ArticleMeta = Omit<Article, 'content'>;
@@ -80,6 +81,7 @@ function ArticleList() {
         a.tags.some((tag) => tag.toLowerCase().includes(q))
       )
     : articles;
+  useSearchMiss(query, visibleArticles.length === 0 && articles.length > 0);
 
   return (
     <div className="min-h-screen bg-white pb-nav">

@@ -10,6 +10,7 @@ import { noteMoment } from '@/lib/review';
 import RangeBar from '@/components/RangeBar';
 import clsx from 'clsx';
 import SourceList, { SourcesLink } from '@/components/SourceList';
+import { useSearchMiss } from '@/hooks/useSearchMiss';
 
 const CATEGORIES = Object.entries(CATEGORY_LABELS) as [MeasurementCategory, string][];
 
@@ -42,6 +43,8 @@ export default function MeasurementsPage() {
     }
     return results;
   }, [query, activeCategory]);
+  // Only a miss when no category filter narrowed the list.
+  useSearchMiss(query, filtered.length === 0 && activeCategory === 'all');
 
   // Search results link here as ?id=<item>. Open that item directly rather
   // than dropping people at the top of the list to find it again.

@@ -10,6 +10,7 @@ import PaywallModal from '@/components/PaywallModal';
 import ImageLightbox from '@/components/ImageLightbox';
 import clsx from 'clsx';
 import SourceList, { SourcesLink } from '@/components/SourceList';
+import { useSearchMiss } from '@/hooks/useSearchMiss';
 
 const CATEGORY_LABELS: Record<PathologyCategory, string> = {
   vascular: 'Vascular',
@@ -63,6 +64,7 @@ export default function PathologiesPage() {
     }
     return results;
   }, [query, activeCategory]);
+  useSearchMiss(query, filtered.length === 0 && activeCategory === 'all');
 
   // Search results link here as ?id=<item>. Open that item directly rather
   // than dropping people at the top of the list to find it again.

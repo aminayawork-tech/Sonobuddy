@@ -16,6 +16,7 @@ import {
 } from '@/data/calculators';
 import clsx from 'clsx';
 import SourceList, { SourcesLink } from '@/components/SourceList';
+import { useSearchMiss } from '@/hooks/useSearchMiss';
 
 const RESULT_COLORS: Record<NonNullable<CalcResult['color']>, string> = {
   green: 'bg-green-50 border-green-200 text-green-800',
@@ -51,6 +52,7 @@ function CalculatorContent() {
   const filtered = useMemo(() => {
     return query ? searchCalculators(query) : calculators;
   }, [query]);
+  useSearchMiss(query, filtered.length === 0);
 
   const activeCalc = calculators.find((c) => c.id === activeId);
 
