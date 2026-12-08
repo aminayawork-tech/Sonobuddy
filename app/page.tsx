@@ -14,6 +14,7 @@ import {
 const APP_STORE_URL = 'https://apps.apple.com/us/app/sonobuddy-pro/id6761020726';
 // Sister app (registry exam prep). UTM tags show these visits in SonoPass's analytics.
 const SONOPASS_URL = 'https://www.sonopass.com/?utm_source=sonobuddy&utm_medium=website&utm_campaign=';
+const SONOBUDDY_AI_URL = 'https://www.sonobuddyai.com/?utm_source=sonobuddy&utm_medium=website&utm_campaign=';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -333,37 +334,66 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── SONOPASS PROMO ── */}
+      {/* ── MORE FROM SONOBUDDY ── */}
       <section className="py-16 px-5 border-t border-gray-100">
         <div className="max-w-5xl mx-auto">
-          <div className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 p-6 sm:p-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-10 text-center sm:text-left">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/sonopass-icon.png"
-              alt="SonoPass app icon"
-              width={96}
-              height={96}
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] shadow-lg shadow-emerald-900/10 ring-1 ring-slate-900/[0.06] bg-white shrink-0"
-            />
-            <div className="flex-1 min-w-0">
-              <p className="text-emerald-600 text-sm font-semibold uppercase tracking-widest mb-2">
-                Studying for your registry?
+          <div className="text-center mb-10">
+            <p className="text-sky-500 text-sm font-semibold uppercase tracking-widest mb-3">More from SonoBuddy</p>
+            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-gray-900">
+              From your first scan to your registry.
+            </h2>
+          </div>
+          <div className="grid md:grid-cols-2 gap-5">
+            {/* SonoBuddy AI */}
+            <div className="rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-violet-50/40 p-6 sm:p-8 flex flex-col">
+              <div className="flex items-center gap-4 mb-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/sonobuddy-ai-icon.png" alt="SonoBuddy AI app icon" width={64} height={64} className="w-16 h-16 rounded-[18px] shadow-lg shadow-violet-900/10" />
+                <div>
+                  <p className="text-violet-600 text-xs font-semibold uppercase tracking-widest mb-1">New · Learn to read images</p>
+                  <h3 className="text-2xl font-black tracking-tight text-gray-900">
+                    SonoBuddy <span className="text-violet-600">AI</span>
+                  </h3>
+                </div>
+              </div>
+              <p className="text-gray-500 leading-relaxed mb-6 flex-1">
+                Snap or upload an ultrasound image and get the structures labeled, what to notice, and answers to your
+                follow-up questions. A study buddy for students, new grads and POCUS learners.
               </p>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 mb-2">
-                Meet Sono<span className="text-emerald-600">Pass</span>, from the makers of SonoBuddy.
-              </h2>
-              <p className="text-gray-500 leading-relaxed max-w-xl">
+              <a
+                href={`${SONOBUDDY_AI_URL}landing_section`}
+                target="_blank"
+                rel="noopener"
+                className="self-start inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white font-bold px-6 py-3 rounded-full shadow-sm transition-colors"
+              >
+                Visit SonoBuddy AI →
+              </a>
+            </div>
+
+            {/* SonoPass */}
+            <div className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 p-6 sm:p-8 flex flex-col">
+              <div className="flex items-center gap-4 mb-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/sonopass-icon.png" alt="SonoPass app icon" width={64} height={64} className="w-16 h-16 rounded-[18px] shadow-lg shadow-emerald-900/10 ring-1 ring-slate-900/[0.06] bg-white" />
+                <div>
+                  <p className="text-emerald-600 text-xs font-semibold uppercase tracking-widest mb-1">Studying for your registry?</p>
+                  <h3 className="text-2xl font-black tracking-tight text-gray-900">
+                    Sono<span className="text-emerald-600">Pass</span>
+                  </h3>
+                </div>
+              </div>
+              <p className="text-gray-500 leading-relaxed mb-6 flex-1">
                 Practice questions, timed mock exams and flashcards for SPI, Abdomen, OB/GYN, Vascular and more.
               </p>
+              <a
+                href={`${SONOPASS_URL}landing_banner`}
+                target="_blank"
+                rel="noopener"
+                className="self-start inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-full shadow-sm transition-colors"
+              >
+                Visit SonoPass →
+              </a>
             </div>
-            <a
-              href={`${SONOPASS_URL}landing_banner`}
-              target="_blank"
-              rel="noopener"
-              className="shrink-0 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-full shadow-sm transition-colors"
-            >
-              Visit SonoPass →
-            </a>
           </div>
         </div>
       </section>
@@ -392,8 +422,9 @@ export default function LandingPage() {
       <footer className="border-t border-gray-100 py-8 px-5 bg-white">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <Logo />
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <Link href="/blog" className="text-gray-400 hover:text-gray-900 text-sm transition-colors">Blog</Link>
+            <a href={`${SONOBUDDY_AI_URL}landing_footer`} target="_blank" rel="noopener" className="text-gray-400 hover:text-violet-600 text-sm transition-colors">SonoBuddy AI</a>
             <a href={`${SONOPASS_URL}landing_footer`} target="_blank" rel="noopener" className="text-gray-400 hover:text-emerald-600 text-sm transition-colors">SonoPass</a>
             <Link href="/privacy" className="text-gray-400 hover:text-gray-900 text-sm transition-colors">Privacy</Link>
             <a href="mailto:hello@sonobuddy.com" className="text-gray-400 hover:text-gray-900 text-sm transition-colors">Contact</a>
