@@ -9,7 +9,7 @@ import { getDailyIndex } from '@/lib/tips';
 
 /**
  * Home-screen card for the sister apps. Shows one app at a time, alternating
- * day by day (SonoBuddy AI on iPhone and the website only), so Home never
+ * day by day, so Home never
  * stacks two promos. Each app can be hidden for 60 days on its own.
  */
 type AppId = 'sonobuddyai' | 'sonopass';
