@@ -11,7 +11,7 @@ const APP_STORE_URL = 'https://apps.apple.com/us/app/sonopass-ultrasound-exam-pr
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.sonopass.app';
 const WEB_URL = 'https://www.sonopass.com/';
 
-function platform(): 'ios' | 'android' | 'web' {
+export function platform(): 'ios' | 'android' | 'web' {
   try {
     const p = Capacitor.getPlatform();
     if (p === 'android') return 'android';

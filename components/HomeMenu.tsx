@@ -1,6 +1,7 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { sonoBuddyAIAvailable } from '@/lib/sonobuddy-ai';
 import {
   X, ChevronRight, ArrowUpRight, Newspaper, Briefcase, BookOpen,
   MessageSquare, Share2, ShieldCheck, Sparkles, RotateCcw, Check,
@@ -22,9 +23,12 @@ interface Props {
   onShare: () => void;
   onPrivacy: () => void;
   onSonoPass: () => void;
+  onSonoBuddyAI: () => void;
 }
 
 export default function HomeMenu(p: Props) {
+  const [showAI, setShowAI] = useState(false);
+  useEffect(() => { setShowAI(sonoBuddyAIAvailable()); }, []);
   return (
     <div className="menu-in fixed inset-0 z-50 bg-white flex flex-col">
       <header className="flex items-center justify-between px-5 pt-14 pb-4 border-b border-slate-100 shrink-0">
@@ -79,13 +83,25 @@ export default function HomeMenu(p: Props) {
           <Row tile={<Tile><ShieldCheck size={19} /></Tile>} title="Privacy Policy" onClick={p.onPrivacy} />
         </Section>
 
-        <Section label="From the makers of SonoBuddy" last>
+        <Section label="More from SonoBuddy" last>
+          {showAI && (
+            <Row
+              tile={
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/images/sonobuddy-ai-icon.png" alt="" className="w-11 h-11 rounded-[14px] ring-1 ring-slate-900/[0.06] shadow-sm" />
+              }
+              title="SonoBuddy AI"
+              subtitle="Learn to read ultrasound images with AI"
+              onClick={p.onSonoBuddyAI}
+              external
+            />
+          )}
           <Row
             tile={
               // eslint-disable-next-line @next/next/no-img-element
               <img src="/images/sonopass-icon.png" alt="" className="w-11 h-11 rounded-[14px] ring-1 ring-slate-900/[0.06] shadow-sm" />
             }
-            title="Get SonoPass"
+            title="SonoPass"
             subtitle="Registry exam prep: SPI, AB, OB/GYN & more"
             onClick={p.onSonoPass}
             external
