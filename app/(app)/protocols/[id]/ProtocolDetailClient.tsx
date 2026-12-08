@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Clock, Zap, ChevronDown, Copy, Check } from 'lucide-react';
 import ImageLightbox from '@/components/ImageLightbox';
 import SourceList from '@/components/SourceList';
+import { SonoBuddyAIInline } from '@/components/AppPromoCard';
 import { noteMoment } from '@/lib/review';
 import PaywallModal from '@/components/PaywallModal';
 import ProUpsellCard from '@/components/ProUpsellCard';
@@ -226,6 +227,7 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
                 )}
               </div>
             ))}
+            <SonoBuddyAIInline placement="protocol-images" text="Practice reading these views: upload a scan to SonoBuddy AI and get the structures labeled." />
           </div>
         )}
 

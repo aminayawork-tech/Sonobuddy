@@ -24,8 +24,9 @@ import { calculators } from '@/data/calculators';
 import { getDailyHook, isJobDay, type DailyHook } from '@/lib/tips';
 import type { Job } from '@/lib/jobs';
 import NotificationPrompt from '@/components/NotificationPrompt';
-import SonoPassCard from '@/components/SonoPassCard';
+import AppPromoCard from '@/components/AppPromoCard';
 import { openSonoPass } from '@/lib/sonopass';
+import { openSonoBuddyAI } from '@/lib/sonobuddy-ai';
 
 // ── Quick Access types & defaults ────────────────────────────────────────────
 
@@ -305,6 +306,7 @@ export default function HomePage() {
           onFeedback={() => { setMenuOpen(false); setFeedbackOpen(true); }}
           onPrivacy={() => setPrivacyOpen(true)}
           onSonoPass={() => { setMenuOpen(false); openSonoPass('menu'); }}
+          onSonoBuddyAI={() => { setMenuOpen(false); openSonoBuddyAI('menu'); }}
           onShare={() => {
             setMenuOpen(false);
                     if (navigator.share) {
@@ -570,7 +572,7 @@ export default function HomePage() {
 
       {/* Sister app cross-promo (dismissible) */}
       <div className="px-5 mb-6">
-        <SonoPassCard placement="home" />
+        <AppPromoCard />
       </div>
 
       <div className="px-5 pb-4 text-center">

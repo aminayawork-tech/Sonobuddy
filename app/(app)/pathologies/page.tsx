@@ -10,6 +10,7 @@ import PaywallModal from '@/components/PaywallModal';
 import ImageLightbox from '@/components/ImageLightbox';
 import clsx from 'clsx';
 import SourceList, { SourcesLink } from '@/components/SourceList';
+import { SonoBuddyAIInline } from '@/components/AppPromoCard';
 import { useSearchMiss } from '@/hooks/useSearchMiss';
 
 const CATEGORY_LABELS: Record<PathologyCategory, string> = {
@@ -259,6 +260,11 @@ export default function PathologiesPage() {
                       </div>
                     </div>
                   )}
+
+                  {/* Sister app: study images like these */}
+                  <div className="px-4 pb-4 pt-1">
+                    <SonoBuddyAIInline placement="pathology" text={`Learn to read ${p.name.split(' (')[0].toLowerCase()} on your own images with SonoBuddy AI.`} />
+                  </div>
                 </div>
               )}
             </div>
