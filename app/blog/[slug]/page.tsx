@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import AppStoreBadge from '@/components/AppStoreBadge';
 import HeaderStoreButtons from '@/components/HeaderStoreButtons';
-import GooglePlayBadge from '@/components/GooglePlayBadge';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import ArticleImage from '@/components/ArticleImage';
 import { getPostBySlug, getAllPostSlugs } from '@/lib/blog';
 import { parseLocalDate } from '@/lib/date';
 import { Calendar, ArrowLeft, Tag } from 'lucide-react';
+import { BlogCtaCard, BlogStickyBar } from '@/components/BlogAppCta';
+import { blogCta } from '@/lib/blogCta';
 
 interface Props {
   params: { slug: string };
@@ -25,6 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.excerpt,
+    // Apple's Smart App Banner in iPhone Safari, for the app this article promotes.
+    itunes: { appId: blogCta(post.title, post.tags, post.slug).iosAppId },
     keywords: post.tags,
     alternates: {
       canonical: `https://www.sonobuddy.com/blog/${post.slug}`,
@@ -58,6 +60,16 @@ function formatDate(dateStr: string) {
 export default function BlogPostPage({ params }: Props) {
   const post = getPostBySlug(params.slug);
   if (!post) notFound();
+
+  // The app this article promotes (see lib/blogCta.ts), shown after the
+  // first section, at the end, and in a bar on phones.
+  const cta = blogCta(post.title, post.tags, post.slug);
+  // Split after the first section so the in-article card lands once the
+  // reader is engaged, not before they've read anything.
+  const first = post.content.indexOf('\n## ');
+  const second = first >= 0 ? post.content.indexOf('\n## ', first + 1) : -1;
+  const intro = second > 0 ? post.content.slice(0, second) : post.content;
+  const rest = second > 0 ? post.content.slice(second) : '';
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -170,41 +182,20 @@ export default function BlogPostPage({ params }: Props) {
             prose-hr:border-gray-200 prose-hr:my-10
             prose-img:rounded-2xl prose-img:shadow-md
           ">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={{
-                // Wide tables get their own horizontal scroll so they never
-                // force the whole page to scroll sideways.
-                table: ({ ...props }) => (
-                  <div className="overflow-x-auto">
-                    <table {...props} />
-                  </div>
-                ),
-                img: ({ src, alt, title }) => (
-                  <ArticleImage src={typeof src === 'string' ? src : undefined} alt={alt} title={title} />
-                ),
-              }}
-            >
-              {post.content}
-            </ReactMarkdown>
+            {renderMarkdown(intro)}
+            {rest && <BlogCtaCard cta={cta} placement="inline" slug={post.slug} />}
+            {rest && renderMarkdown(rest)}
           </div>
 
-          {/* CTA */}
-          <div className="mt-16 bg-sky-50 border border-sky-100 rounded-2xl p-6 text-center">
-            <p className="text-xl font-black tracking-tight mb-2">
-              Get <span className="text-gray-900">Sono</span><span className="text-sky-500">Buddy</span>
-            </p>
-            <p className="text-gray-500 text-sm mb-4">All reference tools in one app — works offline, built for the scan room.</p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <AppStoreBadge />
-              <GooglePlayBadge />
-            </div>
-          </div>
+          {/* App for this article's topic */}
+          <BlogCtaCard cta={cta} placement="end" slug={post.slug} />
         </div>
       </main>
 
+      <BlogStickyBar cta={cta} />
+
       {/* Footer */}
-      <footer className="border-t border-gray-100 py-8 px-5 bg-white">
+      <footer className="border-t border-gray-100 py-8 pb-24 sm:pb-8 px-5 bg-white">
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <Link href="/" className="text-xl font-black tracking-tight">
             <span className="text-gray-900">Sono</span><span className="text-sky-500">Buddy</span>
@@ -215,5 +206,27 @@ export default function BlogPostPage({ params }: Props) {
         </div>
       </footer>
     </div>
+  );
+}
+
+function renderMarkdown(text: string) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      components={{
+        // Wide tables get their own horizontal scroll so they never
+        // force the whole page to scroll sideways.
+        table: ({ ...props }) => (
+          <div className="overflow-x-auto">
+            <table {...props} />
+          </div>
+        ),
+        img: ({ src, alt, title }) => (
+          <ArticleImage src={typeof src === 'string' ? src : undefined} alt={alt} title={title} />
+        ),
+      }}
+    >
+      {text}
+    </ReactMarkdown>
   );
 }
