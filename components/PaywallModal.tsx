@@ -9,7 +9,7 @@ import {
   X, Share2, PartyPopper, Ruler, ClipboardList, Calculator, Microscope, Newspaper, Briefcase,
 } from 'lucide-react';
 import { TILE, TILE_BASE } from '@/lib/tiles';
-import { PRO_GIFT_ENABLED } from '@/lib/proGift';
+import { useGiftAvailable } from '@/lib/proGift';
 
 interface Props {
   onClose: () => void;
@@ -57,6 +57,8 @@ export default function PaywallModal({
 }: Props) {
   const [screen, setScreen] = useState<Screen>('main');
   const sale = useSale();
+  // Pro perk line (1 month of SonoBuddy AI Pro), only in the apps while codes remain.
+  const giftOffered = useGiftAvailable();
   // Whether THIS visit is allowed to show the offer — decided once at mount
   // from localStorage, then immediately marked seen for every future visit.
   const [offerEligible, setOfferEligible] = useState(false);
@@ -184,7 +186,7 @@ export default function PaywallModal({
                 justifies today's price as a discount, without a second,
                 redundant list-price anchor. The button below doesn't repeat
                 the price since it's already shown here. */}
-            {PRO_GIFT_ENABLED && (
+            {giftOffered && (
               <div className="flex items-center gap-3 rounded-2xl border border-violet-100 bg-violet-50/70 px-3.5 py-2.5 mb-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/images/sonobuddy-ai-icon.png" alt="" className="w-9 h-9 rounded-[10px] shrink-0" />

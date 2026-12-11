@@ -231,6 +231,49 @@ export default function HeatmapAdminPage() {
   // Export: every surface's all-time data plus the selected day, as one
   // Markdown file to download and share for analysis.
   const [exporting, setExporting] = useState(false);
+  // Pro perk: SonoBuddy AI offer codes, per store.
+  type GiftStats = { left: number; claimed: number; soonestExpiry: string | null; latestExpiry: string | null };
+  const [gifts, setGifts] = useState<{ ios: GiftStats; android: GiftStats } | null>(null);
+  const [giftMsg, setGiftMsg] = useState<string | null>(null);
+  const [giftForm, setGiftForm] = useState({ platform: 'ios', expires: '', holdBack: true });
+  const [giftFile, setGiftFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const loadGifts = useCallback(async () => {
+    if (!token) return;
+    try {
+      const res = await fetch('/api/gift/admin/', { headers: { Authorization: `Bearer ${token}` }, referrerPolicy: 'no-referrer' });
+      if (res.ok) setGifts(await res.json());
+    } catch { /* shown as unknown */ }
+  }, [token]);
+  useEffect(() => { if (token) void loadGifts(); }, [loadGifts, token]);
+  const uploadGifts = useCallback(async () => {
+    if (!token || !giftFile || !giftForm.expires) { setGiftMsg('Pick the store, the expiry date and the code file.'); return; }
+    setUploading(true);
+    setGiftMsg(null);
+    try {
+      // App Store CSV: "CODE,redeem link" per line. Play CSV: one code per line
+      // (a header line is skipped because it isn't code-shaped).
+      const text = await giftFile.text();
+      let codes = text.split(/\r?\n/).map((l) => l.split(',')[0].trim().replace(/^"|"$/g, '')).filter((c) => /^[A-Za-z0-9-]{6,40}$/.test(c));
+      if (giftForm.holdBack) codes = codes.slice(1);
+      const res = await fetch('/api/gift/admin/', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        referrerPolicy: 'no-referrer',
+        body: JSON.stringify({ platform: giftForm.platform, expires: giftForm.expires, codes }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `Upload failed (${res.status})`);
+      setGiftMsg(`Added ${body.added} codes${body.skipped ? ` (${body.skipped} already uploaded)` : ''}${giftForm.holdBack ? '. The first code in the file was held back for your own test.' : '.'}`);
+      setGiftFile(null);
+      await loadGifts();
+    } catch (e) {
+      setGiftMsg(e instanceof Error ? e.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  }, [token, giftFile, giftForm, loadGifts]);
+
   const exportReport = useCallback(async () => {
     if (!token) return;
     setExporting(true);
@@ -739,6 +782,22 @@ export default function HeatmapAdminPage() {
               </Card>
             </div>
 
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 -mt-6 mb-10">
+              <Card onOpen={() => setPanel('gifts')}>
+                <Label>Pro gift codes · SonoBuddy AI</Label>
+                {!gifts ? <p className="text-sm text-slate-500 mt-2">Loading…</p> : (
+                  <div className="mt-2 space-y-1 text-sm">
+                    {(['ios', 'android'] as const).map((p) => (
+                      <p key={p} className="flex justify-between gap-3">
+                        <span className="text-slate-500">{p === 'ios' ? 'App Store' : 'Google Play'}</span>
+                        <span className={`tabular-nums font-semibold ${gifts[p].left < 50 ? 'text-amber-600' : 'text-slate-900'}`}>{gifts[p].left} left · {gifts[p].claimed} given</span>
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </div>
+
             {/* ── Selected day ──────────────────────────────────────── */}
             <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
               <div>
@@ -922,6 +981,44 @@ export default function HeatmapAdminPage() {
 
       <Drawer open={panel === 'traffic'} title="Traffic sources" wide onClose={() => setPanel(null)}>
         <TrafficSources traffic={insights?.traffic} />
+      </Drawer>
+
+      <Drawer open={panel === 'gifts'} title="Pro gift codes" onClose={() => setPanel(null)}>
+        <p className="text-sm text-slate-500 mb-4">
+          One-time SonoBuddy AI Pro codes (1 month free) handed out to SonoBuddy Pro members, one per phone.
+          Codes stop being given out 14 days before they expire.
+        </p>
+        <Rows rows={(['ios', 'android'] as const).map((p) => ({
+          name: p === 'ios' ? 'App Store' : 'Google Play',
+          value: gifts ? `${gifts[p].left} left · ${gifts[p].claimed} given${gifts[p].latestExpiry ? ` · expires ${gifts[p].soonestExpiry}${gifts[p].latestExpiry !== gifts[p].soonestExpiry ? `–${gifts[p].latestExpiry}` : ''}` : ''}` : '…',
+        }))} />
+        <Section title="Upload a batch">
+          <div className="space-y-3 bg-white rounded-2xl border border-slate-200/80 p-4">
+            <label className="block text-sm">
+              <span className="text-slate-600">Store</span>
+              <select value={giftForm.platform} onChange={(e) => setGiftForm({ ...giftForm, platform: e.target.value })} className="mt-1 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-base">
+                <option value="ios">App Store (iPhone)</option>
+                <option value="android">Google Play (Android)</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="text-slate-600">Codes expire on (as set in the store)</span>
+              <input type="date" value={giftForm.expires} onChange={(e) => setGiftForm({ ...giftForm, expires: e.target.value })} className="mt-1 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-base" />
+            </label>
+            <label className="block text-sm">
+              <span className="text-slate-600">Code file (CSV)</span>
+              <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={(e) => setGiftFile(e.target.files?.[0] ?? null)} className="mt-1 block w-full text-sm" />
+            </label>
+            <label className="flex items-start gap-2 text-sm text-slate-600">
+              <input type="checkbox" checked={giftForm.holdBack} onChange={(e) => setGiftForm({ ...giftForm, holdBack: e.target.checked })} className="mt-1" />
+              Hold back the first code in the file for my own test redemption
+            </label>
+            <button onClick={() => void uploadGifts()} disabled={uploading} className="w-full bg-slate-900 text-white font-semibold rounded-xl py-3 text-sm disabled:opacity-50">
+              {uploading ? 'Uploading…' : 'Upload codes'}
+            </button>
+            {giftMsg && <p className="text-sm text-slate-700">{giftMsg}</p>}
+          </div>
+        </Section>
       </Drawer>
 
       <Drawer open={panel === 'pages'} title="Pages · all time" onClose={() => setPanel(null)}>
@@ -1262,7 +1359,7 @@ export default function HeatmapAdminPage() {
   );
 }
 
-type Panel = 'purchases' | 'months' | 'funnels' | 'traffic' | 'pages' | 'dayFunnels' | 'searches' | 'journeys' | 'heatmap';
+type Panel = 'purchases' | 'months' | 'funnels' | 'traffic' | 'pages' | 'dayFunnels' | 'searches' | 'journeys' | 'heatmap' | 'gifts';
 
 const SURFACES = [
   { id: 'ios', label: 'iOS' },
