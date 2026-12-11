@@ -9,6 +9,7 @@ import {
   X, Share2, PartyPopper, Ruler, ClipboardList, Calculator, Microscope, Newspaper, Briefcase,
 } from 'lucide-react';
 import { TILE, TILE_BASE } from '@/lib/tiles';
+import { PRO_GIFT_ENABLED } from '@/lib/proGift';
 
 interface Props {
   onClose: () => void;
@@ -183,6 +184,16 @@ export default function PaywallModal({
                 justifies today's price as a discount, without a second,
                 redundant list-price anchor. The button below doesn't repeat
                 the price since it's already shown here. */}
+            {PRO_GIFT_ENABLED && (
+              <div className="flex items-center gap-3 rounded-2xl border border-violet-100 bg-violet-50/70 px-3.5 py-2.5 mb-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/sonobuddy-ai-icon.png" alt="" className="w-9 h-9 rounded-[10px] shrink-0" />
+                <p className="text-[13px] leading-snug text-slate-700">
+                  <span className="font-bold text-violet-700">Bonus:</span> 1 month of SonoBuddy AI Pro free
+                  <span className="text-slate-400"> ($9.99 value)</span>
+                </p>
+              </div>
+            )}
             <button
               onClick={FLASH_SALE_ACTIVE ? handleDiscountPurchase : handlePurchase}
               className="w-full bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 ring-1 ring-amber-300/30 shadow-[0_18px_36px_-18px_rgba(245,158,11,0.5),inset_0_1px_0_rgba(255,255,255,0.1)] active:scale-[0.98] rounded-2xl px-5 py-4 mb-3 flex items-center justify-between transition-transform text-left"
