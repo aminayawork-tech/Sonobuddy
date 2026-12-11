@@ -65,7 +65,8 @@ declare global {
     __isPremium?: boolean;
     __onPremiumUnlocked?: (action?: string) => void;
     __onShareCompleted?: () => void;
-    __onPurchaseError?: (message: string) => void;
+    __onPurchaseError?: (message: string, code?: string) => void;
+    __onPurchaseCancelled?: () => void;
     webkit?: {
       messageHandlers?: {
         sonobuddy?: { postMessage: (msg: unknown) => void };
@@ -94,6 +95,50 @@ export function readPremium(): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Whether a purchase or restore is waiting on the App Store / Google Play.
+ * Shared by every screen (paywall, onboarding offer) so the buttons can show
+ * "Opening App Store…" and ignore repeat taps. Repeat taps on a button that
+ * looked dead were inflating the funnel (more Unlock taps than paywall views
+ * on Android) and, on Android, hitting "purchase already in progress".
+ */
+type Purchasing = null | 'purchase' | 'restore';
+let purchasing: Purchasing = null;
+let purchasingTimer: ReturnType<typeof setTimeout> | null = null;
+const purchasingListeners = new Set<() => void>();
+function setPurchasing(v: Purchasing) {
+  purchasing = v;
+  if (purchasingTimer) { clearTimeout(purchasingTimer); purchasingTimer = null; }
+  purchasingListeners.forEach((l) => l());
+}
+export function getPurchasing(): Purchasing { return purchasing; }
+export function usePurchasing(): Purchasing {
+  return useSyncExternalStore(
+    (l) => { purchasingListeners.add(l); return () => { purchasingListeners.delete(l); }; },
+    getPurchasing,
+    () => null,
+  );
+}
+/** Start waiting on the store. Returns false (and counts a repeat tap) if already waiting. */
+function beginPurchasing(kind: 'purchase' | 'restore'): boolean {
+  if (purchasing) { recordEvent('paywall:result:repeat-tap'); return false; }
+  setPurchasing(kind);
+  // Safety net if the store never answers (older app builds don't report a
+  // cancel): free the button and count it, so it can't stay stuck.
+  purchasingTimer = setTimeout(() => {
+    purchasingTimer = null;
+    if (!purchasing) return;
+    recordEvent(`paywall:result:timeout:${purchasing}`);
+    const wasRestore = purchasing === 'restore';
+    setPurchasing(null);
+    // Older iPhone builds stay silent when there's nothing to restore.
+    if (wasRestore) {
+      window.__onPurchaseError?.('No previous purchase was found. If you bought SonoBuddy Pro before, make sure you\u2019re signed in with that account and try again.', 'restore_none');
+    }
+  }, kind === 'restore' ? 30_000 : 45_000);
+  return true;
 }
 
 function subscribePremium(listener: () => void) {
@@ -130,6 +175,7 @@ export function usePremium() {
     // completion here, not in PaywallModal, since the modal is already
     // closed by the time this fires.
     window.__onPremiumUnlocked = (action?: string) => {
+      setPurchasing(null);
       markPremium();
       setPaywallOpen(false);
       notePaywall(false);
@@ -154,9 +200,19 @@ export function usePremium() {
     // Called by native when a purchase/restore/discount attempt throws.
     // Without this the button looked broken on failure, which is what was
     // driving people to tap Restore Purchase repeatedly.
-    window.__onPurchaseError = (message: string) => {
-      notePurchaseError();
+    window.__onPurchaseError = (message: string, code?: string) => {
+      const kind = purchasing ?? 'purchase';
+      setPurchasing(null);
+      recordEvent(code === 'restore_none' ? 'paywall:result:restore-none' : `paywall:result:error:${kind}:${code ?? 'unknown'}`);
+      if (code !== 'restore_none') notePurchaseError();
       setPurchaseError(message);
+    };
+
+    // The store sheet was closed without buying (iOS reports it natively;
+    // Android resolves the purchase call with {cancelled: true}).
+    window.__onPurchaseCancelled = () => {
+      setPurchasing(null);
+      recordEvent('paywall:result:cancelled');
     };
 
     // Android has no WKWebView-style "inject a global before the page
@@ -188,33 +244,44 @@ export function usePremium() {
   // same window.__onPremiumUnlocked / window.__onPurchaseError callbacks so
   // the rest of this hook doesn't need a platform branch anywhere else.
   const requestPurchase = useCallback(() => {
+    if (!beginPurchasing('purchase')) return;
     if (isAndroid()) {
       SonoBuddyBilling.purchase()
-        .then((result) => { if (result.success) window.__onPremiumUnlocked?.('purchase'); })
-        .catch((err) => window.__onPurchaseError?.(err?.message || 'Something went wrong — please try again.'));
+        .then((result) => {
+          if (result.success) window.__onPremiumUnlocked?.('purchase');
+          else if (result.cancelled) window.__onPurchaseCancelled?.();
+          else setPurchasing(null);
+        })
+        .catch((err) => window.__onPurchaseError?.(err?.message || 'Something went wrong — please try again.', err?.code));
       return;
     }
     window.webkit?.messageHandlers?.sonobuddy?.postMessage({ action: 'purchase' });
   }, []);
 
   const requestDiscountPurchase = useCallback(() => {
+    if (!beginPurchasing('purchase')) return;
     if (isAndroid()) {
       SonoBuddyBilling.purchaseDiscount()
-        .then((result) => { if (result.success) window.__onPremiumUnlocked?.('purchaseDiscount'); })
-        .catch((err) => window.__onPurchaseError?.(err?.message || 'Something went wrong — please try again.'));
+        .then((result) => {
+          if (result.success) window.__onPremiumUnlocked?.('purchaseDiscount');
+          else if (result.cancelled) window.__onPurchaseCancelled?.();
+          else setPurchasing(null);
+        })
+        .catch((err) => window.__onPurchaseError?.(err?.message || 'Something went wrong — please try again.', err?.code));
       return;
     }
     window.webkit?.messageHandlers?.sonobuddy?.postMessage({ action: 'purchaseDiscount' });
   }, []);
 
   const requestRestore = useCallback(() => {
+    if (!beginPurchasing('restore')) return;
     if (isAndroid()) {
       SonoBuddyBilling.restore()
         .then((result) => {
           if (result.success) window.__onPremiumUnlocked?.('restore');
-          else window.__onPurchaseError?.('No previous purchase found for this account.');
+          else window.__onPurchaseError?.('No previous purchase was found for this Google account. If you bought SonoBuddy Pro before, sign in to Google Play with that account and try again.', 'restore_none');
         })
-        .catch((err) => window.__onPurchaseError?.(err?.message || 'Something went wrong — please try again.'));
+        .catch((err) => window.__onPurchaseError?.(err?.message || 'Something went wrong — please try again.', err?.code));
       return;
     }
     window.webkit?.messageHandlers?.sonobuddy?.postMessage({ action: 'restore' });

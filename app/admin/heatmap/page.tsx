@@ -974,6 +974,9 @@ export default function HeatmapAdminPage() {
 
       <Drawer open={panel === 'funnels'} title="Funnels · all time" onClose={() => setPanel(null)}>
         <Section title="Paywall"><Rows rows={funnelRows(allTimeFunnel)} empty="No paywall activity yet." /></Section>
+        <Section title="After tapping Unlock / Restore">
+          <Rows rows={(insights?.named ?? []).filter((n) => n.name.startsWith('paywall:result:')).sort((a, b) => b.count - a.count).map((n) => ({ name: n.name.replace('paywall:result:', ''), value: n.count }))} empty="Recorded from the next app builds on." />
+        </Section>
         <Section title="Price test"><Rows rows={priceComparison.map((p) => ({ name: p.label, value: `${p.count} · $${p.revenue.toFixed(2)}` }))} empty="No completed purchases yet." /></Section>
         <Section title="Share to save $3"><Rows rows={funnelRows(allTimeShareFunnel)} empty="No share offers yet." /></Section>
         <Section title="Onboarding"><Rows rows={funnelRows(allTimeOnboardingFunnel)} empty="No onboarding activity yet." /></Section>

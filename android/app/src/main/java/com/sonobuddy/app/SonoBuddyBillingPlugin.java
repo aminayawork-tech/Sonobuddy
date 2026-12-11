@@ -73,6 +73,29 @@ public class SonoBuddyBillingPlugin extends Plugin implements PurchasesUpdatedLi
     }
 
     /**
+     * Runs the action once Google Play Billing is connected, reconnecting first
+     * if the service dropped (otherwise purchases and restores failed as
+     * "not available" or "nothing to restore" for people who own Pro).
+     */
+    private void whenReady(PluginCall call, Runnable action) {
+        if (billingClient.isReady()) { action.run(); return; }
+        billingClient.startConnection(new BillingClientStateListener() {
+            @Override
+            public void onBillingSetupFinished(BillingResult billingResult) {
+                if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                    action.run();
+                } else {
+                    if (pendingPurchaseCall == call) pendingPurchaseCall = null;
+                    call.reject("Couldn't reach Google Play. Check your connection and try again.", "unavailable");
+                }
+            }
+
+            @Override
+            public void onBillingServiceDisconnected() { /* the next call reconnects */ }
+        });
+    }
+
+    /**
      * Native Play In-App Review sheet. The web side decides when; Google
      * decides whether it actually shows (quota-limited, never confirms).
      * Always resolves so the web side never sees an error.
@@ -100,11 +123,14 @@ public class SonoBuddyBillingPlugin extends Plugin implements PurchasesUpdatedLi
 
     private void launchPurchase(PluginCall call, String productId) {
         if (pendingPurchaseCall != null) {
-            call.reject("A purchase is already in progress — please wait.");
+            call.reject("A purchase is already in progress — please wait.", "in_progress");
             return;
         }
         pendingPurchaseCall = call;
+        whenReady(call, () -> queryAndLaunch(call, productId));
+    }
 
+    private void queryAndLaunch(PluginCall call, String productId) {
         QueryProductDetailsParams.Product product = QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(productId)
                 .setProductType(BillingClient.ProductType.INAPP)
@@ -120,7 +146,7 @@ public class SonoBuddyBillingPlugin extends Plugin implements PurchasesUpdatedLi
                     || productDetailsList == null || productDetailsList.isEmpty()) {
                 PluginCall c = pendingPurchaseCall;
                 pendingPurchaseCall = null;
-                if (c != null) c.reject("That's not available yet — try again in a moment.");
+                if (c != null) c.reject("That's not available yet — try again in a moment.", "unavailable");
                 return;
             }
 
@@ -133,7 +159,23 @@ public class SonoBuddyBillingPlugin extends Plugin implements PurchasesUpdatedLi
                     .setProductDetailsParamsList(Collections.singletonList(productDetailsParams))
                     .build();
 
-            getActivity().runOnUiThread(() -> billingClient.launchBillingFlow(getActivity(), flowParams));
+            getActivity().runOnUiThread(() -> {
+                BillingResult launch = billingClient.launchBillingFlow(getActivity(), flowParams);
+                if (launch.getResponseCode() == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+                    // Already bought (e.g. after a reinstall): unlock instead of failing.
+                    if (pendingPurchaseCall == call) pendingPurchaseCall = null;
+                    JSObject ret = new JSObject();
+                    ret.put("success", true);
+                    ret.put("alreadyOwned", true);
+                    call.resolve(ret);
+                } else if (launch.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                    // The sheet never opened, so onPurchasesUpdated won't fire.
+                    // Without clearing this, every later tap said "already in
+                    // progress" until the app restarted.
+                    if (pendingPurchaseCall == call) pendingPurchaseCall = null;
+                    call.reject("Couldn't open Google Play checkout. Please try again.", "launch_failed");
+                }
+            });
         });
     }
 
@@ -151,14 +193,21 @@ public class SonoBuddyBillingPlugin extends Plugin implements PurchasesUpdatedLi
             call.resolve(ret);
             return;
         }
+        if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            JSObject ret = new JSObject();
+            ret.put("success", true);
+            ret.put("alreadyOwned", true);
+            call.resolve(ret);
+            return;
+        }
         if (code != BillingClient.BillingResponseCode.OK || purchases == null || purchases.isEmpty()) {
-            call.reject("Something went wrong — please try again.");
+            call.reject("Something went wrong — please try again.", "error_" + code);
             return;
         }
 
         for (Purchase purchase : purchases) {
             if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) {
-                call.reject("Your purchase needs approval — it'll unlock automatically once approved.");
+                call.reject("Your purchase needs approval — it'll unlock automatically once approved.", "pending");
                 return;
             }
             if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
@@ -197,6 +246,10 @@ public class SonoBuddyBillingPlugin extends Plugin implements PurchasesUpdatedLi
     }
 
     private void queryOwnership(PluginCall call) {
+        whenReady(call, () -> queryOwnershipNow(call));
+    }
+
+    private void queryOwnershipNow(PluginCall call) {
         QueryPurchasesParams params = QueryPurchasesParams.newBuilder()
                 .setProductType(BillingClient.ProductType.INAPP)
                 .build();

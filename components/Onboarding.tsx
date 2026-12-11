@@ -6,12 +6,12 @@ import {
   ChevronRight, WifiOff,
 } from 'lucide-react';
 import { recordEvent } from '@/lib/tap-tracking';
-import { FLASH_SALE_ACTIVE } from '@/hooks/usePremium';
 import { useSale } from '@/lib/sale';
 import ProBadge from '@/components/ProBadge';
 import { TILE, TILE_BASE } from '@/lib/tiles';
 import localFont from 'next/font/local';
 import { useGiftAvailable } from '@/lib/proGift';
+import { FLASH_SALE_ACTIVE, getPurchasing, usePurchasing } from '@/hooks/usePremium';
 
 // Bundled rather than loaded from Google Fonts so the founder note renders
 // in handwriting offline and inside the iOS app's local web bundle.
@@ -373,7 +373,10 @@ function Screen5({
   const giftOffered = useGiftAvailable();
   const totalValue = stack.reduce((sum, item) => sum + item.value, 0) + (giftOffered ? 10 : 0);
 
+  const purchasing = usePurchasing();
+  const storeName = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent) ? 'Google Play' : 'App Store';
   function handlePurchase() {
+    if (getPurchasing()) return; // already opening the store: ignore repeat taps
     onClearError();
     recordEvent('onboarding:offer-purchase');
     if (FLASH_SALE_ACTIVE) onDiscountPurchase(); else onPurchase();
@@ -462,9 +465,10 @@ function Screen5({
         </button>
         <button
           onClick={handlePurchase}
-          className="w-full bg-gradient-to-b from-sky-400 to-sono-blue shadow-[0_12px_26px_-10px_rgba(14,165,233,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98] text-white font-bold py-4 rounded-2xl text-base transition-transform"
+          disabled={!!purchasing}
+          className="w-full bg-gradient-to-b from-sky-400 to-sono-blue shadow-[0_12px_26px_-10px_rgba(14,165,233,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98] disabled:opacity-80 text-white font-bold py-4 rounded-2xl text-base transition-transform inline-flex items-center justify-center gap-2"
         >
-          Unlock Full Access
+          {purchasing ? <><span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" /> Opening {storeName}…</> : 'Unlock Full Access'}
         </button>
         <button
           onClick={onSkip}
