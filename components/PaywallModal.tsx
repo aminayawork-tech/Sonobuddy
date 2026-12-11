@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { recordEvent } from '@/lib/tap-tracking';
-import { FLASH_SALE_ACTIVE } from '@/hooks/usePremium';
 import { useSale } from '@/lib/sale';
 
 import {
@@ -10,6 +9,7 @@ import {
 } from 'lucide-react';
 import { TILE, TILE_BASE } from '@/lib/tiles';
 import { useGiftAvailable } from '@/lib/proGift';
+import { FLASH_SALE_ACTIVE, getPurchasing, usePurchasing } from '@/hooks/usePremium';
 
 interface Props {
   onClose: () => void;
@@ -85,9 +85,13 @@ export default function PaywallModal({
     if (shareUnlocked && screen === 'offer') setScreen('discount');
   }, [shareUnlocked, screen]);
 
-  const handlePurchase = () => { onClearError(); recordEvent('paywall:purchase'); onPurchase(); };
-  const handleDiscountPurchase = () => { onClearError(); recordEvent('paywall:discount-purchase'); onDiscountPurchase(); };
-  const handleRestore = () => { onClearError(); recordEvent('paywall:restore'); onRestore(); };
+  // Taps while the store is already opening are ignored (and counted
+  // separately as repeat taps), so these events count real attempts.
+  const handlePurchase = () => { if (getPurchasing()) return; onClearError(); recordEvent('paywall:purchase'); onPurchase(); };
+  const handleDiscountPurchase = () => { if (getPurchasing()) return; onClearError(); recordEvent('paywall:discount-purchase'); onDiscountPurchase(); };
+  const handleRestore = () => { if (getPurchasing()) return; onClearError(); recordEvent('paywall:restore'); onRestore(); };
+  const purchasing = usePurchasing();
+  const storeName = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent) ? 'Google Play' : 'App Store';
 
   const handleShare = () => { recordEvent('paywall:share-tapped'); onShare(); };
 
@@ -222,18 +226,21 @@ export default function PaywallModal({
             </button>
             <button
               onClick={FLASH_SALE_ACTIVE ? handleDiscountPurchase : handlePurchase}
-              className="w-full bg-gradient-to-b from-sky-400 to-sono-blue shadow-[0_12px_26px_-10px_rgba(14,165,233,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98] text-white font-bold py-4 rounded-2xl text-base transition-transform"
+              disabled={!!purchasing}
+              aria-busy={purchasing === 'purchase'}
+              className="w-full bg-gradient-to-b from-sky-400 to-sono-blue shadow-[0_12px_26px_-10px_rgba(14,165,233,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98] disabled:opacity-80 text-white font-bold py-4 rounded-2xl text-base transition-transform inline-flex items-center justify-center gap-2"
             >
-              Unlock Full Access
+              {purchasing === 'purchase' ? <><Spinner /> Opening {storeName}…</> : 'Unlock Full Access'}
             </button>
             <p className="text-center text-slate-400 text-[11px] mt-2 mb-1">
               One-time purchase · No subscription · Offline access
             </p>
             <button
               onClick={handleRestore}
-              className="w-full text-slate-400 text-xs py-2 hover:text-slate-700 transition-colors"
+              disabled={!!purchasing}
+              className="w-full text-slate-400 text-xs py-2 hover:text-slate-700 disabled:opacity-60 transition-colors"
             >
-              Restore Purchase
+              {purchasing === 'restore' ? 'Checking for your purchase…' : 'Restore Purchase'}
             </button>
           </div>
         </>
@@ -297,9 +304,10 @@ export default function PaywallModal({
             )}
             <button
               onClick={handleDiscountPurchase}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-white font-bold py-4 rounded-2xl text-base transition-all shadow-lg shadow-emerald-200/60"
+              disabled={!!purchasing}
+              className="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] disabled:opacity-80 text-white font-bold py-4 rounded-2xl text-base transition-all shadow-lg shadow-emerald-200/60 inline-flex items-center justify-center gap-2"
             >
-              Unlock Full Access · {sale.price}
+              {purchasing === 'purchase' ? <><Spinner /> Opening {storeName}…</> : <>Unlock Full Access · {sale.price}</>}
             </button>
             <p className="text-center text-slate-400 text-[11px] mt-2 mb-1">
               One-time purchase · No subscription · Offline access
@@ -315,4 +323,8 @@ export default function PaywallModal({
       )}
     </div>
   );
+}
+
+function Spinner() {
+  return <span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />;
 }

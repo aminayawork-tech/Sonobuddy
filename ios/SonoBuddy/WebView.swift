@@ -170,6 +170,14 @@ struct WebView: UIViewRepresentable {
                             ? "window.__onPremiumUnlocked?.()"
                             : "window.__onPremiumUnlocked?.('\(action)')"
                         webView?.evaluateJavaScript(js) { _, _ in }
+                    } else if action == "restore" {
+                        // Restore found nothing. Say so — silence here was why
+                        // people tapped Restore Purchase over and over.
+                        webView?.evaluateJavaScript("window.__onPurchaseError?.('No previous purchase was found for this Apple ID. If you bought SonoBuddy Pro before, sign in with that Apple ID and try again.', 'restore_none')") { _, _ in }
+                    } else {
+                        // They closed the App Store sheet. Lets the button reset
+                        // right away and the web side count the cancel.
+                        webView?.evaluateJavaScript("window.__onPurchaseCancelled?.()") { _, _ in }
                     }
                 } catch {
                     // A silent failure here reads to the user as "the button did
@@ -177,7 +185,16 @@ struct WebView: UIViewRepresentable {
                     // Restore Purchase over and over — surface it instead.
                     let message = (error as? PurchaseError)?.message ?? "Something went wrong — please try again."
                     let escaped = message.replacingOccurrences(of: "'", with: "\\'")
-                    webView?.evaluateJavaScript("window.__onPurchaseError?.('\(escaped)')") { _, _ in }
+                    var code = "error"
+                    if let purchaseError = error as? PurchaseError {
+                        switch purchaseError {
+                        case .productNotFound: code = "unavailable"
+                        case .verificationFailed: code = "verification"
+                        case .pending: code = "pending"
+                        case .unknown: code = "error"
+                        }
+                    }
+                    webView?.evaluateJavaScript("window.__onPurchaseError?.('\(escaped)', '\(code)')") { _, _ in }
                 }
             }
         }

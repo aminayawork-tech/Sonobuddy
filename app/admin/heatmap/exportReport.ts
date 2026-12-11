@@ -106,6 +106,10 @@ function surfaceSection(i: InsightsForExport): string {
     ['Restore completed', 'paywall:completed:restore'],
     ['Dismissed', 'paywall:dismissed'],
   ]));
+  const results = i.named.filter((n) => n.name.startsWith('paywall:result:')).sort((a, b) => b.count - a.count);
+  out.push('### What happened after tapping Unlock or Restore\n');
+  out.push('Recorded from Dec 2026 builds on: cancelled = closed the store sheet; error = store reported a problem (with its code); timeout = no answer from the store; restore-none = nothing to restore.\n');
+  out.push(table(['Result', 'Count'], results.map((r) => [r.name.replace('paywall:result:', ''), r.count])));
   const triggers = i.named.filter((n) => n.name.startsWith('paywall:trigger:')).sort((a, b) => b.count - a.count);
   out.push('### What opened the paywall\n');
   out.push(table(['Locked feature', 'Count'], triggers.map((t) => [t.name.replace('paywall:trigger:', ''), t.count])));
