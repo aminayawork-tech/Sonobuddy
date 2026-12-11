@@ -8,6 +8,7 @@ import SearchBar from '@/components/SearchBar';
 import { type SearchResult } from '@/lib/search';
 import { usePremium, FREE_PROTOCOL_IDS, FREE_CALCULATOR_IDS } from '@/hooks/usePremium';
 import HomeMenu from '@/components/HomeMenu';
+import { openGiftSheet, useGiftAvailable } from '@/lib/proGift';
 import { previewMode } from '@/lib/preview';
 import {
   Activity, Heart, Stethoscope, Calculator, Gauge, BarChart2,
@@ -208,6 +209,7 @@ export default function HomePage() {
   const [showPicker, setShowPicker] = useState(false);
   const [pickerQuery, setPickerQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const giftAvailable = useGiftAvailable();
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState('');
@@ -307,6 +309,7 @@ export default function HomePage() {
           onPrivacy={() => setPrivacyOpen(true)}
           onSonoPass={() => { setMenuOpen(false); openSonoPass('menu'); }}
           onSonoBuddyAI={() => { setMenuOpen(false); openSonoBuddyAI('menu'); }}
+          onGift={giftAvailable ? () => { setMenuOpen(false); openGiftSheet(); } : undefined}
           onShare={() => {
             setMenuOpen(false);
                     if (navigator.share) {

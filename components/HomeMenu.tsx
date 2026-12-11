@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { sonoBuddyAIAvailable } from '@/lib/sonobuddy-ai';
 import {
   X, ChevronRight, ArrowUpRight, Newspaper, Briefcase, BookOpen,
-  MessageSquare, Share2, ShieldCheck, Sparkles, RotateCcw, Check,
+  MessageSquare, Share2, ShieldCheck, Sparkles, RotateCcw, Check, Gift,
 } from 'lucide-react';
 
 /**
@@ -24,6 +24,8 @@ interface Props {
   onPrivacy: () => void;
   onSonoPass: () => void;
   onSonoBuddyAI: () => void;
+  /** Pro perk row (SonoBuddy AI free month); shown to Pro members when set. */
+  onGift?: () => void;
 }
 
 export default function HomeMenu(p: Props) {
@@ -45,6 +47,7 @@ export default function HomeMenu(p: Props) {
       <div className="flex-1 overflow-y-auto px-5" style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
         <Section label="Your plan">
           {p.isPremium ? (
+            <>
             <Row
               tile={
                 <span className="relative block">
@@ -58,6 +61,21 @@ export default function HomeMenu(p: Props) {
               title="SonoBuddy Pro"
               subtitle="Unlocked. Thank you for your support!"
             />
+            {p.onGift && (
+            <Row
+              tile={
+                <span className="relative block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/images/sonobuddy-ai-icon.png" alt="" className="w-11 h-11 rounded-[14px] shadow-sm" />
+                  <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-violet-600 ring-2 ring-white flex items-center justify-center text-white"><Gift size={11} strokeWidth={2.5} /></span>
+                </span>
+              }
+              title="Your Pro gift"
+              subtitle="1 month of SonoBuddy AI Pro, free"
+              onClick={p.onGift}
+            />
+            )}
+            </>
           ) : (
             <>
               <Row
