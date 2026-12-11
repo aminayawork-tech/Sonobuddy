@@ -10,9 +10,14 @@ import { platform } from '@/lib/sonopass';
 const APP_STORE_URL = 'https://apps.apple.com/us/app/sonobuddy-ai/id6835243858';
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=app.sonobuddy.ai';
 
-/** Available on both stores now; kept so placements can still be switched off in one place. */
+/**
+ * Flip to true once SonoBuddy AI is live in production on Google Play; until
+ * then its Play page is "Not Found", so Android users don't see the promo.
+ */
+const LIVE_ON_GOOGLE_PLAY = false;
+
 export function sonoBuddyAIAvailable(): boolean {
-  return true;
+  return LIVE_ON_GOOGLE_PLAY || platform() !== 'android';
 }
 
 export function sonoBuddyAIUrl(placement: string): string {
