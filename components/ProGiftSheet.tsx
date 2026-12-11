@@ -54,22 +54,32 @@ export default function ProGiftSheet({ variant, state, code, store, copied, onRe
         {state === 'code' && code ? (
           <>
             <div className="rounded-2xl border border-violet-100 bg-violet-50/70 px-4 py-3 mb-4 flex items-center justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-500">Your code</p>
-                <p className="font-mono text-[20px] font-bold tracking-[0.08em] text-slate-900">{code}</p>
+                {/* Google Play codes run 23 characters, so long codes get smaller type and may wrap */}
+                <p className={`font-mono font-bold text-slate-900 break-all ${code.length > 18 ? 'text-[15px] tracking-[0.02em]' : 'text-[20px] tracking-[0.08em]'}`}>{code}</p>
               </div>
               <button type="button" onClick={onCopy} className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-violet-200 px-3 py-1.5 text-[13px] font-semibold text-violet-700 active:bg-violet-100">
                 {copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
               </button>
             </div>
             <button type="button" onClick={onRedeem} className="w-full bg-violet-600 active:bg-violet-700 text-white font-bold text-[16px] py-4 rounded-2xl shadow-[0_12px_26px_-10px_rgba(124,58,237,0.7)]">
-              Redeem in {storeName}
+              {store === 'ios' ? `Redeem in ${storeName}` : 'Open SonoBuddy AI'}
             </button>
-            <ol className="text-[12px] text-slate-500 leading-relaxed mt-3 mb-1 space-y-0.5 list-decimal list-inside">
-              <li>Tap Redeem. Your code is filled in.</li>
-              <li>Confirm in the {storeName}, and install SonoBuddy AI if asked.</li>
-              <li>Open SonoBuddy AI. Pro is on for a month.</li>
-            </ol>
+            {store === 'ios' ? (
+              <ol className="text-[12px] text-slate-500 leading-relaxed mt-3 mb-1 space-y-0.5 list-decimal list-inside">
+                <li>Tap Redeem. Your code is filled in.</li>
+                <li>Confirm in the App Store, and install SonoBuddy AI if asked.</li>
+                <li>Open SonoBuddy AI. Pro is on for a month.</li>
+              </ol>
+            ) : (
+              <ol className="text-[12px] text-slate-500 leading-relaxed mt-3 mb-1 space-y-0.5 list-decimal list-inside">
+                <li>Copy your code, then open or install SonoBuddy AI.</li>
+                <li>Tap Go Pro and choose Pro Monthly.</li>
+                <li>On Google Play&apos;s payment sheet, tap the payment method, then Redeem code, and paste it.</li>
+                <li>Confirm the free month. Pro is on.</li>
+              </ol>
+            )}
             <button type="button" onClick={onLater} className="w-full text-slate-400 text-[14px] font-medium py-3">Done</button>
           </>
         ) : state === 'offline' ? (

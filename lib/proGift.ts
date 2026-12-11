@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { previewMode } from '@/lib/preview';
+import { sonoBuddyAIAvailable } from '@/lib/sonobuddy-ai';
 
 /**
  * Pro perk: 1 month of SonoBuddy AI Pro free for SonoBuddy Pro members,
@@ -56,7 +57,8 @@ let availability: Promise<boolean> | null = null;
 /** True when this phone already has a code, or its store still has codes. */
 export function giftAvailable(): Promise<boolean> {
   const p = giftPlatform();
-  if (!PRO_GIFT_ENABLED || !p) return Promise.resolve(false);
+  // No gift where SonoBuddy AI can't be installed yet (Android until it's live on Play).
+  if (!PRO_GIFT_ENABLED || !p || !sonoBuddyAIAvailable()) return Promise.resolve(false);
   if (savedGift()) return Promise.resolve(true);
   availability ??= fetch(`${API}?platform=${p}`, { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : { available: false }))
@@ -96,11 +98,17 @@ export async function claimGift(): Promise<ClaimResult> {
   }
 }
 
+/**
+ * Where Redeem goes. Apple's redeem link fills the code in. Google Play
+ * subscription codes can't be redeemed from Play's general redeem screen
+ * ("redeem it in that app"), so Android opens SonoBuddy AI's listing (which
+ * offers Open/Install) and the sheet shows how to enter the code at checkout.
+ */
 export function redeemUrl(store: GiftStore, code: string): string {
   const c = encodeURIComponent(code);
   return store === 'ios'
     ? `https://apps.apple.com/redeem?ctx=offercodes&id=${SONOBUDDY_AI_APPLE_ID}&code=${c}`
-    : `https://play.google.com/redeem?code=${c}`;
+    : 'https://play.google.com/store/apps/details?id=app.sonobuddy.ai';
 }
 
 /** Ask the gift sheet to open (menu row). */

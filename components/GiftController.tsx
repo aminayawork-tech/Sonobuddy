@@ -90,7 +90,14 @@ export default function GiftController() {
     setCode(r.gift.code);
     setState('code');
     recordEvent('gift:claim');
-    window.open(redeemUrl(store, r.gift.code), '_blank', 'noopener,noreferrer');
+    if (store === 'ios') {
+      // Apple's redeem link carries the code, so go straight there.
+      window.open(redeemUrl(store, r.gift.code), '_blank', 'noopener,noreferrer');
+    } else {
+      // Google Play codes are entered at SonoBuddy AI's checkout: copy it
+      // first and let them read the steps before leaving the app.
+      try { await navigator.clipboard.writeText(r.gift.code); setCopied(true); } catch { /* shown to copy by hand */ }
+    }
   };
 
   const copy = async () => {
