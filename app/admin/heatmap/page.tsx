@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import TrafficSources, { type Traffic } from './TrafficSources';
+import { buildReport, type InsightsForExport } from './exportReport';
 import { todayLocalStr } from '@/lib/date';
 import { FULL_PRICE, REGULAR_SALE_PRICE, salePriceOn } from '@/lib/sale';
 
@@ -226,6 +227,40 @@ export default function HeatmapAdminPage() {
   }, [token, surface]);
 
   useEffect(() => { if (token) void loadInsights(); }, [loadInsights, token]);
+
+  // Export: every surface's all-time data plus the selected day, as one
+  // Markdown file to download and share for analysis.
+  const [exporting, setExporting] = useState(false);
+  const exportReport = useCallback(async () => {
+    if (!token) return;
+    setExporting(true);
+    try {
+      const surfaces = ['ios', 'android', 'web'];
+      const all: InsightsForExport[] = [];
+      for (const sf of surfaces) {
+        const res = await fetch(`${INSIGHTS_API}?surface=${sf}`, {
+          headers: { Authorization: `Bearer ${token}` },
+          referrerPolicy: 'no-referrer',
+        });
+        if (!res.ok) throw new Error(`Export failed (${res.status})`);
+        const body = await res.json();
+        if (body.dayCount > 0) all.push(body);
+      }
+      const md = buildReport(all, data);
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sonobuddy-analytics-${todayLocalStr()}.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (e) {
+      setInsightsError(e instanceof Error ? e.message : 'Export failed');
+    } finally {
+      setExporting(false);
+    }
+  }, [token, data]);
 
   const [resetting, setResetting] = useState(false);
   const [moving, setMoving] = useState<string | null>(null);
@@ -579,6 +614,18 @@ export default function HeatmapAdminPage() {
           >
             {SURFACES.map((sf) => <option key={sf.id} value={sf.id}>{sf.label}</option>)}
           </select>
+          {token && (
+            <button
+              onClick={() => void exportReport()}
+              disabled={exporting}
+              aria-label="Export report"
+              title="Download a Markdown report of all data"
+              className="shrink-0 border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-semibold rounded-full w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 text-sm flex items-center justify-center"
+            >
+              <span className="sm:hidden text-base leading-none">{exporting ? '…' : '⤓'}</span>
+              <span className="hidden sm:inline">{exporting ? 'Exporting…' : 'Export'}</span>
+            </button>
+          )}
           <button
             onClick={() => { void load(); void loadInsights(); }}
             aria-label="Refresh"

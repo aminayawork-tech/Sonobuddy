@@ -86,6 +86,8 @@ export async function GET(req: NextRequest) {
     const viewsCmds = allDays.map((d) => ['HGETALL', `views:${d}:${surface}`]);
     const namedCmds = allDays.map((d) => ['HGETALL', `named:${d}:${surface}`]);
     const sessionKeysCmds = allDays.map((d) => ['SCARD', `sessions:${d}:${surface}`]);
+    const missCmds = allDays.map((d) => ['HGETALL', `searchmiss:${d}:${surface}`]);
+    const missWhereCmds = allDays.map((d) => ['HGETALL', `searchmisswhere:${d}:${surface}`]);
     // Traffic sources only exist for the website; skip the reads elsewhere.
     const webOnly = surface === 'web';
     const sourcesCmds = webOnly ? allDays.map((d) => ['HGETALL', `sources:${d}:${surface}`]) : [];
@@ -101,6 +103,18 @@ export async function GET(req: NextRequest) {
       webOnly ? redisPipeline(cfg, goalsCmds) : Promise.resolve([] as unknown[]),
       webOnly ? redisPipeline(cfg, landingCmds) : Promise.resolve([] as unknown[]),
     ]);
+    // Searches that found nothing, all time (term, and "page|term" for the
+    // search box it was typed in, recorded from Dec 2026 on).
+    const [missResults, missWhereResults] = await Promise.all([
+      redisPipeline(cfg, missCmds),
+      redisPipeline(cfg, missWhereCmds),
+    ]);
+    const allMisses = new Map<string, number>();
+    const allMissWhere = new Map<string, number>();
+    allDays.forEach((_, i) => {
+      mergeCounts(allMisses, toPairs(missResults[i]));
+      mergeCounts(allMissWhere, toPairs(missWhereResults[i]));
+    });
 
     // Traffic sources summed over the last 7 days, 30 days and all time.
     // Visits and store taps are both keyed "source|medium|campaign" (store
@@ -236,6 +250,8 @@ export async function GET(req: NextRequest) {
         months,
         monthOverMonth,
         traffic,
+        searchMisses: topN(allMisses, 60),
+        searchMissWhere: topN(allMissWhere, 60),
       },
       { headers: { 'Cache-Control': 'no-store' } }
     );
