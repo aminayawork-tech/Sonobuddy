@@ -11,6 +11,7 @@ import { useSale } from '@/lib/sale';
 import ProBadge from '@/components/ProBadge';
 import { TILE, TILE_BASE } from '@/lib/tiles';
 import localFont from 'next/font/local';
+import { useGiftAvailable } from '@/lib/proGift';
 
 // Bundled rather than loaded from Google Fonts so the founder note renders
 // in handwriting offline and inside the iOS app's local web bundle.
@@ -368,7 +369,9 @@ function Screen5({
     { Icon: Newspaper,     label: '170+ Articles & Career Guides', value: 29, tile: TILE.articles },
     { Icon: Briefcase,     label: 'Full Sonography Job Board',     value: 19, tile: TILE.jobs },
   ];
-  const totalValue = stack.reduce((sum, item) => sum + item.value, 0);
+  // Pro perk: 1 month of SonoBuddy AI Pro, shown only in the apps while codes remain.
+  const giftOffered = useGiftAvailable();
+  const totalValue = stack.reduce((sum, item) => sum + item.value, 0) + (giftOffered ? 10 : 0);
 
   function handlePurchase() {
     onClearError();
@@ -406,6 +409,16 @@ function Screen5({
               <span className="text-[12px] text-slate-400 line-through">${value}</span>
             </div>
           ))}
+          {giftOffered && (
+            <div className="flex items-center gap-3 px-4 py-3 bg-violet-50/60">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/sonobuddy-ai-icon.png" alt="" className="w-8 h-8 rounded-lg" />
+              <span className="flex-1 text-[13px] font-semibold text-slate-800">
+                <span className="text-violet-700">Bonus:</span> 1 month of SonoBuddy AI Pro
+              </span>
+              <span className="text-[12px] text-slate-400 line-through">$9.99</span>
+            </div>
+          )}
         </div>
       </div>
 
