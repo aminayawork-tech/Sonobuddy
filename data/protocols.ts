@@ -964,7 +964,7 @@ export const protocols: Protocol[] = [
         title: 'Spectral Doppler — Phasicity & Augmentation',
         description: 'Sample subclavian and axillary veins with spectral Doppler. Confirm respiratory phasicity (flow varies with breathing). Augment with distal hand/forearm compression.',
         tips: [
-          'Normal: flow speeds up with expiration, slows with inspiration (opposite of lower extremity)',
+          'Normal: flow increases with inspiration and decreases with expiration (the opposite of the legs); near the chest it is also pulsatile with the heartbeat',
           'Absent phasicity: suspect central obstruction — evaluate IJV and subclavian more carefully',
           'No augmentation: thrombus between squeeze site and sample gate',
         ],
@@ -2141,7 +2141,7 @@ export const protocols: Protocol[] = [
         title: 'Renal Artery Origins — Left',
         description: 'The left renal artery arises from the left lateral aorta at the same level as the right. With the patient turned to right lateral decubitus (or scanning from flank), identify the left renal artery from origin to hilum. Angle correction is essential. Sample at origin, mid, and distal. Left renal artery is typically harder to visualize due to overlying bowel.',
         tips: [
-          'Left lateral decubitus position opens the retroperitoneal window for the left renal artery',
+          'Start supine from the midline (transverse at the renal vein crossing); if bowel gas blocks the view, turn the patient right side down',
           'Alternative: posterolateral approach through the left flank with patient in right lateral decubitus',
           'If not visualized: document attempted approach and use indirect (intrarenal) tardus-parvus as surrogate',
         ],

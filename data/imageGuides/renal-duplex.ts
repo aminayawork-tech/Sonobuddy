@@ -59,9 +59,9 @@ function renalLevelTrv(dy: number) {
   const shapes: Shape[] = [
     ...wall(1.1, 0.7),
     { kind: 'poly', poly: [[-11, 1.8], [0.5, 1.8], [-1.2, 4.2 - dy], [-4.5, 6.6 - dy], [-11, 7.6 - dy]], echo: 0.45, texture: 'fine' },
-    { kind: 'ellipse', c: s([0.4, 12.2]), r: [2.4, 1.1], echo: 1.3, shadow: 0.92 },
-    { kind: 'ellipse', c: s([4.6, 11.6]), r: [1.1, 1.3], echo: 0.3, texture: 'striated', grain: 80 },
-    { kind: 'ellipse', c: s([-3.9, 11.8]), r: [1.1, 1.3], echo: 0.3, texture: 'striated', grain: 100 },
+    { kind: 'tube', pts: [s([-1.9, 11.85]), s([-0.85, 11.26]), s([0.4, 11.1]), s([1.65, 11.26]), s([2.7, 11.85])], radius: 0.17, echo: 1.3, shadow: 0.93 },
+    { kind: 'ellipse', c: s([4.6, 11.6]), r: [1.1, 1.3], echo: 0.24, texture: 'coarse' },
+    { kind: 'ellipse', c: s([-3.9, 11.8]), r: [1.1, 1.3], echo: 0.24, texture: 'coarse' },
     // kidneys at the edges of the image, hilum facing the vessels
     { kind: 'ellipse', c: s([-8.0, 10.6]), r: [1.6, 2.3], echo: 0.3, wall: { echo: 1.0, width: 0.15 } },
     { kind: 'ellipse', c: s([-7.4, 10.5]), r: [0.6, 1.0], echo: 0.95, texture: 'coarse' },
@@ -100,8 +100,13 @@ function intrarenal(c: Pt, L: number, gateAt: 'upper' | 'mid' | 'lower') {
       if (side === -1) near[d < -0.1 ? (pole ? 'upper' : 'uppermid') : d > 0.1 ? (pole ? 'lower' : 'lowermid') : 'mid'] = [a0, a1];
     }
   }
-  // segmental arteries in the sinus
-  vessels.push({ kind: 'tube', pts: [[c[0] - 3.2, c[1] - 0.35], [c[0], c[1] - 0.15], [c[0] + 3.2, c[1] - 0.35]], radius: 0.09, echo: 0.02, flow: { dir: 1 } });
+  // segmental arteries branching in the sinus from the hilum (deep, centre) to each interlobar artery
+  for (const d of ds) {
+    for (const side of [-1, 1]) {
+      const d0 = d * 0.85;
+      vessels.push({ kind: 'tube', pts: [[c[0] + d * 0.25, c[1] + 0.45], [c[0] + d0 * 0.75, c[1] + side * 0.25], [c[0] + d0, c[1] + side * 0.62]], radius: 0.085, echo: 0.02, flow: { dir: (side === -1 ? 1 : -1) as 1 | -1 } });
+    }
+  }
   const [g0, g1] = near[gateAt];
   const gate = mid(g0, g1, 0.55);
   return { shapes: [...kidney(c, L, 0), ...vessels], gate, vessel: slope(g0, g1) };
@@ -171,9 +176,9 @@ function intrarenalScene(opts: {
 // ── Scenes that need computed geometry ──────────────────────────────────────
 
 // 1. Aorta sagittal at renal level, heel-toed so the aorta slopes for a usable angle.
-const AO_SLOPE = 25;
-const aoY = (x: number) => 8.3 + Math.tan((AO_SLOPE * Math.PI) / 180) * x;
-const AO_GATE: Pt = [1.5, aoY(1.5)];
+const AO_SLOPE = 15;
+const aoY = (x: number) => 7.6 + Math.tan((AO_SLOPE * Math.PI) / 180) * x;
+const AO_GATE: Pt = [4.0, aoY(4.0)];
 const AO_ANGLE = dopplerAngle(AO_GATE, AO_SLOPE);
 
 // 3 + 5. Renal artery origins (transverse, shifted up for a bigger duplex image).
@@ -212,30 +217,31 @@ export const RENAL_DUPLEX_GUIDES: Record<string, ImageGuide> = {
       ...DOPPLER_SETTINGS.slice(2),
     ],
     measure: ['PSV at the top of the systolic peak, angle corrected (60° or less).', 'This aortic PSV is the denominator of the renal-aortic ratio (RAR = renal PSV ÷ aortic PSV).'],
-    normal: ['Sharp systolic upstroke with a narrow, clear window under the peak.', 'Aortic PSV usually under about 100 cm/s.'],
+    normal: ['Sharp systolic upstroke with a narrow, clear window under the peak.', 'No colour aliasing in the aorta at a normal colour scale.'],
     mistakes: [
       'Sampling with an angle over 60°, which overstates the velocity and the RAR.',
       'Sampling far above or below the renal arteries, or near the wall.',
       'If the aortic PSV is very low or very high, the RAR is less reliable: report the renal PSV values on their own as well.',
     ],
     scene: {
-      probe: 'curved', depth: 13, annotation: 'AO SAG RENAL LEVEL',
+      probe: 'curved', depth: 12, annotation: 'AO SAG RENAL LEVEL', background: { echo: 0.38 },
       shapes: [
         ...wall(1.1, 0.7),
-        { kind: 'poly', poly: [[-11, 1.8], [1.5, 1.8], [-1.0, 3.8], [-5, 5.0], [-11, 5.4]], echo: 0.45, texture: 'fine' },
-        ...[-7.5, -3.6, 0.3, 4.2, 8.1].map((x): Shape => ({ kind: 'ellipse', c: [x, aoY(x) + 2.6], r: [1.6, 0.32], rot: AO_SLOPE, echo: 1.3, shadow: 0.9 })),
-        { kind: 'tube', pts: [[-10, aoY(-10)], [10, aoY(10)]], radius: 1.0, echo: 0.02, wall: { echo: 0.95, width: 0.13 }, flow: { dir: 1 } },
-        art([[-1.9, aoY(-1.9) - 0.7], [-2.3, aoY(-1.9) - 1.9]], 0.27),
-        art([[0.1, aoY(0.1) - 0.7], [0.3, aoY(0.1) - 1.75], [1.6, aoY(1.6) - 1.65], [7, aoY(7) - 1.6]], 0.28),
+        { kind: 'poly', poly: [[-11, 1.8], [2.5, 1.8], [0.0, 3.6], [-4, 4.4], [-11, 4.6]], echo: 0.55, texture: 'fine' },
+        ...[-10.4, -6.6, -2.8, 1.0, 4.8, 8.6].map((x): Shape => ({ kind: 'tube', pts: [[x, aoY(x) + 2.0], [x + 2.9, aoY(x + 2.9) + 2.0]], radius: 0.14, echo: 1.3, shadow: 0.93 })),
+        { kind: 'tube', pts: [[-11, aoY(-11)], [11, aoY(11)]], radius: 1.0, echo: 0.02, wall: { echo: 0.95, width: 0.13 }, flow: { dir: 1 } },
+        art([[-0.6, aoY(-0.6) - 0.75], [-0.9, aoY(-0.6) - 1.9]], 0.27),
+        art([[1.4, aoY(1.4) - 0.75], [1.6, aoY(1.4) - 1.75], [2.9, aoY(2.9) - 1.7], [9, aoY(9) - 1.6]], 0.28),
       ],
-      color: { box: [-0.6, aoY(-0.6) - 1.6, 3.6, aoY(3.6) + 1.3] },
+      color: { box: [2.6, aoY(2.6) - 1.3, 5.6, aoY(5.6) + 1.3] },
       gate: { at: AO_GATE, vessel: AO_SLOPE },
-      spectral: { wave: 'biphasic', peak: 95, marks: [{ t: 1.1, label: 'PSV' }] },
+      spectral: { wave: 'biphasic', peak: 95, beats: 2, marks: [{ t: 1.1, label: 'PSV' }] },
       readouts: ['AO PSV', '95 cm/s', `Angle ${AO_ANGLE}°`],
       callouts: [
-        { at: [-2.4, aoY(-1.9) - 2.6], text: 'Celiac trunk: first branch off the front' },
-        { at: [4.5, aoY(4.5) - 1.6], text: 'SMA runs down in front of the aorta' },
-        { at: [AO_GATE[0] - 0.4, AO_GATE[1] + 1.9], text: 'Gate mid-lumen just below the SMA origin; angle 60° or less', tone: 'amber' },
+        { at: [-1.0, aoY(-0.6) - 2.55], text: 'Celiac trunk: first branch off the front' },
+        { at: [7.0, aoY(7.0) - 1.62], text: 'SMA runs down in front of the aorta' },
+        { at: [AO_GATE[0] - 1.6, AO_GATE[1] + 0.2], text: 'Gate mid-lumen just below the SMA origin; angle 60° or less', tone: 'amber' },
+        { at: [-5.0, aoY(-5.0) + 2.0], text: 'Spine behind the aorta' },
         { spec: [1.1], text: 'Aortic PSV: used for the RAR', tone: 'amber' },
       ],
     },
@@ -271,7 +277,7 @@ export const RENAL_DUPLEX_GUIDES: Record<string, ImageGuide> = {
         { at: [-0.7, 8.6], text: 'Right renal artery origin at the aorta\'s right lateral wall', tone: 'amber' },
         { at: [-3.6, 10.6], text: 'Right renal artery passes behind the IVC' },
         { at: [3.4, 7.55], text: 'Left renal vein crossing between SMA and aorta' },
-        { at: [0.8, 6.35], text: 'SMA with bright fat collar' },
+        { at: [1.75, 5.85], text: 'SMA with bright fat collar' },
       ],
     },
     basis: BASIS,
@@ -329,7 +335,7 @@ export const RENAL_DUPLEX_GUIDES: Record<string, ImageGuide> = {
       'Skipping the mid and distal artery: stenosis from fibromuscular dysplasia is often mid to distal, not at the origin.',
     ],
     scene: {
-      probe: 'curved', depth: 12, annotation: 'RT RA MID',
+      probe: 'curved', depth: 10.5, annotation: 'RT RA MID',
       shapes: [
         ...wall(1.0, 0.8),
         { kind: 'poly', poly: [[-11, 1.8], [-0.5, 1.8], [-3.0, 2.6], [-6, 4.2], [-11, 5.2]], echo: 0.45, texture: 'fine' },
@@ -430,7 +436,7 @@ export const RENAL_DUPLEX_GUIDES: Record<string, ImageGuide> = {
     measure: [...INTRARENAL_MEASURE, 'Average the three RI values and compare with the right kidney.'],
     normal: [...INTRARENAL_NORMAL, 'Right and left average RI usually within about 0.05 of each other.'],
     mistakes: [...INTRARENAL_MISTAKES.slice(0, 2), 'Only sampling one pole: take all three and average them.'],
-    scene: intrarenalScene({ annotation: 'LK MID', gateAt: 'mid', peak: 30, low: 13, readouts: ['LK RI', 'UP 0.64', 'MID 0.66', 'LOW 0.63', 'AVG 0.64'], window: 'spleen', gateText: 'Gate on a mid-kidney interlobar artery; repeat at each pole' }),
+    scene: intrarenalScene({ annotation: 'LK MID', gateAt: 'mid', peak: 30, low: 13, readouts: ['LK RI', 'UP 0.64', 'MID 0.65', 'LOW 0.63', 'AVG 0.64'], window: 'spleen', gateText: 'Gate on a mid-kidney interlobar artery; repeat at each pole' }),
     basis: BASIS,
   },
 
@@ -460,7 +466,7 @@ export const RENAL_DUPLEX_GUIDES: Record<string, ImageGuide> = {
         { at: [-4.52, 7.36], text: 'Upper pole caliper at the outer edge', tone: 'amber' },
         { at: [6.12, 9.24], text: 'Lower pole caliper at the outer edge', tone: 'amber' },
         { at: [0.8, 8.3], text: 'Central sinus fat' },
-        { at: [-1.3, 10.6], text: 'Cortex and pyramids' },
+        { at: [-0.5, 9.9], text: 'Cortex and pyramids' },
       ],
     },
   },
