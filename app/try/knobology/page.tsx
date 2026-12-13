@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, type ComponentType } from 'react';
-import { CheckCircle2, ChevronRight, Ruler, ScanLine, SlidersHorizontal, Waves, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { CheckCircle2, ChevronLeft, ChevronRight, Ruler, ScanLine, SlidersHorizontal, Waves, type LucideIcon } from 'lucide-react';
 import OptimizeLesson from '@/components/knobology/OptimizeLesson';
 import MeasureLesson from '@/components/knobology/MeasureLesson';
 import DopplerLesson from '@/components/knobology/DopplerLesson';
@@ -51,8 +52,9 @@ export default function KnobologyTrainer() {
       {active ? (
         <active.Comp key={active.id} onBack={back} />
       ) : (
-        <div className="max-w-md mx-auto px-4 pt-10 pb-12">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400">Prototype</p>
+        <div className="max-w-md mx-auto px-4 pt-[max(env(safe-area-inset-top),2.5rem)] pb-12">
+          <Link href="/home" className="inline-flex items-center gap-1 text-[14px] text-sky-400 font-semibold mb-4"><ChevronLeft size={18} />Home</Link>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400">Hands-on practice</p>
           <h1 className="text-[28px] font-black tracking-tight mt-1">Knobology Trainer</h1>
           <p className="text-white/60 text-[15px] mt-2 leading-relaxed">
             Practice the controls on a simulated machine. Each lesson takes a few minutes and works the same way on any brand.

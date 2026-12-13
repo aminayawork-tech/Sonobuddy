@@ -163,7 +163,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             any page script runs. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{if(window.__isPremium===true||localStorage.getItem('sb_premium')==='1')document.documentElement.setAttribute('data-premium','1')}catch(e){}",
+            __html: "try{if(window.__isPremium===true||localStorage.getItem('sb_premium')==='1'||localStorage.getItem('sb_analytics_token'))document.documentElement.setAttribute('data-premium','1')}catch(e){}",
           }}
         />
         <script
