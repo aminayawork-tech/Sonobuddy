@@ -1589,7 +1589,7 @@ export const protocols: Protocol[] = [
         description: 'Apply ankle cuff. Find posterior tibial artery (PT) posterior to medial malleolus with CW Doppler. Inflate until signal disappears, deflate slowly, record pressure at first signal return. Repeat for dorsalis pedis (DP) — dorsum of foot between 1st and 2nd metatarsals. ABI = Higher ankle pressure ÷ Higher brachial pressure.',
         probe: 'CW Doppler 8 MHz',
         tips: [
-          'ABI interpretation: ≥0.91 normal; 0.70–0.90 mild PAD; 0.40–0.69 moderate PAD; <0.40 critical ischemia',
+          'ABI (ACC/AHA 2016): 1.00–1.40 normal; 0.91–0.99 borderline; ≤0.90 abnormal. Severity bands many labs use: 0.70–0.90 mild, 0.40–0.69 moderate, <0.40 severe',
           'ABI >1.40: non-compressible calcified vessels (diabetes, renal failure) — use toe pressure (TBI) instead',
           'Document both PT and DP — one may be congenitally absent in ~10% normal population',
           'Monophasic waveform at ankle = significant inflow or outflow disease regardless of pressure',
@@ -1642,7 +1642,7 @@ export const protocols: Protocol[] = [
       { label: 'Toe pressure (if performed) — TBI calculation shown', guide: 'abi-psr-7' },
     ],
     commonFindings: [
-      'Normal ABI (0.91–1.40) bilaterally',
+      'Normal ABI (1.00–1.40) bilaterally; 0.91–0.99 borderline',
       'Mild PAD (ABI 0.70–0.90)',
       'Moderate PAD (ABI 0.40–0.69)',
       'Severe / critical PAD (ABI <0.40)',
