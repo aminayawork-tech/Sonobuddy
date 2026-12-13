@@ -515,7 +515,8 @@ function renderSpectral(ctx: CanvasRenderingContext2D, s: SpectralSpec, area: { 
           else if (fill === 'broad') I = 0.25 + 0.6 * hash(cx, cy);
           else I = frac > 0.7 ? 0.55 + 0.45 * hash(cx, cy) : frac < 0.05 ? 0.35 * hash(cy, cx) : 0.05 * hash(cx * 3, cy);
         }
-        if (s.wave === 'hits' && [0.45, 1.62, 2.3].some((h) => Math.abs(t - h) < 0.01) && Math.abs(yy - yv) < sh * 0.45) I = 1;
+        // HITS: short, very bright streaks inside the spectrum, on one side of the baseline only
+        if (s.wave === 'hits' && within && [0.45, 1.62, 2.3].some((h) => Math.abs(t - h) < 0.008) && Math.abs(yy - yv) < sh * 0.22) I = 1;
         const gv = Math.round(255 * Math.min(1, I));
         d[o] = d[o + 1] = d[o + 2] = gv;
       }

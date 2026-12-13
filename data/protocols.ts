@@ -502,7 +502,7 @@ export const protocols: Protocol[] = [
         step: 4,
         title: 'Nuchal Translucency (11–13+6 wks)',
         description: 'CRL 45–84 mm required. Sagittal neutral position, magnified. Measure NT from inner edge to inner edge at thickest point.',
-        tips: ['Must distinguish NT from amnion — both appear as thin lines', 'Take ≥3 measurements, report smallest acceptable (technical quality)', 'NT ≥3.5 mm: offer genetic counseling/invasive testing'],
+        tips: ['Must distinguish NT from amnion — both appear as thin lines', 'Take several measurements and record the largest one that meets all criteria (FMF)', 'NT ≥3.5 mm: offer genetic counseling/invasive testing'],
       },
       {
         step: 5,
@@ -1236,7 +1236,7 @@ export const protocols: Protocol[] = [
         title: 'Transvaginal — Ovaries & Adnexa',
         description: 'Both ovaries in detail — TVUS gives far better ovarian characterization than TA. For each ovarian cyst or mass: size (3D), wall, septations, internal echoes, vascularity, O-RADS score.',
         tips: [
-          'Simple cyst ≤3 cm, premenopausal, no symptoms → O-RADS 2, no follow-up needed',
+          'Simple cyst ≤3 cm, premenopausal → physiologic (O-RADS 1), no follow-up needed per O-RADS US',
           'Endometrioma: uniform low-level "ground-glass" echoes, no internal flow on Doppler',
           'Corpus luteum: crenulated walls, "ring of fire" on Doppler — do not mistake for pathology',
         ],
