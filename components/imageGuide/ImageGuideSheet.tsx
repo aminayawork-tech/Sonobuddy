@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import clsx from 'clsx';
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, Eye, Ruler, Settings2, Tag, X } from 'lucide-react';
 import type { KeyImage } from '@/data/protocols';
@@ -63,11 +64,15 @@ export default function ImageGuideSheet({
   const guide = guideFor(img);
   const hasSim = hasPicture(guide);
   const [labels, setLabels] = useState(true);
+  const [tab, setTab] = useState<'guide' | 'real'>('guide');
+  const hasReal = !!img.src;
+  const showReal = hasReal && (tab === 'real' || !hasSim);
   const [callouts, setCallouts] = useState<CalloutOut[]>([]);
   const scroller = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
+    setTab('guide');
     if (images[index].guide) recordEvent(`guide:view:${images[index].guide}`);
   }, [index, images]);
 
@@ -95,21 +100,37 @@ export default function ImageGuideSheet({
       <div ref={scroller} className="flex-1 overflow-y-auto overscroll-contain">
         {/* Viewer */}
         <div className="bg-black">
-          {guide && hasSim ? (
+          {showReal ? (
+            <div className="relative w-full max-w-lg mx-auto aspect-[4/3]">
+              <Image src={img.src!} alt={`Real example: ${img.label}`} fill unoptimized className="object-contain" />
+            </div>
+          ) : guide && hasSim ? (
             <GuideCanvas guide={guide} labels={labels} onCallouts={setCallouts} className="w-full max-w-lg mx-auto h-auto" />
           ) : null}
-          {hasSim && (
-            <div className="max-w-lg mx-auto flex items-center gap-2 px-3 py-2">
-              <p className="text-[11px] text-white/45 flex-1">Simulated teaching image. Real scans vary with the patient and machine.</p>
-              <button onClick={() => setLabels((v) => !v)} aria-pressed={labels} className="shrink-0 text-[12px] font-semibold text-white/80 px-3 py-1 rounded-full bg-white/10">
-                {labels ? 'Hide labels' : 'Show labels'}
-              </button>
+          {(hasSim || hasReal) && (
+            <div className="max-w-lg mx-auto flex items-center gap-2 px-3 pt-2">
+              {hasSim && hasReal && (
+                <div className="flex rounded-full bg-white/10 p-0.5 text-[12px] font-semibold" role="tablist" aria-label="Image type">
+                  <button role="tab" aria-selected={!showReal} onClick={() => setTab('guide')} className={clsx('px-3 py-1 rounded-full', !showReal ? 'bg-white text-slate-900' : 'text-white/70')}>Labeled guide</button>
+                  <button role="tab" aria-selected={showReal} onClick={() => { setTab('real'); recordEvent('guide:real-example'); }} className={clsx('px-3 py-1 rounded-full', showReal ? 'bg-white text-slate-900' : 'text-white/70')}>Real example</button>
+                </div>
+              )}
+              {!showReal && hasSim && (
+                <button onClick={() => setLabels((v) => !v)} aria-pressed={labels} className="ml-auto shrink-0 text-[12px] font-semibold text-white/80 px-3 py-1 rounded-full bg-white/10">
+                  {labels ? 'Hide labels' : 'Show labels'}
+                </button>
+              )}
             </div>
           )}
+          <p className="max-w-lg mx-auto px-3 py-2 text-[11px] text-white/45">
+            {showReal
+              ? `Real scan${img.credit ? ` · ${img.credit}` : ''}. It may show a finding rather than a normal study.`
+              : 'Simulated teaching image. Real scans vary with the patient and machine.'}
+          </p>
         </div>
 
         {/* Key to the numbered markers */}
-        {hasSim && labels && callouts.length > 0 && (
+        {!showReal && hasSim && labels && callouts.length > 0 && (
           <ol className="max-w-lg mx-auto px-4 pt-4 space-y-2">
             {callouts.map((c) => (
               <li key={c.n} className="flex items-start gap-2.5 text-[14px] text-slate-800 leading-snug">
