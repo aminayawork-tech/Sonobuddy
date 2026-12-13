@@ -17,6 +17,7 @@ export type KeyImage = {
   label: string;    // what to capture, e.g. "CCA transverse (grayscale) with measurement"
   src?: string;     // reference image path under /public, once sourced
   credit?: string;  // license/attribution, e.g. "Wikimedia Commons — CC BY-SA 4.0, Author Name"
+  guide?: string;   // id in data/imageGuides.ts: how this image should look
 };
 
 export type Protocol = {
@@ -119,16 +120,16 @@ export const protocols: Protocol[] = [
       },
     ],
     keyImages: [
-      { label: 'CCA transverse (grayscale) with measurement' },
-      { label: 'CCA sagittal — spectral Doppler (proximal)', src: '/protocols/carotid-duplex/cca-sagittal-spectral-proximal.jpg', credit: 'Wikimedia Commons — CC BY-SA 4.0, Cerevisae' },
-      { label: 'CCA sagittal — spectral Doppler (distal)', src: '/protocols/carotid-duplex/cca-sagittal-spectral-distal.jpg', credit: 'Wikimedia Commons — CC BY-SA 3.0, Nevit Dilmen' },
-      { label: 'ICA proximal — spectral Doppler with PSV/EDV', src: '/protocols/carotid-duplex/ica-proximal-spectral.jpg', credit: 'Wikimedia Commons — CC BY-SA 4.0, Cerevisae' },
-      { label: 'ICA mid — spectral Doppler' },
-      { label: 'ICA distal — spectral Doppler' },
-      { label: 'ECA — spectral Doppler', src: '/protocols/carotid-duplex/eca-spectral.jpg', credit: 'Wikimedia Commons — CC BY-SA 4.0, Cerevisae' },
-      { label: 'Vertebral — color Doppler + spectral', src: '/protocols/carotid-duplex/vertebral-color-spectral.png', credit: 'Wikimedia Commons — CC BY-SA 4.0, JasonRobertYoungMD' },
-      { label: 'Bifurcation — color Doppler overview' },
-      { label: 'Any plaque: sagittal + transverse measurement', src: '/protocols/carotid-duplex/carotid-plaque-70-percent-stenosis.png', credit: 'Wikimedia Commons — CC BY-SA 4.0, James Heilman, MD' },
+      { label: 'CCA transverse (grayscale) with measurement', guide: 'carotid-cca-trans' },
+      { label: 'CCA sagittal — spectral Doppler (proximal)', guide: 'carotid-cca-prox', src: '/protocols/carotid-duplex/cca-sagittal-spectral-proximal.jpg', credit: 'Wikimedia Commons — CC BY-SA 4.0, Cerevisae' },
+      { label: 'CCA sagittal — spectral Doppler (distal)', guide: 'carotid-cca-dist', src: '/protocols/carotid-duplex/cca-sagittal-spectral-distal.jpg', credit: 'Wikimedia Commons — CC BY-SA 3.0, Nevit Dilmen' },
+      { label: 'ICA proximal — spectral Doppler with PSV/EDV', guide: 'carotid-ica-prox', src: '/protocols/carotid-duplex/ica-proximal-spectral.jpg', credit: 'Wikimedia Commons — CC BY-SA 4.0, Cerevisae' },
+      { label: 'ICA mid — spectral Doppler', guide: 'carotid-ica-mid' },
+      { label: 'ICA distal — spectral Doppler', guide: 'carotid-ica-dist' },
+      { label: 'ECA — spectral Doppler', guide: 'carotid-eca', src: '/protocols/carotid-duplex/eca-spectral.jpg', credit: 'Wikimedia Commons — CC BY-SA 4.0, Cerevisae' },
+      { label: 'Vertebral — color Doppler + spectral', guide: 'carotid-vertebral', src: '/protocols/carotid-duplex/vertebral-color-spectral.png', credit: 'Wikimedia Commons — CC BY-SA 4.0, JasonRobertYoungMD' },
+      { label: 'Bifurcation — color Doppler overview', guide: 'carotid-bifurcation' },
+      { label: 'Any plaque: sagittal + transverse measurement', guide: 'carotid-plaque', src: '/protocols/carotid-duplex/carotid-plaque-70-percent-stenosis.png', credit: 'Wikimedia Commons — CC BY-SA 4.0, James Heilman, MD' },
     ],
     commonFindings: [
       'Atherosclerotic plaque (calcified/soft)',
