@@ -7,6 +7,7 @@ import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { Clock, Zap, ChevronDown, Copy, Check } from 'lucide-react';
 import ImageLightbox from '@/components/ImageLightbox';
+import ImageGuideSheet, { GuideCanvas, guideFor, hasPicture } from '@/components/imageGuide/ImageGuideSheet';
 import SourceList from '@/components/SourceList';
 import { SonoBuddyAIInline } from '@/components/AppPromoCard';
 import { noteMoment } from '@/lib/review';
@@ -20,6 +21,7 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
   const [expandedTemplate, setExpandedTemplate] = useState<number | null>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<KeyImage | null>(null);
+  const [guideIndex, setGuideIndex] = useState<number | null>(null);
   // Images/report items ticked off during this exam. Kept for the browsing
   // session (survives switching tabs or screens mid-scan), cleared on Reset.
   const doneKey = `sb_protocol_done_${id}`;
@@ -98,6 +100,18 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
           caption={lightbox.label}
           credit={lightbox.credit}
           onClose={() => setLightbox(null)}
+        />
+      )}
+
+      {guideIndex !== null && (
+        <ImageGuideSheet
+          protocolName={protocol.shortName}
+          images={protocol.keyImages}
+          index={guideIndex}
+          done={(i) => !!done[`img-${i}`]}
+          onToggle={(i) => toggleDone(`img-${i}`)}
+          onIndex={(i) => setGuideIndex(Math.max(0, Math.min(protocol.keyImages.length - 1, i)))}
+          onClose={() => setGuideIndex(null)}
         />
       )}
 
@@ -199,35 +213,52 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
               total={protocol.keyImages.length}
               onReset={() => resetDone('img-')}
             />
-            {protocol.keyImages.map((img, i) => (
-              <div key={i} className="flex items-center gap-3 bg-sono-card border border-sono-border rounded-xl px-4 py-3">
-                <button
-                  type="button"
-                  onClick={() => toggleDone(`img-${i}`)}
-                  aria-pressed={!!done[`img-${i}`]}
-                  className="flex items-center gap-3 flex-1 text-left"
-                >
-                  <CheckCircle checked={!!done[`img-${i}`]} number={i + 1} />
-                  <p className={clsx('text-sm flex-1 transition-colors', done[`img-${i}`] ? 'text-slate-400 line-through decoration-slate-300' : 'text-slate-700')}>{img.label}</p>
-                </button>
-                {img.src && (
-                  <button
-                    onClick={() => setLightbox(img)}
-                    className="shrink-0 rounded-lg overflow-hidden border border-sono-border active:scale-95 transition-transform"
-                  >
-                    <Image
-                      src={img.src}
-                      alt={img.label}
-                      width={64}
-                      height={48}
-                      unoptimized
-                      className="object-cover w-16 h-12"
-                    />
-                  </button>
-                )}
-              </div>
-            ))}
-            <SonoBuddyAIInline placement="protocol-images" text="Practice reading these views: upload a scan to SonoBuddy AI and get the structures labeled." />
+            {protocol.keyImages.map((img, i) => {
+              const guide = guideFor(img);
+              return (
+                <div key={i} className="flex items-center gap-3 bg-sono-card border border-sono-border rounded-xl px-4 py-3">
+                  <div className="flex-1 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleDone(`img-${i}`)}
+                      aria-pressed={!!done[`img-${i}`]}
+                      className="flex items-center gap-3 w-full text-left"
+                    >
+                      <CheckCircle checked={!!done[`img-${i}`]} number={i + 1} />
+                      <p className={clsx('text-sm flex-1 transition-colors', done[`img-${i}`] ? 'text-slate-400 line-through decoration-slate-300' : 'text-slate-700')}>{img.label}</p>
+                    </button>
+                    {guide && (
+                      <button type="button" onClick={() => setGuideIndex(i)} className="ml-[42px] mt-1 text-[13px] font-semibold text-sono-blue">
+                        How it should look ›
+                      </button>
+                    )}
+                  </div>
+                  {guide && hasPicture(guide) ? (
+                    <button
+                      onClick={() => setGuideIndex(i)}
+                      aria-label={`Open guide: ${img.label}`}
+                      className="shrink-0 rounded-lg overflow-hidden border border-sono-border active:scale-95 transition-transform"
+                    >
+                      <GuideCanvas guide={guide} labels={false} className="w-16 h-12" />
+                    </button>
+                  ) : img.src && (
+                    <button
+                      onClick={() => (guide ? setGuideIndex(i) : setLightbox(img))}
+                      className="shrink-0 rounded-lg overflow-hidden border border-sono-border active:scale-95 transition-transform"
+                    >
+                      <Image
+                        src={img.src}
+                        alt={img.label}
+                        width={64}
+                        height={48}
+                        unoptimized
+                        className="object-cover w-16 h-12"
+                      />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
 
