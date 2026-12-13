@@ -56,9 +56,9 @@ const TAU = axisFrame([-0.8, 7.3], 12);
 // TV endometrium zoom geometry
 const EZ = axisFrame([-0.6, 3.0], -30);
 // IUD sagittal geometry
-const IU = axisFrame([-1.0, 3.9], -40);
+const IU = axisFrame([-0.3, 3.6], -25);
 // cul-de-sac fluid behind the uterus and cervix
-const CDS: Pt[] = [TVU(4.3, 0.75), TVU(2.8, 1.05), TVU(1.0, 1.85), TVU(0.2, 2.1), TVU(1.6, 2.75), TVU(3.8, 1.7)];
+const CDS: Pt[] = [TVU(3.7, 0.9), TVU(2.4, 1.2), TVU(1.0, 1.9), TVU(1.5, 2.45), TVU(2.9, 1.85)];
 
 export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
   'pelvic-us-1': {
@@ -85,7 +85,7 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
       probe: 'curved', depth: 14, annotation: 'UT SAG', background: BG,
       shapes: [
         ...wall(1.1, 0.7),
-        { kind: 'poly', poly: [[-4.6, 2.2], [4.2, 2.2], [5.6, 4.2], [4.9, 6.6], [2.6, 6.7], [-0.4, 5.0], [-3.6, 4.8], [-5.0, 3.6]], echo: 0.02, texture: 'fluid', wall: { echo: 0.9, width: 0.12 }, enhance: 1.3 },
+        { kind: 'poly', poly: [[-3.6, 2.4], [-1.5, 2.15], [1.5, 2.15], [3.6, 2.5], [5.0, 3.6], [5.3, 5.0], [4.6, 6.4], [2.8, 6.6], [1.0, 5.6], [-1.2, 5.0], [-3.4, 4.9], [-4.7, 4.2], [-4.8, 3.2]], echo: 0.02, texture: 'fluid', wall: { echo: 0.9, width: 0.12 }, enhance: 1.3 },
         { kind: 'tube', pts: [TAU(4.6), TAU(8.4, 0.2)], radius: 0.38, echo: 0.36, texture: 'smooth' },
         { kind: 'tube', pts: [TAU(4.6), TAU(8.4, 0.2)], radius: 0.05, echo: 1.0 },
         ...uterus([-0.8, 7.3], 12, 2.8, 2.0),
@@ -126,7 +126,7 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
       probe: 'curved', depth: 14, annotation: 'UT TRV', background: BG,
       shapes: [
         ...wall(1.1, 0.7),
-        { kind: 'poly', poly: [[-4.4, 2.2], [4.4, 2.2], [5.2, 4.0], [4.0, 5.6], [0, 5.8], [-4.0, 5.6], [-5.2, 4.0]], echo: 0.02, texture: 'fluid', wall: { echo: 0.9, width: 0.12 }, enhance: 1.3 },
+        { kind: 'poly', poly: [[-3.4, 2.4], [-1.3, 2.15], [1.3, 2.15], [3.4, 2.4], [4.7, 3.4], [5.0, 4.6], [4.0, 5.6], [1.8, 5.95], [-1.8, 5.95], [-4.0, 5.6], [-5.0, 4.6], [-4.7, 3.4]], echo: 0.02, texture: 'fluid', wall: { echo: 0.9, width: 0.12 }, enhance: 1.3 },
         { kind: 'ellipse', c: [0, 7.8], r: [2.4, 1.8], echo: 0.45, texture: 'smooth' },
         { kind: 'ellipse', c: [0, 7.8], r: [1.1, 0.28], echo: 0.85, texture: 'smooth' },
         { kind: 'ellipse', c: [-4.6, 8.0], r: [1.3, 0.9], echo: 0.48, texture: 'fine' },
@@ -223,11 +223,11 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
       calipers: [{ a: EZ(-0.4, -0.4), b: EZ(-0.4, 0.4) }],
       readouts: ['ET 8 mm'],
       callouts: [
-        { at: EZ(-0.4, -0.62), text: 'Caliper on the outer bright edge (front)', tone: 'amber' },
-        { at: EZ(-0.4, 0.62), text: 'Caliper on the outer bright edge (back)', tone: 'amber' },
+        { at: EZ(-0.4, -1.0), text: 'Caliper on the outer bright edge (front)', tone: 'amber' },
+        { at: EZ(-0.4, 1.0), text: 'Caliper on the outer bright edge (back)', tone: 'amber' },
         { at: EZ(1.3), text: 'Central cavity line: proves you are in midline' },
         { at: EZ(-1.2, 0.2), text: 'Functional layer (dark in the proliferative phase)' },
-        { at: EZ(0.6, 1.25), text: 'Myometrium: not part of the measurement' },
+        { at: EZ(1.2, 1.3), text: 'Myometrium: not part of the measurement' },
       ],
     },
     basis: 'ACOG Committee Opinion 734 (endometrial thickness in postmenopausal bleeding); AIUM female pelvis practice parameter. Follow your department\'s protocol.',
@@ -258,7 +258,9 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
     scene: {
       probe: 'endo', depth: 5, fov: 70, annotation: 'RT OV SAG | TRV', layout: 'dual', dualLabels: ['Sagittal', 'Transverse'], background: BG,
       shapes: [
-        { kind: 'tube', pts: [[-4, 4.3], [4, 4.55]], radius: 0.38, echo: 0.02 },
+        { kind: 'tube', pts: [[-3.5, 3.75], [3.5, 4.45]], radius: 0.32, echo: 0.02, side: 'L' },
+        { kind: 'ellipse', c: [1.35, 3.95], r: [0.36, 0.3], echo: 0.02, side: 'R' },
+        { kind: 'ellipse', c: [0.55, 4.05], r: [0.25, 0.25], echo: 0.02, wall: { echo: 0.9, width: 0.05 }, side: 'R' },
         { kind: 'ellipse', c: [0, 2.6], r: [1.6, 1.0], rot: -10, echo: 0.5, texture: 'fine', side: 'L' },
         ...follicles([[-1.0, 2.7, 0.2], [-0.4, 2.0, 0.22], [0.5, 2.3, 0.18], [1.0, 2.75, 0.2], [0.1, 3.2, 0.16]], 'L'),
         { kind: 'ellipse', c: [0, 2.6], r: [1.25, 0.95], echo: 0.5, texture: 'fine', side: 'R' },
@@ -273,7 +275,7 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
       callouts: [
         { at: [-1.0, 2.7], text: 'Follicles: small black circles', side: 'L' },
         { at: [1.0, 2.0], text: 'Length (long axis) and AP at right angles', side: 'L', tone: 'amber' },
-        { at: [-1.6, 4.35], text: 'Internal iliac vessels: the landmark behind the ovary', side: 'L' },
+        { at: [-1.4, 3.96], text: 'Internal iliac vessels: the landmark behind the ovary', side: 'L' },
         { at: [0.0, 2.6], text: 'Transverse: width at the widest point', side: 'R', tone: 'amber' },
       ],
     },
@@ -304,7 +306,9 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
     scene: {
       probe: 'endo', depth: 5, fov: 70, annotation: 'LT OV SAG | TRV', layout: 'dual', dualLabels: ['Sagittal', 'Transverse'], background: BG,
       shapes: [
-        { kind: 'tube', pts: [[-4, 4.45], [4, 4.7]], radius: 0.38, echo: 0.02 },
+        { kind: 'tube', pts: [[-3.5, 4.0], [3.5, 4.6]], radius: 0.32, echo: 0.02, side: 'L' },
+        { kind: 'ellipse', c: [-1.35, 4.15], r: [0.36, 0.3], echo: 0.02, side: 'R' },
+        { kind: 'ellipse', c: [-0.55, 4.25], r: [0.25, 0.25], echo: 0.02, wall: { echo: 0.9, width: 0.05 }, side: 'R' },
         { kind: 'ellipse', c: [0, 2.6], r: [1.8, 1.2], rot: -10, echo: 0.5, texture: 'fine', side: 'L' },
         { kind: 'ellipse', c: [0.2, 2.6], r: [0.9, 0.82], echo: 0.02, texture: 'fluid', side: 'L' },
         ...follicles([[-1.25, 2.85, 0.18], [1.35, 2.2, 0.15]], 'L'),
@@ -321,7 +325,7 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
       callouts: [
         { at: [0.2, 2.6], text: 'Dominant follicle: normal, but measure the whole ovary', side: 'L' },
         { at: [1.25, 3.45], text: 'Length and AP across the whole ovary', side: 'L', tone: 'amber' },
-        { at: [1.8, 4.6], text: 'Iliac vessels', side: 'L' },
+        { at: [1.7, 4.45], text: 'Iliac vessels', side: 'L' },
         { at: [0.15, 3.5], text: 'Transverse: width at the widest point', side: 'R', tone: 'amber' },
       ],
     },
@@ -353,9 +357,9 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
       shapes: [
         { kind: 'ellipse', c: [0, 2.9], r: [2.0, 1.65], echo: 0.5, texture: 'fine' },
         ...follicles([[-1.7, 2.2, 0.15], [1.8, 3.7, 0.13]]),
-        { kind: 'tube', pts: [[-1.85, 3.1], [-1.75, 3.7], [-1.2, 4.25]], radius: 0.06, echo: 0.02, flow: { dir: 1 } },
-        { kind: 'tube', pts: [[1.65, 1.95], [1.95, 2.6]], radius: 0.06, echo: 0.02, flow: { dir: -1 } },
-        { kind: 'tube', pts: [[-0.6, 1.4], [0.4, 1.35]], radius: 0.05, echo: 0.02, flow: { dir: 1 } },
+        { kind: 'tube', pts: [[-1.85, 3.1], [-1.75, 3.7], [-1.2, 4.25]], radius: 0.045, echo: 0.02, flow: { dir: 1 } },
+        { kind: 'tube', pts: [[1.65, 1.95], [1.95, 2.6]], radius: 0.045, echo: 0.02, flow: { dir: -1 } },
+        { kind: 'tube', pts: [[-0.6, 1.4], [0.4, 1.35]], radius: 0.04, echo: 0.02, flow: { dir: 1 } },
         { kind: 'ellipse', c: [0.1, 2.9], r: [1.5, 1.25], echo: 0.0, texture: 'fluid', wall: { echo: 0.9, width: 0.05 }, enhance: 1.5 },
       ],
       calipers: [
@@ -366,7 +370,7 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
       callouts: [
         { at: [-0.7, 2.4], text: 'Black inside, no internal echoes' },
         { at: [1.25, 2.15], text: 'Thin, smooth wall', tone: 'amber' },
-        { at: [-1.0, 3.85], text: 'No flow inside the cyst' },
+        { at: [0.7, 3.5], text: 'No flow inside the cyst' },
         { at: [-1.8, 3.6], text: 'Flow only in the ovarian tissue around it' },
         { at: [0.6, 4.95], text: 'Bright band behind: posterior enhancement' },
       ],
@@ -394,17 +398,17 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
       probe: 'endo', depth: 7, fov: 110, annotation: 'CDS SAG TV', background: BG,
       shapes: [
         { kind: 'ellipse', c: [-2.9, 1.55], r: [0.9, 0.4], rot: -30, echo: 0.02, wall: { echo: 0.8, width: 0.08 } },
-        { kind: 'ellipse', c: TVU(2.4, 3.0), r: [1.7, 0.75], rot: -35, echo: 0.55, texture: 'coarse', wall: { echo: 1.0, width: 0.1 }, shadow: 0.4 },
+        { kind: 'ellipse', c: TVU(2.0, 2.95), r: [1.6, 0.6], rot: -35, echo: 0.5, texture: 'coarse', wall: { echo: 0.75, width: 0.06 }, shadow: 0.35 },
         { kind: 'poly', poly: CDS, echo: 0.02, texture: 'fluid' },
         ...uterus(TV_C, -35, 2.4, 1.9),
         { kind: 'ellipse', c: TVU(-0.3), r: [1.9, 0.3], rot: -35, echo: 0.85, texture: 'smooth' },
         { kind: 'tube', pts: [TVU(1.6), TVU(4.8)], radius: 0.05, echo: 0.9 },
       ],
       callouts: [
-        { at: TVU(2.0, 1.7), text: 'Small clear fluid behind the uterus: pouch of Douglas', tone: 'amber' },
+        { at: TVU(2.2, 1.75), text: 'Small clear fluid behind the uterus: pouch of Douglas', tone: 'amber' },
         { at: TVU(-0.8, 1.35), text: 'Back wall of the uterus' },
         { at: TVU(3.6), text: 'Cervix' },
-        { at: TVU(2.2, 3.0), text: 'Rectum / bowel behind the fluid' },
+        { at: TVU(2.0, 2.95), text: 'Rectum / bowel behind the fluid' },
         { at: [-2.9, 1.55], text: 'Bladder (anterior)' },
       ],
     },
@@ -433,14 +437,14 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
         { kind: 'tube', pts: [[1.15, 0.85], [-0.5, 1.75], [-2.15, 2.8]], radius: [0.85, 1.0, 1.05], echo: 0.48, texture: 'smooth' },
         { kind: 'tube', pts: [[0.9, 1.0], [-0.5, 1.75], [-2.0, 2.7]], radius: 0.15, echo: 0.85, texture: 'smooth' },
         { kind: 'tube', pts: [[0.9, 1.0], [-0.5, 1.75], [-2.0, 2.7]], radius: 0.03, echo: 0.2 },
-        { kind: 'ellipse', c: [-0.6, 2.45], r: [0.3, 0.24], echo: 0.02, enhance: 1.3 },
+        { kind: 'ellipse', c: [-0.6, 2.4], r: [0.38, 0.3], echo: 0.02, enhance: 1.3 },
         { kind: 'ellipse', c: [0.55, 1.75], r: [0.18, 0.15], echo: 0.02, enhance: 1.3 },
       ],
       callouts: [
         { at: [-1.75, 3.15], text: 'Internal os' },
         { at: [1.45, 1.35], text: 'External os, at the probe tip' },
         { at: [-1.2, 1.9], text: 'Canal: thin bright line' },
-        { at: [-0.6, 2.45], text: 'Nabothian cyst: small black cyst, benign', tone: 'amber' },
+        { at: [-0.3, 2.72], text: 'Nabothian cyst: small black cyst, benign', tone: 'amber' },
         { at: [-3.7, 4.3], text: 'Uterine body' },
       ],
     },
@@ -466,21 +470,21 @@ export const PELVIC_US_GUIDES: Record<string, ImageGuide> = {
       'No IUD seen: say so and report it; do not assume it was expelled.',
     ],
     scene: {
-      probe: 'endo', depth: 6.5, fov: 80, annotation: 'IUD SAG | TRV', layout: 'dual', dualLabels: ['Sagittal', 'Transverse (fundus)'], background: BG,
+      probe: 'endo', depth: 6, fov: 90, annotation: 'IUD SAG | TRV', layout: 'dual', dualLabels: ['Sagittal', 'Transverse (fundus)'], background: BG,
       shapes: [
-        ...uterus([-1.0, 3.9], -40, 2.3, 1.7, 'L'),
-        { kind: 'ellipse', c: IU(-0.3), r: [1.8, 0.28], rot: -40, echo: 0.8, texture: 'smooth', side: 'L' },
-        { kind: 'tube', pts: [IU(-1.85), IU(1.1)], radius: 0.07, echo: 1.35, shadow: 0.7, side: 'L' },
+        ...uterus([-0.3, 3.6], -25, 2.2, 1.6, 'L'),
+        { kind: 'ellipse', c: IU(-0.3), r: [1.7, 0.28], rot: -25, echo: 0.8, texture: 'smooth', side: 'L' },
+        { kind: 'tube', pts: [IU(-1.7), IU(1.1)], radius: 0.07, echo: 1.35, shadow: 0.5, side: 'L' },
         { kind: 'ellipse', c: [0, 3.3], r: [2.5, 1.7], echo: 0.45, texture: 'smooth', side: 'R' },
         { kind: 'ellipse', c: [0, 3.3], r: [1.9, 0.3], echo: 0.8, texture: 'smooth', side: 'R' },
-        { kind: 'tube', pts: [[-1.55, 3.3], [1.55, 3.3]], radius: 0.07, echo: 1.35, shadow: 0.7, side: 'R' },
+        { kind: 'tube', pts: [[-1.55, 3.3], [1.55, 3.3]], radius: 0.07, echo: 1.35, shadow: 0.5, side: 'R' },
       ],
       callouts: [
         { at: IU(-0.4), text: 'Shaft centred in the cavity', side: 'L' },
-        { at: IU(-1.85, -0.35), text: 'Top of the IUD at the fundal cavity', side: 'L', tone: 'amber' },
-        { at: IU(-0.8, 1.9), text: 'Shadow behind the IUD', side: 'L' },
+        { at: IU(-1.7, -0.45), text: 'Top of the IUD at the fundal cavity', side: 'L', tone: 'amber' },
+        { at: IU(0.3, 2.1), text: 'Shadow behind the IUD', side: 'L' },
         { at: [-1.2, 3.3], text: 'Arms spread across the top of the cavity', side: 'R', tone: 'amber' },
-        { at: [1.6, 4.5], text: 'Myometrium all around: arms not in the wall', side: 'R' },
+        { at: [1.95, 2.7], text: 'Myometrium all around: arms not in the wall', side: 'R' },
       ],
     },
     basis: 'AIUM female pelvis practice parameter. Follow your department\'s protocol.',
