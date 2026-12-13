@@ -7,7 +7,7 @@ import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { Clock, Zap, ChevronDown, Copy, Check } from 'lucide-react';
 import ImageLightbox from '@/components/ImageLightbox';
-import ImageGuideSheet, { GuideCanvas, guideFor } from '@/components/imageGuide/ImageGuideSheet';
+import ImageGuideSheet, { GuideCanvas, guideFor, hasPicture } from '@/components/imageGuide/ImageGuideSheet';
 import SourceList from '@/components/SourceList';
 import { SonoBuddyAIInline } from '@/components/AppPromoCard';
 import { noteMoment } from '@/lib/review';
@@ -233,13 +233,13 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
                       </button>
                     )}
                   </div>
-                  {guide?.sim ? (
+                  {guide && hasPicture(guide) ? (
                     <button
                       onClick={() => setGuideIndex(i)}
                       aria-label={`Open guide: ${img.label}`}
                       className="shrink-0 rounded-lg overflow-hidden border border-sono-border active:scale-95 transition-transform"
                     >
-                      <GuideCanvas spec={guide.sim} labels={false} className="w-16 h-12" />
+                      <GuideCanvas guide={guide} labels={false} className="w-16 h-12" />
                     </button>
                   ) : img.src && (
                     <button

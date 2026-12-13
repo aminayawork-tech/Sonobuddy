@@ -1,28 +1,32 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import clsx from 'clsx';
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, Eye, Ruler, Settings2, Tag, X } from 'lucide-react';
 import type { KeyImage } from '@/data/protocols';
 import { IMAGE_GUIDES } from '@/data/imageGuides';
-import { GUIDE_CANVAS, renderVascular, type Callout, type VascSpec } from './vascularSim';
+import { GUIDE_CANVAS, renderVascular } from './vascularSim';
+import { renderScene, type CalloutOut } from './engine';
+import type { ImageGuide } from '@/data/imageGuides';
 import { recordEvent } from '@/lib/tap-tracking';
 
 /** Simulated reference image, drawn on the device. */
-export function GuideCanvas({ spec, labels, className, onCallouts }: { spec: VascSpec; labels: boolean; className?: string; onCallouts?: (c: Callout[]) => void }) {
+export function GuideCanvas({ guide, labels, className, onCallouts }: { guide: ImageGuide; labels: boolean; className?: string; onCallouts?: (c: CalloutOut[]) => void }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
-    const c = renderVascular(ctx, spec, { labels });
+    const c = guide.scene ? renderScene(ctx, guide.scene, { labels }) : guide.sim ? renderVascular(ctx, guide.sim, { labels }) : [];
     onCallouts?.(c);
-  }, [spec, labels, onCallouts]);
+  }, [guide, labels, onCallouts]);
+  const name = guide.scene?.annotation ?? guide.sim?.annotation ?? '';
   return (
     <canvas ref={ref} width={GUIDE_CANVAS.W} height={GUIDE_CANVAS.H} className={clsx('block bg-black', className)}
-      role="img" aria-label={`Simulated reference image: ${spec.annotation}`} />
+      role="img" aria-label={`Simulated reference image: ${name}`} />
   );
 }
+
+export const hasPicture = (g?: ImageGuide) => !!(g?.scene || g?.sim);
 
 export const guideFor = (img: KeyImage) => (img.guide ? IMAGE_GUIDES[img.guide] : undefined);
 
@@ -57,14 +61,12 @@ export default function ImageGuideSheet({
 }) {
   const img = images[index];
   const guide = guideFor(img);
-  const hasSim = !!guide?.sim;
-  const [tab, setTab] = useState<'ref' | 'real'>(hasSim ? 'ref' : 'real');
+  const hasSim = hasPicture(guide);
   const [labels, setLabels] = useState(true);
-  const [callouts, setCallouts] = useState<Callout[]>([]);
+  const [callouts, setCallouts] = useState<CalloutOut[]>([]);
   const scroller = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setTab(guideFor(images[index])?.sim ? 'ref' : 'real');
     scroller.current?.scrollTo({ top: 0 });
     if (images[index].guide) recordEvent(`guide:view:${images[index].guide}`);
   }, [index, images]);
@@ -93,35 +95,21 @@ export default function ImageGuideSheet({
       <div ref={scroller} className="flex-1 overflow-y-auto overscroll-contain">
         {/* Viewer */}
         <div className="bg-black">
-          {tab === 'ref' && guide?.sim ? (
-            <GuideCanvas spec={guide.sim} labels={labels} onCallouts={setCallouts} className="w-full max-w-lg mx-auto h-auto" />
-          ) : img.src ? (
-            <div className="relative w-full max-w-lg mx-auto aspect-[4/3]">
-              <Image src={img.src} alt={img.label} fill unoptimized className="object-contain" />
-            </div>
+          {guide && hasSim ? (
+            <GuideCanvas guide={guide} labels={labels} onCallouts={setCallouts} className="w-full max-w-lg mx-auto h-auto" />
           ) : null}
-          <div className="max-w-lg mx-auto flex items-center gap-2 px-3 py-2">
-            {hasSim && img.src && (
-              <div className="flex rounded-full bg-white/10 p-0.5 text-[12px] font-semibold">
-                <button onClick={() => setTab('ref')} className={clsx('px-3 py-1 rounded-full', tab === 'ref' ? 'bg-white text-slate-900' : 'text-white/70')}>Labeled guide</button>
-                <button onClick={() => setTab('real')} className={clsx('px-3 py-1 rounded-full', tab === 'real' ? 'bg-white text-slate-900' : 'text-white/70')}>Real example</button>
-              </div>
-            )}
-            {tab === 'ref' && hasSim && (
-              <button onClick={() => setLabels((v) => !v)} aria-pressed={labels} className="ml-auto text-[12px] font-semibold text-white/80 px-3 py-1 rounded-full bg-white/10">
+          {hasSim && (
+            <div className="max-w-lg mx-auto flex items-center gap-2 px-3 py-2">
+              <p className="text-[11px] text-white/45 flex-1">Simulated teaching image. Real scans vary with the patient and machine.</p>
+              <button onClick={() => setLabels((v) => !v)} aria-pressed={labels} className="shrink-0 text-[12px] font-semibold text-white/80 px-3 py-1 rounded-full bg-white/10">
                 {labels ? 'Hide labels' : 'Show labels'}
               </button>
-            )}
-          </div>
-          <p className="max-w-lg mx-auto px-3 pb-2 text-[11px] text-white/45">
-            {tab === 'ref' && hasSim
-              ? 'Simulated teaching image. Real scans vary with the patient and machine.'
-              : img.credit ? `Real example · ${img.credit}` : ''}
-          </p>
+            </div>
+          )}
         </div>
 
         {/* Key to the numbered markers */}
-        {tab === 'ref' && hasSim && labels && callouts.length > 0 && (
+        {hasSim && labels && callouts.length > 0 && (
           <ol className="max-w-lg mx-auto px-4 pt-4 space-y-2">
             {callouts.map((c) => (
               <li key={c.n} className="flex items-start gap-2.5 text-[14px] text-slate-800 leading-snug">
