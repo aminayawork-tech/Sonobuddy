@@ -755,7 +755,7 @@ export const protocols: Protocol[] = [
         title: 'Subcostal Views & IVC',
         description: 'Patient supine, probe in epigastrium. Subcostal 4-chamber (RV nearest transducer). Rotate 90° for IVC long-axis. Measure IVC diameter and collapsibility index with sniff maneuver.',
         tips: [
-          'IVC <1.7 cm + >50% collapse = RAP 0–5 mmHg (hypovolemic/euvolemic)',
+          'IVC ≤2.1 cm + >50% collapse with sniff = RAP about 3 mmHg (range 0–5) (ASE)',
           'IVC >2.1 cm + <50% collapse = RAP ≥10 mmHg (elevated RA pressure)',
           'Subcostal is best view for pericardial effusion assessment and tamponade',
         ],
@@ -1356,7 +1356,7 @@ export const protocols: Protocol[] = [
       {
         step: 4,
         title: 'Transorbital Window — Ophthalmic Artery & Carotid Siphon',
-        description: 'CRITICAL SAFETY STEP: Reduce output power to lowest MI before orbital insonation. Place probe over closed eyelid. Ophthalmic artery at 40–50 mm — toward probe, low resistance waveform. ICA siphon at 60–70 mm. Reversed ophthalmic artery flow = significant ipsilateral ICA occlusion (ECA → ophthalmic collateral).',
+        description: 'CRITICAL SAFETY STEP: Reduce output power to lowest MI before orbital insonation. Place probe over closed eyelid. Ophthalmic artery at 40–50 mm — toward probe, high-resistance waveform. ICA siphon at 60–70 mm. Reversed ophthalmic artery flow = significant ipsilateral ICA occlusion (ECA → ophthalmic collateral).',
         probe: 'Phased array 1–2 MHz — LOWEST POWER (minimum MI)',
         tips: [
           'ALWAYS reduce power to minimum MI — keep orbital insonation brief',
@@ -1379,10 +1379,10 @@ export const protocols: Protocol[] = [
       {
         step: 6,
         title: 'Bubble Study — Right-to-Left Shunt Detection (if ordered)',
-        description: 'IV access in antecubital vein. Prepare agitated saline: 9 mL saline + 1 mL air agitated vigorously between two syringes. Monitor MCA spectral Doppler continuously at fixed depth. Inject agitated saline rapidly while patient performs Valsalva maneuver. Count microembolic signals (HITS) within 25 cardiac cycles. Classify: 0 = negative; 1–10 HITS = shower; >25 HITS = curtain (large shunt).',
+        description: 'IV access in antecubital vein. Prepare agitated saline: 9 mL saline + 1 mL air agitated vigorously between two syringes. Monitor MCA spectral Doppler continuously at fixed depth. Inject agitated saline rapidly while patient performs Valsalva maneuver. Count microembolic signals (HITS) within 25 cardiac cycles. Grade using your lab\'s scale (commonly: 0 = negative; 1–10 HITS = small shunt; more than 10 = large; too many to count = "curtain").',
         tips: [
           '≥1 HITS = positive for right-to-left shunt (PFO or intrapulmonary shunt)',
-          'Curtain pattern (>25 HITS) = large PFO or large intrapulmonary AVM',
+          'Curtain pattern (too many to count) = large shunt (PFO or intrapulmonary AVM)',
           'Valsalva must be held during injection — releases right atrial pressure and drives bubble passage',
           'Early HITS (<8 beats) = cardiac PFO; Late HITS = intrapulmonary shunt',
         ],
@@ -1401,7 +1401,7 @@ export const protocols: Protocol[] = [
     commonFindings: [
       'Normal intracranial velocities (all vessels)',
       'Elevated MCA PSV — vasospasm post-SAH',
-      'Elevated MCA PSV — sickle cell stroke risk (>200 cm/s STOP Trial threshold)',
+      'Elevated MCA velocity in sickle cell disease — STOP trial: time-averaged mean maximum velocity (TAMMV) ≥200 cm/s',
       'Intracranial stenosis (focal velocity elevation with post-stenotic turbulence)',
       'Reversed ophthalmic artery (ICA occlusion collateral)',
       'Positive bubble study (PFO or intrapulmonary shunt)',
@@ -1761,7 +1761,7 @@ export const protocols: Protocol[] = [
       {
         step: 6,
         title: 'Color Doppler — Bilateral Testes',
-        description: 'Apply color Doppler to both testes simultaneously or side-by-side. Confirm symmetric intratesticular blood flow. Normal: symmetric low-resistance arterial waveforms bilaterally. Document asymmetry. In suspected torsion: absent or markedly reduced flow on affected side is diagnostic.',
+        description: 'Apply color Doppler to both testes simultaneously or side-by-side. Confirm symmetric intratesticular blood flow. Normal: symmetric low-resistance arterial waveforms bilaterally. Document asymmetry. In suspected torsion: absent or markedly reduced flow on the affected side is highly concerning — notify the ordering provider immediately.',
         probe: 'Linear 10–15 MHz',
         tips: [
           'Side-by-side comparison on split screen is ideal — asymmetry is the key finding',
