@@ -65,7 +65,7 @@ export const STRUCTURES_LESSON: QuizLessonData = {
         { at: [-0.4, 5.3], r: 0.4, text: 'You\'re on the duct, at its very end. Tap nearer its middle to answer.' },
         ...([[-4.5, 7.65], [-2.5, 7.32], [-0.5, 6.98], [1.5, 6.75], [3.5, 6.55], [5.2, 6.38]] as Pt[]).map((at) => (
           { at, r: 0.75, text: 'That\'s the main portal vein. The duct is the thinner tube in front of it (closer to the probe).' })),
-        { at: [-1.0, 6.0], r: 0.3, text: 'That\'s the hepatic artery crossing between the duct and the vein. Colour would fill it; the duct has no flow.' },
+        { at: [-1.0, 6.0], r: 0.25, text: 'That\'s the hepatic artery crossing between the duct and the vein. Colour would fill it; the duct has no flow.' },
       ],
     },
     {
@@ -170,7 +170,7 @@ export const STRUCTURES_LESSON: QuizLessonData = {
       target: { at: [-0.6, 1.75], r: 0.6 },
       decoys: [
         { at: [0.6, 2.05], r: 0.45, text: 'That\'s the common carotid artery: round, with a thick bright wall. The IJV is the larger oval beside it.' },
-        { at: [-0.8, 0.85], r: 0.35, text: 'That\'s the sternocleidomastoid muscle. The IJV sits under it.' },
+        { at: [-1.0, 0.8], r: 0.3, text: 'That\'s the sternocleidomastoid muscle. The IJV sits under it.' },
         { at: [1.6, 1.35], r: 0.6, text: 'That\'s the thyroid lobe, toward the midline.' },
       ],
     },

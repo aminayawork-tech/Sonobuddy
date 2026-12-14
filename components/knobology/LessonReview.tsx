@@ -30,7 +30,7 @@ function StepCanvas({ scene, step, labels }: { scene: SceneSpec; step: QuizStep;
       const p = scenePx(scene, at, side); if (!p) return;
       ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(4, r * sceneScale(scene, side)), 0, Math.PI * 2); ctx.stroke();
     };
-    if (step.kind === 'tap') circle(step.target.at, step.target.r, step.target.side);
+    if (step.kind === 'tap') [step.target, ...(step.alsoTargets ?? [])].forEach((g) => circle(g.at, g.r, g.side));
     if (step.kind === 'measure') { circle(step.a, step.tol, step.side); circle(step.b, step.tol, step.side); }
   }, [scene, step, labels]);
   return <canvas ref={ref} width={400} height={300} className="w-full h-auto bg-black" />;

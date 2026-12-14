@@ -21,11 +21,15 @@ function measureOk(st: MeasureStep, a: Answer): boolean {
   return (near(a.c1, st.a, st.tol) && near(a.c2, st.b, st.tol)) || (near(a.c1, st.b, st.tol) && near(a.c2, st.a, st.tol));
 }
 
+function tapHit(st: TapStep, t: { at: Pt; side?: 'L' | 'R' }): boolean {
+  return [st.target, ...(st.alsoTargets ?? [])].some((g) => (g.side ?? undefined) === (t.side ?? undefined) && near(t.at, g.at, g.r));
+}
+
 function isDone(st: QuizStep, a: Answer | undefined): boolean {
   if (!a) return false;
   switch (st.kind) {
     case 'choice': return a.choice === st.answer;
-    case 'tap': return !!a.tap && (st.target.side ?? undefined) === (a.tap.side ?? undefined) && near(a.tap.at, st.target.at, st.target.r);
+    case 'tap': return !!a.tap && tapHit(st, a.tap);
     case 'measure': return measureOk(st, a);
     case 'order': return (a.order?.length ?? 0) === st.items.length;
   }
@@ -127,7 +131,7 @@ export default function QuizLesson({ data, onBack }: { data: QuizLessonData; onB
     if (st.kind === 'tap') {
       const t = st as TapStep;
       const decoy = t.decoys?.find((d) => (d.side ?? undefined) === (hit.side ?? undefined) && near(hit.at, d.at, d.r));
-      const ok = (t.target.side ?? undefined) === (hit.side ?? undefined) && near(hit.at, t.target.at, t.target.r);
+      const ok = tapHit(t, hit);
       set({ tap: hit, msg: ok ? null : decoy ? decoy.text : 'Not quite. Look again, or show a hint.' });
     }
     if (st.kind === 'measure') {

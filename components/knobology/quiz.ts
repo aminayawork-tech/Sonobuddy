@@ -30,6 +30,8 @@ export interface TapStep extends Base {
   kind: 'tap';
   scene: SceneSpec;
   target: { at: Pt; r: number; side?: 'L' | 'R' };
+  /** more circles that also count as correct (e.g. along a long tube) */
+  alsoTargets?: { at: Pt; r: number; side?: 'L' | 'R' }[];
   /** "That's the IVC" style feedback for common wrong taps */
   decoys?: { at: Pt; r: number; side?: 'L' | 'R'; text: string }[];
 }

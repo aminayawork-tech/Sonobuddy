@@ -349,7 +349,7 @@ export const MEASURE2_LESSON: QuizLessonData = {
       hint: 'The duct is widest toward the left. Put each caliper on the inside of the bright wall, where it meets the black lumen.',
       why: 'The CBD is measured inner wall to inner wall, at right angles to the duct, at its widest point. Including the walls overstates it by a millimetre or more, which matters for a 6 mm cutoff. Zoom in first.',
       scene: CBD_SCENE,
-      a: r2(CBD(0, -CBD_LUMEN)), b: r2(CBD(0, CBD_LUMEN)), tol: 0.08,
+      a: r2(CBD(0, -CBD_LUMEN)), b: r2(CBD(0, CBD_LUMEN)), tol: 0.11,
       readout: ['CBD', 'mm'],
     },
     {
