@@ -87,7 +87,7 @@ export function LessonShell<S>({
   const restart = () => { runner.reset(); onRestart(); };
 
   return (
-    <div className="max-w-md mx-auto px-4 pt-4 pb-10">
+    <div className="max-w-md mx-auto px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
       <div className="flex items-center justify-between gap-2 mb-3">
         <button onClick={onBack} aria-label="All lessons" className="p-2 -ml-2 rounded-full active:bg-white/10"><ChevronLeft size={22} /></button>
         <div className="flex-1 min-w-0">
@@ -98,7 +98,7 @@ export function LessonShell<S>({
       </div>
 
       {/* Image and current task stay pinned while the controls scroll underneath */}
-      <div className="sticky top-0 z-10 -mx-4 px-4 pt-2 pb-3 bg-slate-950/95 backdrop-blur">
+      <div className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 px-4 pt-2 pb-3 bg-slate-950/95 backdrop-blur">
         <div className="flex gap-1.5 mb-2">
           {steps.map((s, i) => (
             <div key={s.id} className="flex-1 min-w-0">

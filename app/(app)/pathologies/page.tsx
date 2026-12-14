@@ -9,7 +9,7 @@ import { usePremium, readPremium, FREE_PATHOLOGY_IDS } from '@/hooks/usePremium'
 import PaywallModal from '@/components/PaywallModal';
 import ImageLightbox from '@/components/ImageLightbox';
 import clsx from 'clsx';
-import SourceList, { SourcesLink } from '@/components/SourceList';
+import SourceList from '@/components/SourceList';
 import { SonoBuddyAIInline } from '@/components/AppPromoCard';
 import { useSearchMiss } from '@/hooks/useSearchMiss';
 
@@ -119,7 +119,7 @@ export default function PathologiesPage() {
       {/* Header */}
       <div ref={headerRef} className="sticky top-0 z-40 glass-header">
         <div className="px-4 pt-12 pb-3">
-          <div className="flex items-center justify-between gap-3 mb-3"><h1 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2"><Microscope className="w-5 h-5 text-sono-blue" /> Pathologies</h1><SourcesLink /></div>
+          <div className="flex items-center justify-between gap-3 mb-3"><h1 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2"><Microscope className="w-5 h-5 text-sono-blue" /> Pathologies</h1></div>
           <input
             type="text"
             value={query}
