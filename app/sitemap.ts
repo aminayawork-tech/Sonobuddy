@@ -1,3 +1,4 @@
+import { PROMOTE_SONOBUDDY_AI } from '@/lib/sonobuddy-ai';
 import { MetadataRoute } from 'next';
 import { getAllPosts } from '@/lib/blog';
 
@@ -53,6 +54,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     // ── Blog index ──
+    ...['/reference', '/prep', '/prep/privacy', '/prep/terms', '/prep/support', '/support', '/ai/privacy', '/ai/terms', '/ai/support', ...(PROMOTE_SONOBUDDY_AI ? ['/ai'] : [])].map((path) => ({
+      url: `https://www.sonobuddy.com${path}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: path.split('/').length > 2 ? 0.3 : 0.8,
+    })),
     {
       url: 'https://www.sonobuddy.com/blog',
       lastModified: posts.length > 0 ? new Date(posts[0].date) : new Date(),
