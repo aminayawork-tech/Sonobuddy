@@ -10,7 +10,7 @@ import { sonoBuddyAIAvailable } from '@/lib/sonobuddy-ai';
  * redeemed with a one-time App Store / Google Play offer code from the pool
  * (lib/gift-store.ts). Only in the apps, only while that store has codes.
  */
-export const PRO_GIFT_ENABLED = true;
+export const PRO_GIFT_ENABLED = true; // also needs PROMOTE_SONOBUDDY_AI (lib/sonobuddy-ai.ts)
 
 const API = 'https://www.sonobuddy.com/api/gift/';
 const DEVICE_KEY = 'sb_gift_device';

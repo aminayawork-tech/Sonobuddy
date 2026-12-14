@@ -1,3 +1,4 @@
+import { PROMOTE_SONOBUDDY_AI } from '@/lib/sonobuddy-ai';
 /**
  * Which app a blog article should promote, and how. Picked from the article's
  * title, tags and slug so each reader sees the app that matches what they
@@ -77,9 +78,17 @@ export function pickAngle(title: string, tags: string[], slug: string): BlogAngl
   return 'reference';
 }
 
+/** Image-reading articles point to the Knobology Trainer while SonoBuddy AI isn't promoted. */
+const KNOBOLOGY_COPY = {
+  app: 'sonobuddy' as const, eyebrow: 'Learn by doing',
+  headline: 'Practice on a simulated ultrasound machine',
+  body: 'SonoBuddy\'s Knobology Trainer: hands-on lessons on gain, TGC, Doppler, calipers, artifacts and more.',
+  button: 'Get SonoBuddy',
+};
+
 export function blogCta(title: string, tags: string[], slug: string): BlogCta {
   const angle = pickAngle(title, tags, slug);
-  const c = COPY[angle];
+  const c = angle === 'images' && !PROMOTE_SONOBUDDY_AI ? KNOBOLOGY_COPY : COPY[angle];
   return { ...APPS[c.app], ...c, angle };
 }
 

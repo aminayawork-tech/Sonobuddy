@@ -5,6 +5,7 @@ import GooglePlayBadge from '@/components/GooglePlayBadge';
 import HeaderStoreButtons from '@/components/HeaderStoreButtons';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { PROMOTE_SONOBUDDY_AI } from '@/lib/sonobuddy-ai';
 import {
   Home, Ruler, ClipboardList, Calculator, Microscope,
   Star, Zap, ShieldCheck, Stethoscope,
@@ -343,8 +344,9 @@ export default function LandingPage() {
               From your first scan to your registry.
             </h2>
           </div>
-          <div className="grid md:grid-cols-2 gap-5">
-            {/* SonoBuddy AI */}
+          <div className={PROMOTE_SONOBUDDY_AI ? 'grid md:grid-cols-2 gap-5' : 'max-w-xl mx-auto'}>
+            {/* SonoBuddy AI (hidden until launch marketing is ready) */}
+            {PROMOTE_SONOBUDDY_AI && (
             <div className="rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-violet-50/40 p-6 sm:p-8 flex flex-col">
               <div className="flex items-center gap-4 mb-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -369,6 +371,7 @@ export default function LandingPage() {
                 Visit SonoBuddy AI →
               </a>
             </div>
+            )}
 
             {/* SonoPass */}
             <div className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 p-6 sm:p-8 flex flex-col">
@@ -424,7 +427,7 @@ export default function LandingPage() {
           <Logo />
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <Link href="/blog" className="text-gray-400 hover:text-gray-900 text-sm transition-colors">Blog</Link>
-            <a href={`${SONOBUDDY_AI_URL}landing_footer`} target="_blank" rel="noopener" className="text-gray-400 hover:text-violet-600 text-sm transition-colors">SonoBuddy AI</a>
+            {PROMOTE_SONOBUDDY_AI && <a href={`${SONOBUDDY_AI_URL}landing_footer`} target="_blank" rel="noopener" className="text-gray-400 hover:text-violet-600 text-sm transition-colors">SonoBuddy AI</a>}
             <a href={`${SONOPASS_URL}landing_footer`} target="_blank" rel="noopener" className="text-gray-400 hover:text-emerald-600 text-sm transition-colors">SonoPass</a>
             <Link href="/privacy" className="text-gray-400 hover:text-gray-900 text-sm transition-colors">Privacy</Link>
             <a href="mailto:hello@sonobuddy.com" className="text-gray-400 hover:text-gray-900 text-sm transition-colors">Contact</a>
