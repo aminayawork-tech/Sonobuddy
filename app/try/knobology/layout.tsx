@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-// Prototype: not linked anywhere and kept out of search results.
+// Linked from the app's home screen; kept out of search results like other app screens.
 export const metadata: Metadata = {
-  title: 'Knobology Trainer (prototype)',
+  title: 'Knobology Trainer',
   robots: { index: false, follow: false },
 };
 

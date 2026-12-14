@@ -91,7 +91,21 @@ export function readPremium(): boolean {
   if (preview) return preview === 'pro';
   if (window.__isPremium === true) return true;
   try {
-    return localStorage.getItem('sb_premium') === '1';
+    return localStorage.getItem('sb_premium') === '1' || isAdminBrowser();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The owner's own browser: signed in to the analytics dashboard
+ * (/admin/heatmap stores its token here). Unlocks every Pro feature in the
+ * web app for the owner. Gift codes are never claimed from a browser (see
+ * lib/proGift giftPlatform), so this can't use one up.
+ */
+export function isAdminBrowser(): boolean {
+  try {
+    return !!localStorage.getItem('sb_analytics_token');
   } catch {
     return false;
   }

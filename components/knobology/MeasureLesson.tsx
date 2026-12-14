@@ -18,17 +18,27 @@ interface S {
 }
 
 const fresh = (): S => ({ b: optimizedBMode(11, CBD.r), found: false, zoom: false, msg: null, c1: null, c2: null, active: 1, answer: null });
-const TOL = 0.09; // cm: how close to the inner wall a caliper must be
-const NUDGE = 0.02; // cm per arrow tap
+const TOL = 0.12; // cm: how close to the inner wall a caliper must be
+const NUDGE = 0.03; // cm per arrow tap
 
 /** Distance (cm) from the inner edge of the duct's top or bottom wall; Infinity if off to the side. */
 function edgeErr(p: Pt | null, which: 'top' | 'bottom'): number {
   if (!p) return Infinity;
   const { r, a } = toPolar(p.x, p.y);
   const u = (a - CBD.a) / CBD.lat;
-  if (Math.abs(u) > 0.6) return Infinity;
+  if (Math.abs(u) > 0.75) return Infinity;
   const half = CBD.rad * Math.sqrt(1 - u * u);
   return Math.abs(r - (which === 'top' ? CBD.r - half : CBD.r + half));
+}
+/** Plain-language feedback for a caliper that isn't on its wall yet. */
+function caliperTip(p: Pt, which: 'top' | 'bottom'): string | null {
+  const { r, a } = toPolar(p.x, p.y);
+  const u = (a - CBD.a) / CBD.lat;
+  if (Math.abs(u) > 0.75) return 'Too close to the end of the duct. Tap nearer the middle, where the duct is widest.';
+  const half = CBD.rad * Math.sqrt(1 - u * u);
+  const target = which === 'top' ? CBD.r - half : CBD.r + half;
+  if (Math.abs(r - target) <= TOL) return null;
+  return r < target ? 'A little too high. Nudge it down onto the inner edge of the wall.' : 'A little too low. Nudge it up onto the inner edge of the wall.';
 }
 const mm = (s: S) => (s.c1 && s.c2 ? Math.hypot(s.c1.x - s.c2.x, s.c1.y - s.c2.y) * 10 : null);
 
@@ -107,14 +117,17 @@ export default function MeasureLesson({ onBack }: { onBack: () => void }) {
     }
     if (!s.b.frozen) return;
     const pt = { x: p.x, y: p.y };
-    setS(activeCal === 1 ? { ...s, c1: pt, active: 1 } : { ...s, c2: pt, active: 2 });
+    const tip = cur?.id === 'c1' || cur?.id === 'c2' ? caliperTip(pt, activeCal === 1 ? 'top' : 'bottom') : null;
+    setS(activeCal === 1 ? { ...s, c1: pt, active: 1, msg: tip } : { ...s, c2: pt, active: 2, msg: tip });
   };
 
   const nudge = (dx: number, dy: number) => setS((cur0) => {
     const key = activeCal === 1 ? 'c1' : 'c2';
     const p = cur0[key];
     if (!p) return cur0;
-    return { ...cur0, [key]: { x: p.x + dx, y: p.y + dy } };
+    const np = { x: p.x + dx, y: p.y + dy };
+    const tip = cur?.id === 'c1' || cur?.id === 'c2' ? caliperTip(np, activeCal === 1 ? 'top' : 'bottom') : null;
+    return { ...cur0, [key]: np, msg: tip };
   });
 
   const overlay = useCallback((ctx: CanvasRenderingContext2D, g: Geometry, _W: number, H: number) => {
