@@ -44,15 +44,3 @@ export default function SourceList({
     </div>
   );
 }
-
-/** Small "Sources" pill for page headers, linking to the full list. */
-export function SourcesLink() {
-  return (
-    <Link
-      href="/sources"
-      className="shrink-0 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[12px] font-semibold text-slate-600 active:bg-slate-50"
-    >
-      <BookOpen className="w-3.5 h-3.5 text-sono-blue" /> Sources
-    </Link>
-  );
-}

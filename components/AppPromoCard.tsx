@@ -49,6 +49,12 @@ const APPS: Record<AppId, {
   },
 };
 
+/**
+ * SonoBuddy AI stays off the Home card on every platform until it is approved
+ * on Google Play; Home shows SonoPass only. Flip to true to alternate again.
+ */
+const SHOW_AI_ON_HOME = false;
+
 function hidden(id: AppId): boolean {
   try { return Date.now() < Number(localStorage.getItem(hideKey(id)) ?? 0); } catch { return false; }
 }
@@ -57,7 +63,7 @@ export default function AppPromoCard() {
   const [app, setApp] = useState<AppId | null>(null);
 
   useEffect(() => {
-    const order: AppId[] = sonoBuddyAIAvailable()
+    const order: AppId[] = SHOW_AI_ON_HOME && sonoBuddyAIAvailable()
       ? (getDailyIndex() % 2 === 0 ? ['sonobuddyai', 'sonopass'] : ['sonopass', 'sonobuddyai'])
       : ['sonopass'];
     setApp(order.find((id) => !hidden(id)) ?? null);

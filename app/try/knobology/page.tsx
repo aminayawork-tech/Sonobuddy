@@ -49,10 +49,12 @@ export default function KnobologyTrainer() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
+      {/* Solid strip behind the iPhone status bar so pinned content never scrolls under it */}
+      <div aria-hidden className="fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-slate-950" />
       {active ? (
         <active.Comp key={active.id} onBack={back} />
       ) : (
-        <div className="max-w-md mx-auto px-4 pt-[max(env(safe-area-inset-top),2.5rem)] pb-12">
+        <div className="max-w-md mx-auto px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-12">
           <Link href="/home" className="inline-flex items-center gap-1 text-[14px] text-sky-400 font-semibold mb-4"><ChevronLeft size={18} />Home</Link>
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400">Hands-on practice</p>
           <h1 className="text-[28px] font-black tracking-tight mt-1">Knobology Trainer</h1>
