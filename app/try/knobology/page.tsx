@@ -2,7 +2,9 @@
 
 import { useEffect, useState, type ComponentType } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, ChevronLeft, ChevronRight, Ruler, ScanLine, SlidersHorizontal, Waves, type LucideIcon } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Lock, Ruler, ScanLine, SlidersHorizontal, Waves, type LucideIcon } from 'lucide-react';
+import PaywallModal from '@/components/PaywallModal';
+import { usePremium } from '@/hooks/usePremium';
 import OptimizeLesson from '@/components/knobology/OptimizeLesson';
 import MeasureLesson from '@/components/knobology/MeasureLesson';
 import DopplerLesson from '@/components/knobology/DopplerLesson';
@@ -14,7 +16,10 @@ import { getDone } from '@/components/knobology/LessonShell';
  * The image is generated live on a canvas; controls are generic, with no
  * manufacturer layout or branding. Lessons are addressed by URL hash
  * (#optimize, #measure, …) so the back button returns to the list.
+ * The first lesson is free; the rest need Pro.
  */
+
+const FREE_LESSONS = new Set(['presets']);
 
 const LESSONS: { id: string; title: string; blurb: string; mins: string; icon: LucideIcon; Comp: ComponentType<{ onBack: () => void }> }[] = [
   { id: 'presets', title: 'Pick the probe and preset', blurb: 'Six exams: choose the right transducer and preset for each.', mins: '2 min', icon: ScanLine, Comp: PresetsLesson },
@@ -26,6 +31,11 @@ const LESSONS: { id: string; title: string; blurb: string; mins: string; icon: L
 export default function KnobologyTrainer() {
   const [lesson, setLesson] = useState<string | null>(null);
   const [done, setDone] = useState<string[]>([]);
+  const {
+    isPremium, paywallOpen, openPaywall, closePaywall, requestPurchase, requestRestore,
+    shareUnlocked, requestShare, requestDiscountPurchase, purchaseError, clearPurchaseError,
+  } = usePremium();
+  const locked = (id: string) => !isPremium && !FREE_LESSONS.has(id);
 
   useEffect(() => {
     const sync = () => {
@@ -39,16 +49,30 @@ export default function KnobologyTrainer() {
     return () => window.removeEventListener('hashchange', sync);
   }, []);
 
-  const open = (id: string) => { window.location.hash = id; };
+  const open = (id: string) => {
+    if (locked(id)) { openPaywall('knobology'); return; }
+    window.location.hash = id;
+  };
   const back = () => {
     if (window.history.length > 1 && lesson) window.history.back();
     else { window.location.hash = ''; }
   };
 
-  const active = LESSONS.find((l) => l.id === lesson);
+  // A locked lesson opened by link (#optimize…) shows the list instead.
+  const active = LESSONS.find((l) => l.id === lesson && !locked(l.id));
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
+      {paywallOpen && <PaywallModal
+        onClose={closePaywall}
+        onPurchase={requestPurchase}
+        onRestore={requestRestore}
+        shareUnlocked={shareUnlocked}
+        onShare={requestShare}
+        onDiscountPurchase={requestDiscountPurchase}
+        purchaseError={purchaseError}
+        onClearError={clearPurchaseError}
+      />}
       {/* Solid strip behind the iPhone status bar so pinned content never scrolls under it */}
       <div aria-hidden className="fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-slate-950" />
       {active ? (
@@ -66,6 +90,7 @@ export default function KnobologyTrainer() {
           <ul className="mt-4 space-y-3">
             {LESSONS.map((l) => {
               const isDone = done.includes(l.id);
+              const isLocked = locked(l.id);
               const Icon = l.icon;
               return (
                 <li key={l.id}>
@@ -76,9 +101,13 @@ export default function KnobologyTrainer() {
                     <span className="flex-1 min-w-0">
                       <span className="block text-[15px] font-bold leading-tight">{l.title}</span>
                       <span className="block text-[13px] text-white/55 mt-0.5 leading-snug">{l.blurb}</span>
-                      <span className="block text-[11px] text-white/35 mt-1">{l.mins}{isDone ? ' · Done' : ''}</span>
+                      <span className="block text-[11px] text-white/35 mt-1">{l.mins}{isDone ? ' · Done' : ''}{!isLocked && !isPremium ? ' · Free' : ''}</span>
                     </span>
-                    <ChevronRight size={18} className="text-white/30 shrink-0" />
+                    {isLocked ? (
+                      <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-amber-400/15 text-amber-300 text-[11px] font-bold px-2 py-1"><Lock size={12} />PRO</span>
+                    ) : (
+                      <ChevronRight size={18} className="text-white/30 shrink-0" />
+                    )}
                   </button>
                 </li>
               );
