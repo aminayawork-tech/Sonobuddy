@@ -76,7 +76,7 @@ function markDone(id: string) {
 
 // ── Shell ───────────────────────────────────────────────────────────────────
 export function LessonShell<S>({
-  title, runner, image, taskExtra, controls, onBack, onRestart, summary,
+  title, runner, image, taskExtra, controls, onBack, onRestart, summary, pinned = true,
 }: {
   title: string;
   runner: Runner<S>;
@@ -86,6 +86,8 @@ export function LessonShell<S>({
   onBack: () => void;
   onRestart: () => void;
   summary: string;
+  /** keep the image and task on screen while the controls below scroll (lessons with controls) */
+  pinned?: boolean;
 }) {
   const { steps, step, cur, stepDone, finished, hint, hints, secs, showHint } = runner;
   const restart = () => { runner.reset(); onRestart(); };
@@ -102,7 +104,7 @@ export function LessonShell<S>({
       </div>
 
       {/* Image and current task stay pinned while the controls scroll underneath */}
-      <div className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 px-4 pt-2 pb-3 bg-slate-950/95 backdrop-blur">
+      <div className={pinned ? 'sticky top-[env(safe-area-inset-top)] z-10 -mx-4 px-4 pt-2 pb-3 bg-slate-950/95 backdrop-blur' : 'pt-2 pb-3'}>
         <div className="flex gap-1.5 mb-2">
           {steps.map((s, i) => (
             <div key={s.id} className="flex-1 min-w-0">
