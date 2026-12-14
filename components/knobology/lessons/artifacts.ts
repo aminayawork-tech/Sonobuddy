@@ -77,15 +77,15 @@ export const ARTIFACTS_LESSON: QuizLessonData = {
         probe: 'curved', depth: 12, annotation: 'GB LONG',
         shapes: [
           ...wall(), gb(),
-          { kind: 'poly', poly: [[-0.6, 4.35], [-0.42, 4.35], [-0.47, 5.2], [-0.55, 5.2]], echo: 1.1 },
-          { kind: 'poly', poly: [[0.6, 4.18], [0.78, 4.18], [0.73, 4.95], [0.65, 4.95]], echo: 1.0 },
+          { kind: 'poly', poly: [[-0.66, 4.32], [-0.38, 4.32], [-0.48, 5.6], [-0.56, 5.6]], echo: 1.35 },
+          { kind: 'poly', poly: [[0.56, 4.15], [0.84, 4.15], [0.74, 5.4], [0.66, 5.4]], echo: 1.3 },
         ],
         callouts: [{ at: [-0.5, 4.8], text: 'Comet tail', tone: 'amber' }, { at: [0.7, 4.6], text: 'Comet tail', tone: 'amber' }],
       },
     },
     {
       kind: 'choice', id: 'mirror', title: 'Mirror',
-      prompt: 'Liver tissue appears above the diaphragm, where the lung should be. What is it?',
+      prompt: 'Liver-like tissue shows up beyond the bright diaphragm (deeper on the screen), where the air-filled lung should be. What is it?',
       hint: 'The diaphragm and lung act like a mirror for sound.',
       why: 'Mirror image: sound bounces off the bright diaphragm and the machine places a copy of the liver on the other side. Normal finding; losing it can point to a pleural effusion.',
       options: ARTIFACT_OPTIONS, answer: 'mirror',
