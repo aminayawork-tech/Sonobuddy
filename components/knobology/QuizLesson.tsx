@@ -233,6 +233,9 @@ export default function QuizLesson({ data, onBack }: { data: QuizLessonData; onB
       ) : null}
       taskExtra={taskExtra}
       controls={controls}
+      // Only caliper steps have controls below the image; other quiz steps
+      // scroll as one page so a tall answer list never gets pinned half off screen.
+      pinned={!!controls}
     />
   );
 }
