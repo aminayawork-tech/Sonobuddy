@@ -2,31 +2,22 @@
 
 import { useEffect, useState, type ComponentType } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, ChevronLeft, ChevronRight, Lock, Ruler, ScanLine, SlidersHorizontal, Waves, type LucideIcon } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import PaywallModal from '@/components/PaywallModal';
 import { usePremium } from '@/hooks/usePremium';
-import OptimizeLesson from '@/components/knobology/OptimizeLesson';
-import MeasureLesson from '@/components/knobology/MeasureLesson';
-import DopplerLesson from '@/components/knobology/DopplerLesson';
-import PresetsLesson from '@/components/knobology/PresetsLesson';
 import { getDone } from '@/components/knobology/LessonShell';
+import { FREE_LESSONS, LESSONS as ALL_LESSONS, type LessonGroup } from '@/components/knobology/registry';
 
 /**
  * Knobology Trainer: hands-on lessons on a simulated ultrasound machine.
  * The image is generated live on a canvas; controls are generic, with no
  * manufacturer layout or branding. Lessons are addressed by URL hash
  * (#optimize, #measure, …) so the back button returns to the list.
- * The first lesson is free; the rest need Pro.
+ * A few lessons are free (see FREE_LESSONS); the rest need Pro.
  */
 
-const FREE_LESSONS = new Set(['presets']);
-
-const LESSONS: { id: string; title: string; blurb: string; mins: string; icon: LucideIcon; Comp: ComponentType<{ onBack: () => void }> }[] = [
-  { id: 'presets', title: 'Pick the probe and preset', blurb: 'Six exams: choose the right transducer and preset for each.', mins: '2 min', icon: ScanLine, Comp: PresetsLesson },
-  { id: 'optimize', title: 'Optimize a gallbladder image', blurb: 'Depth, gain, TGC, focus and freeze on a live image.', mins: '2 min', icon: SlidersHorizontal, Comp: OptimizeLesson },
-  { id: 'measure', title: 'Measure the bile duct', blurb: 'Find the CBD, zoom, freeze and place calipers correctly.', mins: '3 min', icon: Ruler, Comp: MeasureLesson },
-  { id: 'doppler', title: 'Color Doppler: portal vein', blurb: 'Color box, scale, aliasing, color gain and flow direction.', mins: '3 min', icon: Waves, Comp: DopplerLesson },
-];
+const LESSONS = ALL_LESSONS.filter((l) => l.ready);
+const GROUPS: LessonGroup[] = ['Machine controls', 'Measuring', 'Recognize it'];
 
 export default function KnobologyTrainer() {
   const [lesson, setLesson] = useState<string | null>(null);
@@ -87,8 +78,11 @@ export default function KnobologyTrainer() {
           </p>
           <p className="text-[12px] text-white/40 mt-3 tabular-nums">{done.length} of {LESSONS.length} complete</p>
 
-          <ul className="mt-4 space-y-3">
-            {LESSONS.map((l) => {
+          {GROUPS.map((group) => (
+          <section key={group} className="mt-6">
+          <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45 mb-2">{group}</h2>
+          <ul className="space-y-3">
+            {LESSONS.filter((l) => l.group === group).map((l) => {
               const isDone = done.includes(l.id);
               const isLocked = locked(l.id);
               const Icon = l.icon;
@@ -113,6 +107,8 @@ export default function KnobologyTrainer() {
               );
             })}
           </ul>
+          </section>
+          ))}
 
           <p className="text-[11px] text-white/35 text-center mt-8 leading-relaxed">
             Simulated images for practice. Controls are generic; real machines label and place them differently.

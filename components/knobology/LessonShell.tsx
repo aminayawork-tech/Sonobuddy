@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, ChevronLeft, Lightbulb, RotateCcw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Check, ChevronLeft, ChevronRight, Lightbulb, RotateCcw } from 'lucide-react';
 import { recordEvent } from '@/lib/tap-tracking';
 import {
   geometry, getMaps, renderImage, toPolar,
@@ -18,7 +18,9 @@ export interface LessonStep<S> {
   done: (s: S) => boolean;
 }
 
-export function useLessonRunner<S>(lessonId: string, steps: LessonStep<S>[], state: S) {
+/** manual: wait for the learner to tap Next after each step (quizzes), instead of auto-advancing. */
+export function useLessonRunner<S>(lessonId: string, steps: LessonStep<S>[], state: S, opts: { manual?: boolean } = {}) {
+  const manual = !!opts.manual;
   const [step, setStep] = useState(0);
   const [hint, setHint] = useState(false);
   const [hints, setHints] = useState(0);
@@ -31,20 +33,22 @@ export function useLessonRunner<S>(lessonId: string, steps: LessonStep<S>[], sta
 
   useEffect(() => { recordEvent(`knob:start:${lessonId}`); }, [lessonId]);
 
-  // Advance a moment after the current step's goal is met.
+  const advance = useCallback(() => {
+    setHint(false);
+    if (step + 1 >= steps.length) {
+      setFinishedAt(Date.now());
+      recordEvent(`knob:done:${lessonId}`);
+      markDone(lessonId);
+    }
+    setStep((s) => s + 1);
+  }, [step, steps.length, lessonId]);
+
+  // Advance a moment after the current step's goal is met (unless the learner moves on).
   useEffect(() => {
-    if (!cur || !stepDone) return;
-    const t = setTimeout(() => {
-      setHint(false);
-      if (step + 1 >= steps.length) {
-        setFinishedAt(Date.now());
-        recordEvent(`knob:done:${lessonId}`);
-        markDone(lessonId);
-      }
-      setStep((s) => s + 1);
-    }, 1100);
+    if (manual || !cur || !stepDone) return;
+    const t = setTimeout(advance, 1100);
     return () => clearTimeout(t);
-  }, [cur, stepDone, step, steps.length, lessonId]);
+  }, [manual, cur, stepDone, advance]);
 
   const reset = () => {
     setStep(0); setHint(false); setHints(0); setFinishedAt(null); setStartedAt(Date.now());
@@ -53,7 +57,7 @@ export function useLessonRunner<S>(lessonId: string, steps: LessonStep<S>[], sta
   const secs = finishedAt ? Math.round((finishedAt - startedAt) / 1000) : 0;
   const ring = (id: string) => (cur?.id === id ? 'ring-2 ring-sky-400 ring-offset-2 ring-offset-slate-900' : '');
 
-  return { steps, step, cur, stepDone, finished, hint, hints, secs, reset, showHint, ring };
+  return { steps, step, cur, stepDone, finished, hint, hints, secs, reset, showHint, ring, manual, next: advance };
 }
 
 export type Runner<S> = ReturnType<typeof useLessonRunner<S>>;
@@ -114,7 +118,14 @@ export function LessonShell<S>({
           <div className={`mt-2 rounded-2xl px-3.5 py-3 border ${stepDone ? 'bg-emerald-500/15 border-emerald-400/40' : 'bg-white/[0.06] border-white/10'}`}>
             <p className="text-[11px] font-bold uppercase tracking-wide text-sky-300 mb-1">Step {step + 1} of {steps.length} · {cur.title}</p>
             {stepDone ? (
-              <p className="text-[14px] font-semibold flex items-start gap-2 text-emerald-300"><Check size={18} className="shrink-0 mt-0.5" /><span>Nice! {cur.why}</span></p>
+              <>
+                <p className="text-[14px] font-semibold flex items-start gap-2 text-emerald-300"><Check size={18} className="shrink-0 mt-0.5" /><span>{runner.manual ? '' : 'Nice! '}{cur.why}</span></p>
+                {runner.manual && (
+                  <button onClick={runner.next} className="mt-3 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-2.5 text-[14px] flex items-center justify-center gap-1">
+                    {step + 1 >= steps.length ? 'Finish' : 'Next'} <ChevronRight size={17} />
+                  </button>
+                )}
+              </>
             ) : (
               <>
                 <p className="text-[14px] leading-snug">{cur.task}</p>

@@ -82,6 +82,14 @@ export interface SpectralSpec {
   bracket?: { t0: number; t1: number; label: string };
   /** dashed outline of the envelope between t0 and t1 (VTI) */
   vti?: { t0: number; t1: number };
+  /**
+   * Fixed velocity scale (the machine's "scale"/PRF): the display covers
+   * 2 × scaleMax in total. Flow faster than the top of the display wraps
+   * around to the other side (aliasing).
+   */
+  scaleMax?: number;
+  /** baseline position with scaleMax: 0 = bottom … 1 = top (default 0.5) */
+  baseline?: number;
 }
 
 export interface MLayer { y: number; thick: number; echo: number; amp?: number; phase?: number; motion?: 'sine' | 'sniff' }
@@ -104,10 +112,18 @@ export interface SceneSpec {
   shapes: Shape[];
   layout?: 'full' | 'duplex' | 'mmode' | 'dual' | 'spectral' | 'table';
   dualLabels?: [string, string];
-  /** colour box: Cartesian rect [x0, y0, x1, y1] (cm); steer in degrees for linear probes */
-  color?: { box: [number, number, number, number]; steer?: number; power?: boolean };
+  /**
+   * Colour box: Cartesian rect [x0, y0, x1, y1] (cm); steer in degrees for linear probes.
+   * fill 0–1: how much of each lumen fills (low = gaps at the walls, e.g. scale too high or gain too low).
+   * noise 0–1: colour speckles in tissue inside the box (gain too high).
+   */
+  color?: { box: [number, number, number, number]; steer?: number; power?: boolean; fill?: number; noise?: number };
+  /** overall B-mode gain multiplier (default 1) */
+  gain?: number;
+  /** 0–1 low-level clutter filling dark areas (e.g. harmonics off, too much gain, poor window) */
+  haze?: number;
   /** Doppler gate with angle cursor; vessel = vessel direction in degrees from horizontal */
-  gate?: { at: Pt; vessel?: number; steer?: number; angleText?: string };
+  gate?: { at: Pt; vessel?: number; steer?: number; angleText?: string; size?: number /* sample volume, cm */ };
   calipers?: Caliper[];
   traces?: Trace[];
   callouts?: Callout[];
@@ -391,7 +407,8 @@ function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: S
           echo = s.wall.echo; tex = 'tissue'; flowShape = null;
         }
       }
-      if (boxTest && flowShape && boxTest(x, y)) {
+      const fillK = spec.color?.fill ?? 1;
+      if (boxTest && flowShape && boxTest(x, y) && prof >= 1 - fillK - 0.001) {
         const fl = flowShape.flow!;
         let f = (0.35 + 0.65 * prof) * fl.dir;
         if (fl.swirl) f = (x < (flowShape.c?.[0] ?? 0) ? 1 : -1) * (0.35 + 0.65 * prof);
@@ -400,6 +417,12 @@ function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: S
         data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; data[o + 3] = 255;
         continue;
       }
+      if (boxTest && spec.color?.noise && !flowShape && boxTest(x, y) && hash(Math.floor(px / 2) + 7, Math.floor(py / 2)) < spec.color.noise * 0.35) {
+        const c = velColor(hash(Math.floor(py / 2), Math.floor(px / 2)) > 0.5 ? 0.7 : -0.7, power);
+        data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; data[o + 3] = 255;
+        continue;
+      }
+      if (spec.haze && echo < 0.2) echo += spec.haze * 0.3 * (0.4 + 0.6 * hash(Math.floor(px / 3), Math.floor(py / 3)));
       let m = 1;
       if (fx) {
         const uu = geo.u(x, y);
@@ -407,7 +430,7 @@ function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: S
         const k = Math.max(0, Math.min(NS - 1, Math.floor(rr / STEP)));
         m = fx[b * NS + k];
       }
-      const v = Math.round(255 * Math.min(1, Math.pow(Math.max(0, echo * m * texture(tex, px, py, x, y, grain) * 0.82), 0.8)));
+      const v = Math.round(255 * Math.min(1, Math.pow(Math.max(0, echo * m * (spec.gain ?? 1) * texture(tex, px, py, x, y, grain) * 0.82), 0.8)));
       data[o] = data[o + 1] = data[o + 2] = v; data[o + 3] = 255;
     }
   }
@@ -449,8 +472,9 @@ function drawImageOverlays(ctx: CanvasRenderingContext2D, spec: SceneSpec, geo: 
     ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.lineTo(gp[0], gp[1]); ctx.stroke(); ctx.setLineDash([]);
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+    const gh = spec.gate.size ? Math.max(3, (spec.gate.size * geo.scale) / 2) : 5;
     for (const k of [-1, 1]) {
-      const cx = gp[0] + k * bdx * 5, cy = gp[1] + k * bdy * 5;
+      const cx = gp[0] + k * bdx * gh, cy = gp[1] + k * bdy * gh;
       ctx.beginPath(); ctx.moveTo(cx - bdy * 6, cy + bdx * 6); ctx.lineTo(cx + bdy * 6, cy - bdx * 6); ctx.stroke();
     }
     if (spec.gate.vessel !== undefined) {
@@ -487,9 +511,17 @@ function renderSpectral(ctx: CanvasRenderingContext2D, s: SpectralSpec, area: { 
   let vmax = 0, vmin = 0;
   for (let i = 0; i <= 400; i++) { const v = waveValue(s, (i / 400) * beats) * (s.invert ? -1 : 1); vmax = Math.max(vmax, v); vmin = Math.min(vmin, v); }
   const span = Math.max(vmax, -vmin) * 1.3 || 1;
-  const hasNeg = vmin < -0.02 * span, hasPos = vmax > 0.02 * span;
-  const topV = hasPos ? (hasNeg ? vmax * 1.25 : span) : span * 0.15;
-  const botV = hasNeg ? (hasPos ? vmin * 1.25 : -span) : -span * 0.08;
+  let hasNeg = vmin < -0.02 * span;
+  const hasPos = vmax > 0.02 * span;
+  let topV = hasPos ? (hasNeg ? vmax * 1.25 : span) : span * 0.15;
+  let botV = hasNeg ? (hasPos ? vmin * 1.25 : -span) : -span * 0.08;
+  if (s.scaleMax) {
+    const b = Math.min(0.95, Math.max(0.05, s.baseline ?? 0.5));
+    topV = 2 * s.scaleMax * (1 - b); botV = -2 * s.scaleMax * b; hasNeg = true;
+  }
+  const range = topV - botV;
+  /** what the machine displays: velocities past the edge of the scale wrap around */
+  const shown = (v: number) => (s.scaleMax && (v > topV || v < botV) ? ((((v - botV) % range) + range) % range) + botV : v);
   const yOf = (v: number) => top + ((topV - v) / (topV - botV)) * sh;
   const xOf = (t: number) => left + (t / beats) * sw;
   const unit = s.unit ?? 'cm/s';
@@ -501,13 +533,17 @@ function renderSpectral(ctx: CanvasRenderingContext2D, s: SpectralSpec, area: { 
   if (fill !== 'line') {
     for (let cx = 0; cx < sw; cx++) {
       const t = (cx / sw) * beats;
-      let v = waveValue(s, t) * (s.invert ? -1 : 1);
-      if (s.wave === 'hits' && [0.45, 1.62, 2.3].some((h) => Math.abs(t - h) < 0.012)) v *= 1.0;
+      const raw = waveValue(s, t) * (s.invert ? -1 : 1);
+      const v = shown(raw);
+      const wrapped = v !== raw;
       const yv = yOf(v), y0 = yOf(0);
       for (let cy = 0; cy < sh; cy++) {
         const o = (cy * sw + cx) * 4; d[o + 3] = 255;
         const yy = top + cy;
-        const within = v >= 0 ? yy >= yv && yy <= y0 : yy <= yv && yy >= y0;
+        // aliased signal: the part above the top edge reappears from the bottom edge
+        const within = wrapped
+          ? (raw >= 0 ? (yy >= top && yy <= y0) || (yy >= yOf(v) && yy <= bottom && v < 0) : (yy <= bottom && yy >= y0) || (yy <= yOf(v) && yy >= top && v > 0))
+          : v >= 0 ? yy >= yv && yy <= y0 : yy <= yv && yy >= y0;
         let I = 0;
         if (within) {
           const frac = Math.abs(yy - y0) / Math.max(1, Math.abs(yv - y0));
@@ -543,7 +579,7 @@ function renderSpectral(ctx: CanvasRenderingContext2D, s: SpectralSpec, area: { 
   }
   // marks
   for (const m of s.marks ?? []) {
-    const v = waveValue(s, m.t) * (s.invert ? -1 : 1);
+    const v = shown(waveValue(s, m.t) * (s.invert ? -1 : 1));
     caliperMark(ctx, xOf(m.t), yOf(v));
   }
   if (s.bracket) {
@@ -559,7 +595,7 @@ function renderSpectral(ctx: CanvasRenderingContext2D, s: SpectralSpec, area: { 
     for (let k = 0; k <= 60; k++) { const t = s.vti.t0 + ((s.vti.t1 - s.vti.t0) * k) / 60; const X = xOf(t), Y = yOf(waveValue(s, t) * (s.invert ? -1 : 1)); k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
     ctx.stroke(); ctx.setLineDash([]);
   }
-  return { xOf, yOf, val: (t: number) => waveValue(s, t) * (s.invert ? -1 : 1) };
+  return { xOf, yOf, val: (t: number) => shown(waveValue(s, t) * (s.invert ? -1 : 1)) };
 }
 
 // ── M-mode panel ─────────────────────────────────────────────────────────────
@@ -623,6 +659,49 @@ function renderTable(ctx: CanvasRenderingContext2D, t: TableSpec) {
     r.forEach((c, ci) => { ctx.fillStyle = ci === 0 ? '#cbd5e1' : '#facc15'; ctx.fillText(c, 18 + ci * cw, y + rh * 0.65); });
   });
   return rowY;
+}
+
+// ── Layout ───────────────────────────────────────────────────────────────────
+type Area = { x: number; y: number; w: number; h: number };
+function imageAreas(spec: SceneSpec): { main?: Area; L?: Area; R?: Area } {
+  const layout = spec.layout ?? (spec.spectral ? 'duplex' : spec.mmode ? 'mmode' : 'full');
+  if (layout === 'table' || layout === 'spectral') return {};
+  if (layout === 'dual') {
+    const half = (W - 6) / 2;
+    return { L: { x: 0, y: HEADER + 14, w: half, h: H - HEADER - 18 }, R: { x: half + 6, y: HEADER + 14, w: half, h: H - HEADER - 18 } };
+  }
+  const split = layout === 'duplex' || layout === 'mmode';
+  return { main: { x: split ? 70 : 4, y: HEADER + 2, w: split ? W - 140 : W - 8, h: (split ? SPLIT : H) - HEADER - 6 } };
+}
+
+/** Canvas pixel (0…400, 0…300) → image point in cm, or null outside the image. */
+export function scenePick(spec: SceneSpec, px: number, py: number): { at: Pt; side?: 'L' | 'R' } | null {
+  const areas = imageAreas(spec);
+  for (const side of ['main', 'L', 'R'] as const) {
+    const a = areas[side];
+    if (!a || px < a.x || px > a.x + a.w || py < a.y || py > a.y + a.h) continue;
+    const geo = makeGeo(spec, a);
+    const x = (px - geo.ox) / geo.scale, y = (py - geo.oy) / geo.scale;
+    if (!geo.vis(x, y)) return null;
+    return { at: [x, y], side: side === 'main' ? undefined : side };
+  }
+  return null;
+}
+
+/** Image point in cm → canvas pixel. */
+export function scenePx(spec: SceneSpec, at: Pt, side?: 'L' | 'R'): [number, number] | null {
+  const areas = imageAreas(spec);
+  const a = side ? areas[side] : areas.main;
+  if (!a) return null;
+  const geo = makeGeo(spec, a);
+  return [geo.ox + at[0] * geo.scale, geo.oy + at[1] * geo.scale];
+}
+
+/** Centimetres per canvas pixel for the image panel (for tolerances). */
+export function sceneScale(spec: SceneSpec, side?: 'L' | 'R'): number {
+  const areas = imageAreas(spec);
+  const a = side ? areas[side] : areas.main ?? areas.L;
+  return a ? makeGeo(spec, a).scale : 1;
 }
 
 // ── Entry point ──────────────────────────────────────────────────────────────

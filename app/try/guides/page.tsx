@@ -6,6 +6,7 @@ import { IMAGE_GUIDES, type ImageGuide } from '@/data/imageGuides';
 import { GuideCanvas, hasPicture } from '@/components/imageGuide/ImageGuideSheet';
 import type { CalloutOut } from '@/components/imageGuide/engine';
 import { DEMO_GUIDES } from '@/components/imageGuide/demoScenes';
+import { LessonReview } from '@/components/knobology/LessonReview';
 
 /** Review page: every key image of one protocol (?p=<id>), or coverage for all. */
 
@@ -43,6 +44,7 @@ export default function GuidesReview() {
   const [pid, setPid] = useState<string | null>(null);
   useEffect(() => { setPid(new URLSearchParams(window.location.search).get('p')); }, []);
   const protocol = protocols.find((p) => p.id === pid);
+  if (pid?.startsWith('lesson:')) return <LessonReview id={pid.slice(7)} />;
   if (pid === 'demo') {
     return (
       <div className="min-h-screen bg-slate-100 p-3 max-w-lg mx-auto space-y-3">
