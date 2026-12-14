@@ -3,8 +3,10 @@
 import { useState, useRef, useEffect } from 'react';
 import {
   Ruler, ClipboardList, Calculator, Microscope, Briefcase, Newspaper,
-  ChevronRight, WifiOff,
+  ChevronRight, WifiOff, SlidersHorizontal, Crosshair, ScanSearch,
 } from 'lucide-react';
+import { GuideCanvas } from '@/components/imageGuide/ImageGuideSheet';
+import type { ImageGuide } from '@/data/imageGuides';
 import { recordEvent } from '@/lib/tap-tracking';
 import { useSale } from '@/lib/sale';
 import ProBadge from '@/components/ProBadge';
@@ -31,7 +33,7 @@ interface OnboardingProps {
   clearPurchaseError: () => void;
 }
 
-const TOTAL = 5;
+const TOTAL = 6;
 
 export default function Onboarding({
   onComplete, isPremium, requestPurchase, requestDiscountPurchase,
@@ -120,8 +122,9 @@ export default function Onboarding({
         {screen === 0 && <Screen1 onNext={next} onSkip={() => finish('skipped')} />}
         {screen === 1 && <Screen2 onNext={next} onSkip={() => finish('skipped')} />}
         {screen === 2 && <Screen3 onNext={next} />}
-        {screen === 3 && <Screen4 onNext={next} />}
-        {screen === 4 && (
+        {screen === 3 && <ScreenKnobology onNext={next} />}
+        {screen === 4 && <Screen4 onNext={next} />}
+        {screen === 5 && (
           <Screen5
             onPurchase={requestPurchase}
             onDiscountPurchase={requestDiscountPurchase}
@@ -310,7 +313,71 @@ function Screen3({ onNext }: { onNext: () => void }) {
       </div>
 
       <div className="mt-7">
-        <CtaButton label="One more thing" stepLabel="03 →" onClick={onNext} />
+        <CtaButton label="Next" stepLabel="03 →" onClick={onNext} />
+      </div>
+    </div>
+  );
+}
+
+/* ── Screen 3b — Knobology Trainer ────────────────────────────────────────── */
+// A live preview drawn by the same engine as the lessons: a carotid color
+// Doppler image with its spectral trace, set up correctly.
+const KNOB_PREVIEW: ImageGuide = {
+  view: '', annotate: '', onScreen: [], settings: [], normal: [], mistakes: [],
+  scene: {
+    probe: 'linear', depth: 3, width: 4, annotation: 'RT CCA PROX',
+    shapes: [
+      { kind: 'layer', top: 0, bottom: 0.12, echo: 1.0 },
+      { kind: 'layer', top: 0.12, bottom: 0.7, echo: 0.27, texture: 'coarse' },
+      { kind: 'layer', top: 0.7, bottom: 1.05, echo: 0.34, texture: 'striated' },
+      { kind: 'tube', pts: [[-2.9, 1.37], [2.9, 2.39]], radius: 0.33, echo: 0.02, wall: { echo: 1.0, width: 0.09 }, flow: { dir: 1 } },
+    ],
+    color: { box: [-1.1, 0.85, 1.0, 2.3], steer: 20 },
+    gate: { at: [0, 1.88], vessel: 10, steer: 20, size: 0.15 },
+    readouts: ['θ 60°', 'SV 1.5 mm', 'PSV 90', 'EDV 22'],
+    spectral: { wave: 'cca', peak: 90, low: 22, scaleMax: 70, baseline: 0.2, beats: 3 },
+  },
+};
+
+function ScreenKnobology({ onNext }: { onNext: () => void }) {
+  const groups = [
+    { Icon: SlidersHorizontal, title: 'Machine controls', desc: 'Depth, gain, TGC, focus, spectral & color Doppler', tile: TILE.protocols },
+    { Icon: Crosshair,         title: 'Measuring',        desc: 'Calipers on the CBD, AAA, kidney, CRL & thyroid', tile: TILE.measurements },
+    { Icon: ScanSearch,        title: 'Recognize it',     desc: 'Artifacts, waveforms, echo views & TI-RADS',      tile: TILE.pathologies },
+  ];
+  return (
+    <div className="flex-1 flex flex-col px-6 pb-[calc(env(safe-area-inset-bottom)+28px)] overflow-auto">
+      <p className="text-[11px] font-bold text-sky-500 uppercase tracking-[0.14em] mb-5">
+        New · Knobology Trainer
+      </p>
+
+      <h1 className="text-[36px] font-black leading-[1.02] tracking-tight text-slate-900 mb-5">
+        Practice the knobs<br /><span className="text-sky-500">before</span> the patient.
+      </h1>
+
+      <div className="shrink-0 rounded-2xl overflow-hidden bg-black shadow-[0_14px_30px_-12px_rgba(2,6,23,0.45)] mb-4">
+        <GuideCanvas guide={KNOB_PREVIEW} labels={false} className="w-full h-auto" />
+      </div>
+
+      <div className="space-y-2">
+        {groups.map(({ Icon, title, desc, tile }) => (
+          <div key={title} className="card flex items-center gap-3.5 px-4 py-3">
+            <div className={`w-9 h-9 rounded-xl ${TILE_BASE} ${tile}`}>
+              <Icon size={17} className="text-white" strokeWidth={2} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[14px] font-bold text-slate-900">{title}</p>
+              <p className="text-[11px] text-slate-400 leading-snug">{desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="text-[12px] text-slate-500 mt-3">14 hands-on lessons on a simulated machine. Two are free to try.</p>
+
+      <div className="flex-1" />
+
+      <div className="mt-6">
+        <CtaButton label="One more thing" stepLabel="04 →" onClick={onNext} />
       </div>
     </div>
   );
@@ -345,7 +412,7 @@ function Screen4({ onNext }: { onNext: () => void }) {
 
       <div className="flex-1 min-h-7" />
 
-      <CtaButton label="One last thing" stepLabel="04 →" onClick={onNext} />
+      <CtaButton label="One last thing" stepLabel="05 →" onClick={onNext} />
     </div>
   );
 }
@@ -368,6 +435,7 @@ function Screen5({
     { Icon: Microscope,    label: 'Complete Pathology Library',    value: 39, tile: TILE.pathologies },
     { Icon: Newspaper,     label: '170+ Articles & Career Guides', value: 29, tile: TILE.articles },
     { Icon: Briefcase,     label: 'Full Sonography Job Board',     value: 19, tile: TILE.jobs },
+    { Icon: SlidersHorizontal, label: 'Knobology Trainer: 14 lessons', value: 29, tile: TILE.protocols },
   ];
   // Pro perk: 1 month of SonoBuddy AI Pro, shown only in the apps while codes remain.
   const giftOffered = useGiftAvailable();

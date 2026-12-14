@@ -16,7 +16,15 @@ const PLAY_URL = 'https://play.google.com/store/apps/details?id=app.sonobuddy.ai
  */
 const LIVE_ON_GOOGLE_PLAY = false;
 
+/**
+ * Master switch for every SonoBuddy AI promotion (menu row, inline invites,
+ * Home card, the Pro gift and its onboarding/paywall lines, blog CTAs and the
+ * website section). Off until the launch marketing is ready.
+ */
+export const PROMOTE_SONOBUDDY_AI = false;
+
 export function sonoBuddyAIAvailable(): boolean {
+  if (!PROMOTE_SONOBUDDY_AI) return false;
   return LIVE_ON_GOOGLE_PLAY || platform() !== 'android';
 }
 
