@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 // so existing users can always find help and the privacy policy.
 const HELP: Record<string, { email: string; support?: string; privacy: string; terms?: string }> = {
   reference: { email: 'hello@sonobuddy.com', privacy: '/privacy' },
-  prep: { email: 'support@sonopass.com', support: '/prep/support', privacy: '/prep/privacy', terms: '/prep/terms' },
+  prep: { email: 'hello@sonobuddy.com', support: '/prep/support', privacy: '/prep/privacy', terms: '/prep/terms' },
   ai: { email: 'hello@sonobuddy.com', support: '/ai/support', privacy: '/ai/privacy', terms: '/ai/terms' },
 };
 
