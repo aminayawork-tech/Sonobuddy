@@ -117,9 +117,9 @@ export default function HomeMenu(p: Props) {
           <Row
             tile={
               // eslint-disable-next-line @next/next/no-img-element
-              <img src="/images/sonopass-icon.png" alt="" className="w-11 h-11 rounded-[14px] ring-1 ring-slate-900/[0.06] shadow-sm" />
+              <img src="/images/sonobuddy-prep-icon.png" alt="" className="w-11 h-11 rounded-[14px] ring-1 ring-slate-900/[0.06] shadow-sm" />
             }
-            title="SonoPass"
+            title="SonoBuddy Registry Prep"
             subtitle="Registry exam prep: SPI, AB, OB/GYN & more"
             onClick={p.onSonoPass}
             external
