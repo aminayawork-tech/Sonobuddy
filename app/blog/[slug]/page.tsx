@@ -10,6 +10,8 @@ import { parseLocalDate } from '@/lib/date';
 import { Calendar, ArrowLeft, Tag } from 'lucide-react';
 import { BlogCtaCard, BlogStickyBar } from '@/components/BlogAppCta';
 import { blogCta } from '@/lib/blogCta';
+import { splitQuiz, quizIds } from '@/lib/blogQuiz';
+import { QuizProvider, QuizBlock } from '@/components/BlogQuiz';
 
 interface Props {
   params: { slug: string };
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPostBySlug(params.slug);
   if (!post) return {};
   return {
-    title: post.title,
+    title: post.metaTitle ? { absolute: post.metaTitle } : post.title,
     description: post.excerpt,
     // Apple's Smart App Banner in iPhone Safari, for the app this article promotes.
     itunes: { appId: blogCta(post.title, post.tags, post.slug).iosAppId },
@@ -71,7 +73,23 @@ export default function BlogPostPage({ params }: Props) {
   const intro = second > 0 ? post.content.slice(0, second) : post.content;
   const rest = second > 0 ? post.content.slice(second) : '';
 
-  const jsonLd = {
+  // Practice questions (```quiz blocks), numbered across the whole post.
+  const introParts = splitQuiz(intro, post.slug);
+  const restParts = splitQuiz(rest, post.slug, quizIds(intro).length);
+  const lastQuiz = [...introParts, ...restParts].filter((p) => p.type === 'quiz').pop();
+  const renderParts = (parts: typeof introParts) =>
+    parts.map((p, i) =>
+      p.type === 'markdown' ? (
+        <div key={i}>{renderMarkdown(p.markdown)}</div>
+      ) : (
+        <QuizBlock key={i} questions={p.questions} start={p.start} showScore={p === lastQuiz} slug={post.slug} />
+      ),
+    );
+  const correct = Object.fromEntries(
+    [...introParts, ...restParts].flatMap((p) => (p.type === 'quiz' ? p.questions.map((q) => [q.id, q.correctAnswer]) : [])),
+  );
+
+  const articleLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: post.title,
@@ -103,6 +121,20 @@ export default function BlogPostPage({ params }: Props) {
       name: 'Sonography / Diagnostic Ultrasound',
     },
   };
+  const jsonLd = post.faqs.length
+    ? [
+        articleLd,
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: post.faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a },
+          })),
+        },
+      ]
+    : articleLd;
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
@@ -174,10 +206,28 @@ export default function BlogPostPage({ params }: Props) {
             prose-hr:border-gray-200 prose-hr:my-10
             prose-img:rounded-2xl prose-img:shadow-md
           ">
-            {renderMarkdown(intro)}
-            {rest && <BlogCtaCard cta={cta} placement="inline" slug={post.slug} />}
-            {rest && renderMarkdown(rest)}
+            <QuizProvider correct={correct}>
+              {renderParts(introParts)}
+              {rest && <BlogCtaCard cta={cta} placement="inline" slug={post.slug} />}
+              {rest && renderParts(restParts)}
+            </QuizProvider>
           </div>
+
+          {post.faqs.length > 0 && (
+            <section className="mt-14">
+              <h2 className="text-2xl font-black tracking-tight text-gray-900 pb-3 mb-2 border-b border-gray-100">
+                Frequently asked questions
+              </h2>
+              <div className="divide-y divide-gray-100">
+                {post.faqs.map((f) => (
+                  <div key={f.q} className="py-5">
+                    <h3 className="font-bold text-gray-900 text-[17px]">{f.q}</h3>
+                    <p className="mt-2 text-gray-600 leading-relaxed">{f.a}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* App for this article's topic */}
           <BlogCtaCard cta={cta} placement="end" slug={post.slug} />

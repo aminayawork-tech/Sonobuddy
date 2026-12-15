@@ -1,0 +1,2420 @@
+{
+ "ab-m1-001": {
+  "id": "ab-m1-001",
+  "question": "In the Couinaud classification, the caudate lobe of the liver corresponds to which segment?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Segment IV"
+   },
+   {
+    "letter": "B",
+    "text": "Segment I"
+   },
+   {
+    "letter": "C",
+    "text": "Segment V"
+   },
+   {
+    "letter": "D",
+    "text": "Segment VIII"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "The caudate lobe is Couinaud segment I and has its own venous drainage directly into the IVC. Segment IV is the medial segment of the left lobe (quadrate lobe), a common distractor.",
+  "hint": "Couinaud numbering starts with the lobe that drains directly into the IVC and spirals clockwise from there.",
+  "category": "Liver"
+ },
+ "ab-m1-015": {
+  "id": "ab-m1-015",
+  "question": "Which finding is considered highly specific for portal hypertension?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Hepatopetal main portal vein flow with mild respiratory phasicity"
+   },
+   {
+    "letter": "B",
+    "text": "Recanalized paraumbilical vein arising from the left portal vein"
+   },
+   {
+    "letter": "C",
+    "text": "Main portal vein diameter of 9 mm"
+   },
+   {
+    "letter": "D",
+    "text": "Triphasic hepatic vein waveforms"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "A recanalized paraumbilical vein carrying flow from the left portal vein toward the umbilicus is a portosystemic collateral that is highly specific for portal hypertension. Hepatopetal, mildly phasic portal flow and a 9 mm portal vein are normal findings.",
+  "hint": "Look for a portosystemic collateral pathway rather than a normal flow pattern or measurement.",
+  "category": "Liver"
+ },
+ "ab-m1-021": {
+  "id": "ab-m1-021",
+  "question": "The wall-echo-shadow (WES) sign indicates:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "A porcelain gallbladder"
+   },
+   {
+    "letter": "B",
+    "text": "Emphysematous cholecystitis"
+   },
+   {
+    "letter": "C",
+    "text": "A contracted gallbladder filled with stones"
+   },
+   {
+    "letter": "D",
+    "text": "Adenomyomatosis of the gallbladder"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "The WES sign shows the gallbladder wall, then a bright echo from the stones, then dense posterior shadowing, indicating a contracted gallbladder packed with stones. A porcelain gallbladder can mimic it but shows a curvilinear calcified wall without a separate wall layer anterior to the echo.",
+  "hint": "Read the sign layer by layer from anterior to posterior and ask what produces each layer.",
+  "category": "Biliary System"
+ },
+ "ab-m1-033": {
+  "id": "ab-m1-033",
+  "question": "A stone impacted in the gallbladder neck compresses the adjacent common hepatic duct, causing intrahepatic duct dilatation with a normal-caliber distal common bile duct. This describes:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Mirizzi syndrome"
+   },
+   {
+    "letter": "B",
+    "text": "Klatskin tumor"
+   },
+   {
+    "letter": "C",
+    "text": "Choledocholithiasis"
+   },
+   {
+    "letter": "D",
+    "text": "Caroli disease"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "In Mirizzi syndrome, a stone in the gallbladder neck or cystic duct extrinsically compresses the common hepatic duct, dilating the ducts above it while the distal duct stays normal. Choledocholithiasis dilates the duct above a stone within the common bile duct itself.",
+  "hint": "The obstruction is extrinsic and caused by a stone that is not inside the common duct.",
+  "category": "Biliary System"
+ },
+ "ab-m1-043": {
+  "id": "ab-m1-043",
+  "question": "The most common location of a pancreatic pseudocyst is the:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Morison pouch"
+   },
+   {
+    "letter": "B",
+    "text": "Lesser sac"
+   },
+   {
+    "letter": "C",
+    "text": "Pelvic cul-de-sac"
+   },
+   {
+    "letter": "D",
+    "text": "Splenic hilum"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Pancreatic fluid most often collects in the lesser sac, the space between the stomach and the pancreas, and can mature into a pseudocyst with a fibrous wall. Pseudocysts can occur elsewhere, including the splenic hilum and pelvis, but less often.",
+  "hint": "The pancreas sits directly behind a peritoneal recess located posterior to the stomach.",
+  "category": "Pancreas"
+ },
+ "ab-m1-044": {
+  "id": "ab-m1-044",
+  "question": "Dilatation of both the common bile duct and the main pancreatic duct (the double duct sign) most strongly suggests:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "A mass in the pancreatic tail"
+   },
+   {
+    "letter": "B",
+    "text": "Acute cholecystitis"
+   },
+   {
+    "letter": "C",
+    "text": "Hilar cholangiocarcinoma"
+   },
+   {
+    "letter": "D",
+    "text": "A mass in the pancreatic head"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "Both ducts converge at the ampulla, so a pancreatic head or ampullary mass obstructs them together; pancreatic adenocarcinoma is the classic cause. A tail mass dilates only the upstream pancreatic duct and spares the bile duct.",
+  "hint": "Identify where the two ducts meet; only a lesion at that point can block both.",
+  "category": "Pancreas"
+ },
+ "ab-m1-068": {
+  "id": "ab-m1-068",
+  "question": "A rounded area of renal cortex projecting into the renal sinus, isoechoic to the adjacent cortex and continuous with it, most likely represents:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Dromedary hump"
+   },
+   {
+    "letter": "B",
+    "text": "Column of Bertin"
+   },
+   {
+    "letter": "C",
+    "text": "Angiomyolipoma"
+   },
+   {
+    "letter": "D",
+    "text": "Renal cell carcinoma"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "A hypertrophied column of Bertin is normal cortex extending between pyramids into the sinus; it matches cortical echogenicity and has normal vascularity. A dromedary hump is a bulge of the lateral contour, not a sinus projection.",
+  "hint": "Its echotexture is identical to the tissue it arises from and it extends inward rather than outward.",
+  "category": "Urinary Tract & Adrenals"
+ },
+ "ab-m1-077": {
+  "id": "ab-m1-077",
+  "question": "Color Doppler twinkling artifact posterior to an echogenic renal focus most strongly supports that the focus is a:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Angiomyolipoma"
+   },
+   {
+    "letter": "B",
+    "text": "Renal calculus"
+   },
+   {
+    "letter": "C",
+    "text": "Renal artery aneurysm"
+   },
+   {
+    "letter": "D",
+    "text": "Prominent focus of renal sinus fat"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Twinkling artifact is a rapidly changing mixture of colors behind a rough, strongly reflective surface and is highly suggestive of a calculus, especially when shadowing is subtle. An angiomyolipoma is echogenic but generally does not produce twinkling.",
+  "hint": "This artifact arises from a rough, highly reflective interface rather than from true flow.",
+  "category": "Urinary Tract & Adrenals"
+ },
+ "ab-m1-087": {
+  "id": "ab-m1-087",
+  "question": "Which vessel normally passes between the superior mesenteric artery and the aorta?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Right renal artery"
+   },
+   {
+    "letter": "B",
+    "text": "Left renal vein"
+   },
+   {
+    "letter": "C",
+    "text": "Splenic vein"
+   },
+   {
+    "letter": "D",
+    "text": "Inferior vena cava"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "The left renal vein crosses anterior to the aorta and posterior to the SMA before entering the IVC; compression here is the nutcracker phenomenon. The right renal artery passes posterior to the IVC.",
+  "hint": "Think about which vessel crosses from the left side of the body to reach the IVC and must pass through the angle between the SMA and the aorta.",
+  "category": "Abdominal Vasculature & Retroperitoneum"
+ },
+ "ab-m1-088": {
+  "id": "ab-m1-088",
+  "question": "An abdominal aortic aneurysm is generally defined as an aortic diameter of at least:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "1.5 cm"
+   },
+   {
+    "letter": "B",
+    "text": "2.0 cm"
+   },
+   {
+    "letter": "C",
+    "text": "5.5 cm"
+   },
+   {
+    "letter": "D",
+    "text": "3.0 cm"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "An abdominal aortic diameter of 3.0 cm or more is the widely accepted definition of AAA. A diameter of 5.5 cm is the usual threshold for elective repair in men, not the definition of aneurysm.",
+  "hint": "Do not confuse the definition of an aneurysm with the larger diameter used as the threshold for elective repair.",
+  "category": "Abdominal Vasculature & Retroperitoneum"
+ },
+ "ae-m1-018": {
+  "id": "ae-m1-018",
+  "question": "Using the simplified Bernoulli equation, what is the peak pressure gradient across a valve with a peak velocity of 4 m/s?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "64 mmHg"
+   },
+   {
+    "letter": "B",
+    "text": "16 mmHg"
+   },
+   {
+    "letter": "C",
+    "text": "32 mmHg"
+   },
+   {
+    "letter": "D",
+    "text": "40 mmHg"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "The simplified Bernoulli equation is gradient = 4V squared, so 4 x 4 squared = 64 mmHg. 16 mmHg results from forgetting the constant of 4.",
+  "hint": "Square the velocity before multiplying by the constant.",
+  "category": "Measurements & Hemodynamics"
+ },
+ "ae-m1-019": {
+  "id": "ae-m1-019",
+  "question": "The peak tricuspid regurgitation velocity is 3 m/s and the estimated right atrial pressure is 8 mmHg. What is the estimated RV systolic pressure?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "36 mmHg"
+   },
+   {
+    "letter": "B",
+    "text": "20 mmHg"
+   },
+   {
+    "letter": "C",
+    "text": "52 mmHg"
+   },
+   {
+    "letter": "D",
+    "text": "44 mmHg"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "RVSP = 4V squared + RAP = 4 x 9 + 8 = 44 mmHg. 36 mmHg omits the right atrial pressure.",
+  "hint": "The TR gradient reflects the RV-to-RA difference, so the atrial pressure must be added back.",
+  "category": "Measurements & Hemodynamics"
+ },
+ "ae-m1-023": {
+  "id": "ae-m1-023",
+  "question": "Using the continuity equation, LVOT diameter is 2.0 cm, LVOT VTI is 20 cm, and aortic valve VTI is 100 cm. What is the aortic valve area?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "1.26 square cm"
+   },
+   {
+    "letter": "B",
+    "text": "0.63 square cm"
+   },
+   {
+    "letter": "C",
+    "text": "0.20 square cm"
+   },
+   {
+    "letter": "D",
+    "text": "3.14 square cm"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "AVA = (LVOT area x LVOT VTI) / AV VTI = (3.14 x 20) / 100 = 0.63 square cm. 0.20 is the VTI ratio (dimensionless index), not the area.",
+  "hint": "Flow through the LVOT equals flow through the valve, so solve for the unknown area.",
+  "category": "Measurements & Hemodynamics"
+ },
+ "ae-m1-041": {
+  "id": "ae-m1-041",
+  "question": "The mitral pressure half-time is 220 ms. What is the estimated mitral valve area?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "2.2 square cm"
+   },
+   {
+    "letter": "B",
+    "text": "0.5 square cm"
+   },
+   {
+    "letter": "C",
+    "text": "1.5 square cm"
+   },
+   {
+    "letter": "D",
+    "text": "1.0 square cm"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "MVA = 220 / PHT = 220 / 220 = 1.0 square cm. A longer pressure half-time indicates a smaller orifice.",
+  "hint": "Recall the empiric constant in the Hatle pressure half-time formula and divide it by the measured PHT.",
+  "category": "Valvular Stenosis"
+ },
+ "ae-m1-055": {
+  "id": "ae-m1-055",
+  "question": "Holodiastolic flow reversal in the proximal abdominal aorta is a specific sign of",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Severe aortic regurgitation"
+   },
+   {
+    "letter": "B",
+    "text": "Severe aortic stenosis"
+   },
+   {
+    "letter": "C",
+    "text": "Severe mitral regurgitation"
+   },
+   {
+    "letter": "D",
+    "text": "Coarctation of the aorta"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "Holodiastolic reversal in the descending thoracic and especially the abdominal aorta indicates severe AR. Brief early diastolic reversal can be normal.",
+  "hint": "Retrograde diastolic flow far down the aorta implies a large regurgitant volume back into the LV.",
+  "category": "Valvular Regurgitation & Prosthetic Valves"
+ },
+ "ae-m1-063": {
+  "id": "ae-m1-063",
+  "question": "In a bileaflet mechanical mitral prosthesis, several small, brief, symmetric regurgitant jets within the sewing ring most likely represent",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Paravalvular leak"
+   },
+   {
+    "letter": "B",
+    "text": "Valve dehiscence"
+   },
+   {
+    "letter": "C",
+    "text": "Normal washing (closure) jets"
+   },
+   {
+    "letter": "D",
+    "text": "Prosthetic thrombosis"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Mechanical valves have built-in small washing jets inside the ring to reduce thrombus formation; they are short, low-momentum, and symmetric. Paravalvular leaks arise outside the sewing ring.",
+  "hint": "Note where the jets originate relative to the sewing ring and how they look.",
+  "category": "Valvular Regurgitation & Prosthetic Valves"
+ },
+ "ae-m1-073": {
+  "id": "ae-m1-073",
+  "question": "Which maneuver increases the LVOT gradient in hypertrophic obstructive cardiomyopathy?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Valsalva strain"
+   },
+   {
+    "letter": "B",
+    "text": "Squatting"
+   },
+   {
+    "letter": "C",
+    "text": "Isometric handgrip"
+   },
+   {
+    "letter": "D",
+    "text": "Passive leg raise"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "Valsalva strain decreases preload, making the LV cavity smaller and worsening obstruction. Squatting, leg raise, and handgrip increase preload or afterload and reduce the gradient.",
+  "hint": "Anything that shrinks the LV cavity worsens dynamic obstruction.",
+  "category": "Cardiomyopathies & Ventricular Function"
+ },
+ "ae-m1-103": {
+  "id": "ae-m1-103",
+  "question": "In the parasternal long-axis view, which finding indicates that posterior fluid is pericardial rather than left pleural?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Fluid extends posterior to the descending thoracic aorta"
+   },
+   {
+    "letter": "B",
+    "text": "Fluid is seen only lateral to the left atrium"
+   },
+   {
+    "letter": "C",
+    "text": "Fluid contains a compressed lung"
+   },
+   {
+    "letter": "D",
+    "text": "Fluid tapers anterior to the descending thoracic aorta"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "Pericardial effusion lies anterior to the descending aorta, between it and the LA, while pleural fluid extends posterior and lateral to the aorta. A floating lung segment is a pleural finding.",
+  "hint": "Use the descending aorta as the landmark.",
+  "category": "Pericardial Disease & Masses"
+ },
+ "ae-m1-110": {
+  "id": "ae-m1-110",
+  "question": "A mobile, gelatinous left atrial mass attached by a stalk to the interatrial septum near the fossa ovalis is most likely a",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Myxoma"
+   },
+   {
+    "letter": "B",
+    "text": "Papillary fibroelastoma"
+   },
+   {
+    "letter": "C",
+    "text": "Rhabdomyoma"
+   },
+   {
+    "letter": "D",
+    "text": "Lipoma"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "Myxoma is the most common primary benign cardiac tumor in adults, typically in the LA attached to the fossa ovalis region, and may prolapse into the LV in diastole. Fibroelastomas are small and valvular.",
+  "hint": "The stalk attachment site is a classic clue.",
+  "category": "Pericardial Disease & Masses"
+ },
+ "ae-x-010": {
+  "id": "ae-x-010",
+  "question": "A 69-year-old has a calcified aortic valve with a peak velocity of 3.4 m/s, a mean gradient of 26 mmHg, and an AVA of 1.2 cm². LVEF is normal. How should the aortic stenosis be graded?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Aortic sclerosis without stenosis"
+   },
+   {
+    "letter": "B",
+    "text": "Mild aortic stenosis"
+   },
+   {
+    "letter": "C",
+    "text": "Moderate aortic stenosis"
+   },
+   {
+    "letter": "D",
+    "text": "Severe aortic stenosis"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Moderate AS is defined by a peak velocity of 3.0-3.9 m/s, a mean gradient of 20-39 mmHg, and an AVA of 1.0-1.5 cm², and all three parameters agree here. Mild AS has a velocity of 2.0-2.9 m/s and mean gradient under 20 mmHg, and sclerosis implies a velocity of 2.5 m/s or less.",
+  "hint": "Check each parameter against the guideline ranges; they are concordant.",
+  "category": "Valvular Stenosis"
+ },
+ "br-m1-005": {
+  "id": "br-m1-005",
+  "question": "Which BI-RADS assessment category indicates a probably benign finding with a likelihood of malignancy of 2 percent or less?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Category 3"
+   },
+   {
+    "letter": "B",
+    "text": "Category 2"
+   },
+   {
+    "letter": "C",
+    "text": "Category 4A"
+   },
+   {
+    "letter": "D",
+    "text": "Category 0"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "BI-RADS 3 is reserved for findings with a 2 percent or lower likelihood of malignancy, managed with short-interval follow-up. Category 2 is benign with essentially no malignant potential and needs only routine screening.",
+  "hint": "This category is managed with surveillance rather than biopsy.",
+  "category": "BI-RADS & Correlation"
+ },
+ "br-m1-009": {
+  "id": "br-m1-009",
+  "question": "A lesion in the RIGHT breast at the 9 o'clock position is located in which part of the breast?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Medial (inner) breast"
+   },
+   {
+    "letter": "B",
+    "text": "Superior breast"
+   },
+   {
+    "letter": "C",
+    "text": "Lateral (outer) breast"
+   },
+   {
+    "letter": "D",
+    "text": "Inferior breast"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Clock positions are assigned as if facing the patient, so 9 o'clock on the right breast points toward the axilla, laterally. On the left breast, 9 o'clock would be medial.",
+  "hint": "Picture yourself facing the patient and remember the clock is the same orientation for both breasts.",
+  "category": "Scanning Technique & Instrumentation"
+ },
+ "br-m1-010": {
+  "id": "br-m1-010",
+  "question": "A circumscribed oval mass with homogeneous low-level internal echoes and a fluid-debris level, without a solid component or thick wall, is best termed what?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Complex cystic and solid mass"
+   },
+   {
+    "letter": "B",
+    "text": "Simple cyst"
+   },
+   {
+    "letter": "C",
+    "text": "Intracystic papilloma"
+   },
+   {
+    "letter": "D",
+    "text": "Complicated cyst"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "Internal echoes or a fluid-debris level without a solid component, thick wall or thick septation define a complicated cyst. A complex cystic and solid mass has a measurable solid component or thick wall and needs biopsy.",
+  "hint": "Ask whether any solid component or thick wall is present.",
+  "category": "Benign Breast Disease"
+ },
+ "br-m1-013": {
+  "id": "br-m1-013",
+  "question": "Which nodal feature is most suspicious for metastatic involvement?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Thin uniform cortex under 2 mm"
+   },
+   {
+    "letter": "B",
+    "text": "Focal eccentric cortical thickening with effacement of the fatty hilum"
+   },
+   {
+    "letter": "C",
+    "text": "Oval shape with long-to-short axis ratio above 2"
+   },
+   {
+    "letter": "D",
+    "text": "Hilar central vascularity"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Metastases typically deposit in the cortex, causing focal or eccentric bulging and eventually hilar compression or loss. Uniform thin cortex, oval shape and hilar flow are normal features.",
+  "hint": "Tumor cells arrive in the cortex via afferent lymphatics before replacing the node.",
+  "category": "Axilla, Lymph Nodes & Implants"
+ },
+ "br-m1-018": {
+  "id": "br-m1-018",
+  "question": "Among sonographic margin descriptors, which has the highest positive predictive value for malignancy?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Circumscribed"
+   },
+   {
+    "letter": "B",
+    "text": "Microlobulated"
+   },
+   {
+    "letter": "C",
+    "text": "Spiculated"
+   },
+   {
+    "letter": "D",
+    "text": "Indistinct"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Spiculated margins, representing tumor infiltration and desmoplasia, carry the highest likelihood of malignancy of the margin descriptors. Microlobulated and indistinct margins are also suspicious but less predictive.",
+  "hint": "Think of the margin that looks like rays extending into surrounding tissue.",
+  "category": "Malignant Breast Disease"
+ },
+ "br-m1-024": {
+  "id": "br-m1-024",
+  "question": "Which is the most common benign solid breast mass in women younger than 30?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Lipoma"
+   },
+   {
+    "letter": "B",
+    "text": "Intraductal papilloma"
+   },
+   {
+    "letter": "C",
+    "text": "Fibroadenoma"
+   },
+   {
+    "letter": "D",
+    "text": "Phyllodes tumor"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Fibroadenoma is a benign fibroepithelial tumor and the most common solid mass in adolescents and young women. Phyllodes tumors are rarer and occur typically in women in their 40s.",
+  "hint": "This hormone-sensitive fibroepithelial tumor peaks in adolescence and early adulthood.",
+  "category": "Benign Breast Disease"
+ },
+ "br-m1-040": {
+  "id": "br-m1-040",
+  "question": "Category 4 is subdivided into 4A, 4B and 4C. Which range corresponds to 4B?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Greater than 2 percent to 10 percent"
+   },
+   {
+    "letter": "B",
+    "text": "Greater than 50 percent to less than 95 percent"
+   },
+   {
+    "letter": "C",
+    "text": "95 percent or greater"
+   },
+   {
+    "letter": "D",
+    "text": "Greater than 10 percent to 50 percent likelihood of malignancy"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "In BI-RADS 5th edition, 4A is greater than 2 to 10 percent, 4B is greater than 10 to 50 percent, and 4C is greater than 50 to less than 95 percent. All category 4 subdivisions warrant tissue diagnosis.",
+  "hint": "The three subcategories divide the range between 2 and 95 percent into low, moderate and high suspicion.",
+  "category": "BI-RADS & Correlation"
+ },
+ "br-m1-051": {
+  "id": "br-m1-051",
+  "question": "How should the overall gain be set during breast ultrasound?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "So that fat appears anechoic"
+   },
+   {
+    "letter": "B",
+    "text": "So that subcutaneous fat appears a mid-level gray"
+   },
+   {
+    "letter": "C",
+    "text": "So that fat is as bright as glandular tissue"
+   },
+   {
+    "letter": "D",
+    "text": "So that simple cysts contain low-level echoes"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Setting fat to mid-gray provides a consistent reference for describing lesion echogenicity. Gain set too low makes solid hypoechoic masses mimic cysts, and gain too high fills cysts with artifactual echoes.",
+  "hint": "BI-RADS compares lesion echogenicity to a specific normal tissue.",
+  "category": "Scanning Technique & Instrumentation"
+ },
+ "br-m1-123": {
+  "id": "br-m1-123",
+  "question": "Which tumor characteristic is associated with posterior acoustic shadowing in breast carcinoma?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "High fluid content"
+   },
+   {
+    "letter": "B",
+    "text": "Desmoplastic (fibrotic) stromal reaction"
+   },
+   {
+    "letter": "C",
+    "text": "Central necrosis with liquefaction"
+   },
+   {
+    "letter": "D",
+    "text": "Mucin production"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Shadowing in invasive carcinoma is largely due to the dense fibrous desmoplastic reaction, common in lower-grade IDC and ILC. Necrosis, mucin and high cellularity tend to produce enhancement rather than shadowing.",
+  "hint": "Dense fibrous tissue attenuates sound strongly.",
+  "category": "Malignant Breast Disease"
+ },
+ "br-m1-130": {
+  "id": "br-m1-130",
+  "question": "Extension of a hypoechoic tumor into a duct toward the nipple is best demonstrated with which scan plane?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Radial"
+   },
+   {
+    "letter": "B",
+    "text": "Antiradial"
+   },
+   {
+    "letter": "C",
+    "text": "Coronal"
+   },
+   {
+    "letter": "D",
+    "text": "Transverse across the sternum"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "Because ducts course radially toward the nipple, radial scanning displays intraductal extension along the duct's length. Antiradial planes cross ducts in short axis and may miss linear extension.",
+  "hint": "Align the transducer with the long axis of the ducts.",
+  "category": "Malignant Breast Disease"
+ },
+ "fe-m1-001": {
+  "id": "fe-m1-001",
+  "question": "In a normal second-trimester fetus, the cardiac axis measured on the four-chamber view is approximately how many degrees to the left of the anteroposterior midline of the thorax?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "10 degrees, plus or minus about 5 degrees"
+   },
+   {
+    "letter": "B",
+    "text": "75 degrees, plus or minus about 5 degrees"
+   },
+   {
+    "letter": "C",
+    "text": "90 degrees, plus or minus about 10 degrees"
+   },
+   {
+    "letter": "D",
+    "text": "45 degrees, plus or minus about 20 degrees"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "The normal cardiac axis is about 45 degrees (range roughly 25 to 65 degrees) to the left of midline. An axis that is markedly increased, such as near 75 to 90 degrees, is associated with conotruncal anomalies and should prompt a detailed evaluation.",
+  "hint": "Draw the line along the interventricular septum and compare it with a line from the spine to the sternum; a normal heart points toward the left anterior chest but is neither vertical nor horizontal.",
+  "category": "Normal Fetal Heart & Views"
+ },
+ "fe-m1-002": {
+  "id": "fe-m1-002",
+  "question": "The ductus venosus connects which two structures?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Pulmonary artery to the descending aorta"
+   },
+   {
+    "letter": "B",
+    "text": "Portal vein to the hepatic artery"
+   },
+   {
+    "letter": "C",
+    "text": "Umbilical vein to the inferior vena cava"
+   },
+   {
+    "letter": "D",
+    "text": "Right atrium to the left atrium"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "The ductus venosus carries well-oxygenated blood from the intra-abdominal umbilical vein directly to the IVC, bypassing the liver. The pulmonary artery to aorta connection is the ductus arteriosus.",
+  "hint": "Its name tells you it is part of the venous side of the fetal circulation in the liver.",
+  "category": "Fetal Circulation & Physiology"
+ },
+ "fe-m1-012": {
+  "id": "fe-m1-012",
+  "question": "Why is tetralogy of Fallot often missed when screening relies on the four-chamber view alone?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "The ventricles are always markedly unequal"
+   },
+   {
+    "letter": "B",
+    "text": "The AV valves are absent"
+   },
+   {
+    "letter": "C",
+    "text": "The heart rate is too fast to evaluate"
+   },
+   {
+    "letter": "D",
+    "text": "The four-chamber view usually appears normal"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "TOF is an outflow tract lesion, and the four-chamber view is typically normal apart from a possible leftward axis. Outflow tract and three-vessel views are required to detect it.",
+  "hint": "The defect is located above the level of the AV valves.",
+  "category": "Conotruncal Anomalies"
+ },
+ "fe-m1-030": {
+  "id": "fe-m1-030",
+  "question": "What is the most common fetal arrhythmia?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Supraventricular tachycardia"
+   },
+   {
+    "letter": "B",
+    "text": "Premature atrial contractions"
+   },
+   {
+    "letter": "C",
+    "text": "Complete heart block"
+   },
+   {
+    "letter": "D",
+    "text": "Ventricular tachycardia"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Premature atrial contractions are by far the most common fetal arrhythmia and are usually benign, often resolving spontaneously. A small proportion progress to SVT.",
+  "hint": "The most frequent rhythm irregularity is also the most benign.",
+  "category": "Arrhythmias & Heart Failure"
+ },
+ "fe-m1-051": {
+  "id": "fe-m1-051",
+  "question": "Why is a secundum atrial septal defect rarely diagnosed prenatally?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "The atrial septum is not visible before birth"
+   },
+   {
+    "letter": "B",
+    "text": "The foramen ovale is normally patent, so the defect is hard to distinguish"
+   },
+   {
+    "letter": "C",
+    "text": "Secundum defects only form after birth"
+   },
+   {
+    "letter": "D",
+    "text": "Color Doppler cannot be used at the atrial level"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Because the foramen ovale normally allows right-to-left flow in the same region, a secundum ASD is difficult to separate from the normal opening. Most are diagnosed postnatally.",
+  "hint": "Think about which normal fetal opening sits in the middle of the atrial septum.",
+  "category": "Septal & Atrioventricular Defects"
+ },
+ "fe-m1-060": {
+  "id": "fe-m1-060",
+  "question": "In dextro-transposition of the great arteries (D-TGA), which ventricular-arterial connection is present?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Aorta from the left ventricle and pulmonary artery from the right ventricle"
+   },
+   {
+    "letter": "B",
+    "text": "Both great arteries from the right ventricle"
+   },
+   {
+    "letter": "C",
+    "text": "A single great artery from both ventricles"
+   },
+   {
+    "letter": "D",
+    "text": "Aorta from the right ventricle and pulmonary artery from the left ventricle"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "D-TGA has ventriculoarterial discordance with concordant AV connections, creating parallel circulations. Both arteries from the right ventricle describes DORV.",
+  "hint": "Transposition means the great arteries are switched relative to their normal ventricles.",
+  "category": "Conotruncal Anomalies"
+ },
+ "fe-m1-067": {
+  "id": "fe-m1-067",
+  "question": "Which is the hallmark finding of a complete atrioventricular septal defect on the four-chamber view?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Marked apical displacement of the tricuspid valve"
+   },
+   {
+    "letter": "B",
+    "text": "A common AV valve with loss of normal offset"
+   },
+   {
+    "letter": "C",
+    "text": "An isolated small apical muscular defect"
+   },
+   {
+    "letter": "D",
+    "text": "A thickened, doming pulmonary valve"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "A complete AVSD shows a common AV valve bridging both ventricles at the same level, with a primum atrial and inlet ventricular defect forming a central cross defect. Apical displacement of the tricuspid valve is Ebstein anomaly.",
+  "hint": "Look at the crux of the heart where the two AV valves normally insert at slightly different levels.",
+  "category": "Septal & Atrioventricular Defects"
+ },
+ "fe-m1-073": {
+  "id": "fe-m1-073",
+  "question": "In the normal three-vessel view, what is the order of vessels from the fetal left to the fetal right?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Aorta, pulmonary artery, superior vena cava"
+   },
+   {
+    "letter": "B",
+    "text": "Pulmonary artery, aorta, superior vena cava"
+   },
+   {
+    "letter": "C",
+    "text": "Superior vena cava, aorta, pulmonary artery"
+   },
+   {
+    "letter": "D",
+    "text": "Pulmonary artery, superior vena cava, aorta"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "From left to right the vessels are the pulmonary artery, aorta and SVC, and their diameters normally decrease in that order. An abnormal order, number or size suggests conotruncal or arch anomalies.",
+  "hint": "The largest vessel is the most leftward and anterior, and size decreases across the row.",
+  "category": "Normal Fetal Heart & Views"
+ },
+ "fe-m1-078": {
+  "id": "fe-m1-078",
+  "question": "Which M-mode finding is diagnostic of complete (third-degree) heart block?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Every atrial beat followed by a ventricular beat at 150 bpm"
+   },
+   {
+    "letter": "B",
+    "text": "Normal-rate atrial contractions completely dissociated from slower ventricular contractions"
+   },
+   {
+    "letter": "C",
+    "text": "Atrial contractions faster than ventricular in a fixed 2:1 ratio"
+   },
+   {
+    "letter": "D",
+    "text": "Occasional early atrial beats with pauses"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Complete heart block shows atrial and ventricular contractions with no relationship, the ventricular rate typically 50 to 80 bpm. A fixed 2:1 ratio indicates second-degree block.",
+  "hint": "In this rhythm the two chambers beat independently.",
+  "category": "Arrhythmias & Heart Failure"
+ },
+ "fe-m1-098": {
+  "id": "fe-m1-098",
+  "question": "A mother is treated with indomethacin in the third trimester for preterm labor. Which fetal cardiovascular complication is the main concern?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Premature closure of the ductus venosus"
+   },
+   {
+    "letter": "B",
+    "text": "Restriction of the foramen ovale"
+   },
+   {
+    "letter": "C",
+    "text": "Constriction of the ductus arteriosus"
+   },
+   {
+    "letter": "D",
+    "text": "Aortic coarctation"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "NSAIDs block prostaglandin synthesis, which maintains ductal patency, and can cause ductal constriction with high ductal velocities, tricuspid regurgitation and right ventricular dysfunction, especially after about 32 weeks.",
+  "hint": "Recall which fetal shunt is kept open by prostaglandins.",
+  "category": "Fetal Circulation & Physiology"
+ },
+ "msk-m1-003": {
+  "id": "msk-m1-003",
+  "question": "The modified Crass position is used primarily to improve visualization of which structure?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Posterior glenoid labrum"
+   },
+   {
+    "letter": "B",
+    "text": "Acromioclavicular joint"
+   },
+   {
+    "letter": "C",
+    "text": "Supraspinatus tendon"
+   },
+   {
+    "letter": "D",
+    "text": "Subscapularis tendon"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Placing the palm on the ipsilateral back pocket with the elbow directed posteriorly extends and internally rotates the shoulder, bringing the supraspinatus out from under the acromion. Subscapularis evaluation requires external rotation instead.",
+  "hint": "Ask which tendon is normally hidden beneath the acromion in a neutral arm position.",
+  "category": "Shoulder"
+ },
+ "msk-m1-006": {
+  "id": "msk-m1-006",
+  "question": "Medial dislocation of the long head of the biceps tendon out of the bicipital groove is most strongly associated with a tear of which tendon?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Teres minor"
+   },
+   {
+    "letter": "B",
+    "text": "Infraspinatus"
+   },
+   {
+    "letter": "C",
+    "text": "Subscapularis"
+   },
+   {
+    "letter": "D",
+    "text": "Pectoralis minor"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "The subscapularis and the biceps pulley stabilize the biceps tendon medially, so medial dislocation usually accompanies a subscapularis tear. Infraspinatus and teres minor are posterior and do not restrain the tendon.",
+  "hint": "Consider which cuff tendon forms the medial wall of the biceps restraint.",
+  "category": "Shoulder"
+ },
+ "msk-m1-011": {
+  "id": "msk-m1-011",
+  "question": "Which type of partial-thickness rotator cuff tear is most common?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Bursal-sided"
+   },
+   {
+    "letter": "B",
+    "text": "Musculotendinous junction"
+   },
+   {
+    "letter": "C",
+    "text": "Articular-sided"
+   },
+   {
+    "letter": "D",
+    "text": "Intrasubstance"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Articular-sided partial tears are more common than bursal-sided tears, in part because the articular fibers have poorer blood supply and greater tensile load. Bursal-sided tears are associated with extrinsic subacromial impingement but are less frequent.",
+  "hint": "Consider which surface of the cuff has the weaker vascular supply.",
+  "category": "Shoulder"
+ },
+ "msk-m1-069": {
+  "id": "msk-m1-069",
+  "question": "A popliteal (Baker) cyst is diagnosed when fluid is seen extending between which two structures?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Popliteus tendon and the lateral collateral ligament"
+   },
+   {
+    "letter": "B",
+    "text": "Lateral head of the gastrocnemius and the biceps femoris tendon"
+   },
+   {
+    "letter": "C",
+    "text": "Medial head of the gastrocnemius and the semimembranosus tendon"
+   },
+   {
+    "letter": "D",
+    "text": "Popliteal artery and the tibial nerve"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "A Baker cyst is a distended gastrocnemius-semimembranosus bursa whose neck lies between the medial gastrocnemius head and the semimembranosus tendon. Identifying this neck distinguishes it from other popliteal fossa masses.",
+  "hint": "Scan the posteromedial knee in short axis to find the characteristic neck.",
+  "category": "Knee"
+ },
+ "msk-m1-073": {
+  "id": "msk-m1-073",
+  "question": "A parameniscal cyst found at the knee joint line is most commonly associated with which type of meniscal tear?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Root avulsion"
+   },
+   {
+    "letter": "B",
+    "text": "Bucket-handle tear"
+   },
+   {
+    "letter": "C",
+    "text": "Horizontal cleavage tear"
+   },
+   {
+    "letter": "D",
+    "text": "Radial tear"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Parameniscal cysts arise when joint fluid is forced through a horizontal tear into the adjacent tissues. Identifying the cyst should prompt evaluation of the meniscus for a tear extending to its periphery.",
+  "hint": "Think of a tear that opens toward the meniscal periphery like a one-way valve.",
+  "category": "Knee"
+ },
+ "msk-m1-096": {
+  "id": "msk-m1-096",
+  "question": "In short axis, how does a normal peripheral nerve appear?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Uniformly hyperechoic oval with posterior shadowing"
+   },
+   {
+    "letter": "B",
+    "text": "Honeycomb pattern of hypoechoic fascicles within hyperechoic connective tissue"
+   },
+   {
+    "letter": "C",
+    "text": "Hypoechoic oval with a hyperechoic central dot only"
+   },
+   {
+    "letter": "D",
+    "text": "Anechoic tubular structure with Doppler flow"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Nerves show multiple round hypoechoic fascicles separated by hyperechoic perineurium and epineurium, producing a honeycomb or speckled appearance. An anechoic tubular structure with flow is a vessel.",
+  "hint": "Think of a cross-section of a bundle of cables wrapped in bright connective tissue.",
+  "category": "Peripheral Nerves"
+ },
+ "msk-m1-102": {
+  "id": "msk-m1-102",
+  "question": "The posterior interosseous nerve is most commonly entrapped at which site?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Arcade of Frohse at the proximal edge of the supinator"
+   },
+   {
+    "letter": "B",
+    "text": "Cubital tunnel at the medial elbow"
+   },
+   {
+    "letter": "C",
+    "text": "Guyon canal at the wrist"
+   },
+   {
+    "letter": "D",
+    "text": "Spiral groove of the humerus"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "The posterior interosseous branch of the radial nerve enters the supinator under the arcade of Frohse, the most common entrapment site in radial tunnel syndrome. The spiral groove involves the main radial nerve, often after humeral shaft fracture.",
+  "hint": "Locate the fibrous edge of the muscle that the deep radial branch pierces.",
+  "category": "Peripheral Nerves"
+ },
+ "msk-m1-133": {
+  "id": "msk-m1-133",
+  "question": "A normal tendon appears hypoechoic when the sound beam is not perpendicular to its fibers. What is this artifact called?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Reverberation"
+   },
+   {
+    "letter": "B",
+    "text": "Side lobe artifact"
+   },
+   {
+    "letter": "C",
+    "text": "Anisotropy"
+   },
+   {
+    "letter": "D",
+    "text": "Posterior acoustic enhancement"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Anisotropy is the angle-dependent loss of echogenicity in fibrillar structures such as tendons; it can mimic tendinopathy or tears. Correcting the transducer angle restores the normal hyperechoic appearance.",
+  "hint": "The appearance depends on the direction of insonation.",
+  "category": "Technique, Artifacts & Procedures"
+ },
+ "msk-m1-134": {
+  "id": "msk-m1-134",
+  "question": "Which transducer maneuver corrects anisotropy along a tendon in long axis?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Switching to a lower frequency"
+   },
+   {
+    "letter": "B",
+    "text": "Heel-toe rocking to make the beam perpendicular to the fibers"
+   },
+   {
+    "letter": "C",
+    "text": "Increasing the depth setting"
+   },
+   {
+    "letter": "D",
+    "text": "Applying more transducer pressure"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Heel-toe rocking in long axis, or toggling in short axis, brings the beam perpendicular to the fibers and eliminates anisotropy. Depth, pressure, and frequency changes do not correct the angle.",
+  "hint": "The fix involves the transducer angle, not machine settings.",
+  "category": "Technique, Artifacts & Procedures"
+ },
+ "msk-m1-144": {
+  "id": "msk-m1-144",
+  "question": "What is the main advantage of an in-plane approach for ultrasound-guided needle procedures?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "It eliminates the need for sterile technique"
+   },
+   {
+    "letter": "B",
+    "text": "The needle appears as a small echogenic dot"
+   },
+   {
+    "letter": "C",
+    "text": "It requires the steepest needle angle"
+   },
+   {
+    "letter": "D",
+    "text": "The entire needle shaft and tip can be visualized throughout the procedure"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "With the needle aligned in the plane of the beam, the shaft and tip are seen continuously, improving accuracy and safety. An out-of-plane approach shows only a cross-section of the needle as an echogenic dot.",
+  "hint": "Consider which approach keeps the needle within the imaging slice.",
+  "category": "Technique, Artifacts & Procedures"
+ },
+ "obgyn-m1-012": {
+  "id": "obgyn-m1-012",
+  "question": "A focal echogenic lesion within the endometrial cavity shows a single feeding vessel extending from its base on color Doppler. What is the most likely diagnosis?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Submucosal leiomyoma"
+   },
+   {
+    "letter": "B",
+    "text": "Endometrial carcinoma"
+   },
+   {
+    "letter": "C",
+    "text": "Intrauterine adhesions"
+   },
+   {
+    "letter": "D",
+    "text": "Endometrial polyp"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "The pedicle artery sign, a single feeding vessel to a focal echogenic lesion, is characteristic of an endometrial polyp. Submucosal fibroids are typically hypoechoic with peripheral vessels, and carcinoma tends to show multiple irregular vessels.",
+  "hint": "A single stalk-like vessel suggests a lesion attached to the endometrium by a pedicle.",
+  "category": "Uterus & Cervix"
+ },
+ "obgyn-m1-020": {
+  "id": "obgyn-m1-020",
+  "question": "Which sonographic measurement provides the most accurate estimate of gestational age in a first-trimester pregnancy with a visible embryo?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Mean sac diameter"
+   },
+   {
+    "letter": "B",
+    "text": "Biparietal diameter"
+   },
+   {
+    "letter": "C",
+    "text": "Crown-rump length"
+   },
+   {
+    "letter": "D",
+    "text": "Yolk sac diameter"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Crown-rump length measured in a true midsagittal plane is the most accurate method of dating, accurate to within about 5 to 7 days before 14 weeks. Mean sac diameter is used only before an embryo is visible and is less precise.",
+  "hint": "Choose the measurement of the embryo itself, taken from head to rump in a neutral position.",
+  "category": "First Trimester"
+ },
+ "obgyn-m1-040": {
+  "id": "obgyn-m1-040",
+  "question": "In a fetus with open spina bifida, the frontal bones show bilateral concave scalloping on an axial view of the head. What is this called?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Banana sign"
+   },
+   {
+    "letter": "B",
+    "text": "Strawberry sign"
+   },
+   {
+    "letter": "C",
+    "text": "Cloverleaf skull"
+   },
+   {
+    "letter": "D",
+    "text": "Lemon sign"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "The lemon sign is inward scalloping of the frontal bones, seen in most fetuses with open spina bifida before 24 weeks, and it may disappear later in pregnancy. The banana sign refers to the cerebellum, and the strawberry skull is associated with trisomy 18.",
+  "hint": "This sign describes the shape of the skull outline, not a posterior fossa structure, and it is seen in open spina bifida before about 24 weeks.",
+  "category": "Fetal Anatomy & Anomalies"
+ },
+ "obgyn-m1-061": {
+  "id": "obgyn-m1-061",
+  "question": "The double decidual sac sign of an early intrauterine pregnancy is formed by which two layers?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Decidua basalis and chorion frondosum"
+   },
+   {
+    "letter": "B",
+    "text": "Amnion and chorion"
+   },
+   {
+    "letter": "C",
+    "text": "Decidua basalis and myometrium"
+   },
+   {
+    "letter": "D",
+    "text": "Decidua capsularis and decidua parietalis"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "The inner ring is the decidua capsularis with chorion, and the outer ring is the decidua parietalis (vera), separated by a thin crescent of fluid in the endometrial cavity. The decidua basalis and chorion frondosum together form the placenta, not the double ring.",
+  "hint": "Picture the two decidual layers on either side of the uterine cavity, one covering the sac and one lining the rest of the uterus.",
+  "category": "First Trimester"
+ },
+ "obgyn-m1-075": {
+  "id": "obgyn-m1-075",
+  "question": "A twin pregnancy at 20 weeks has one male and one female fetus. What is the chorionicity?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Monochorionic"
+   },
+   {
+    "letter": "B",
+    "text": "Dichorionic"
+   },
+   {
+    "letter": "C",
+    "text": "Cannot be dichorionic"
+   },
+   {
+    "letter": "D",
+    "text": "Monoamniotic"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Discordant fetal sex indicates dizygotic twins, which are always dichorionic diamniotic, even if the placentas appear fused. Monochorionic twins are virtually always monozygotic and therefore the same sex.",
+  "hint": "Consider whether fetuses of different sex can arise from a single fertilized egg.",
+  "category": "Multiple Gestations"
+ },
+ "obgyn-m1-096": {
+  "id": "obgyn-m1-096",
+  "question": "In the placenta accreta spectrum, which term describes villi that extend through the full thickness of the myometrium and serosa into adjacent organs such as the bladder?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Placenta accreta"
+   },
+   {
+    "letter": "B",
+    "text": "Placenta increta"
+   },
+   {
+    "letter": "C",
+    "text": "Placenta membranacea"
+   },
+   {
+    "letter": "D",
+    "text": "Placenta percreta"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "Percreta is the most severe form, with invasion through the serosa into surrounding structures. Accreta villi attach to the myometrium without invasion, and increta villi invade into but not through the myometrium.",
+  "hint": "The three terms progress in depth, and the deepest extends beyond the uterus.",
+  "category": "Placenta, Cord & Amniotic Fluid"
+ },
+ "obgyn-m1-099": {
+  "id": "obgyn-m1-099",
+  "question": "A fetus of a 19-year-old mother has free-floating bowel loops without a covering membrane, located to the right of a normal umbilical cord insertion. What is the most likely diagnosis?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Omphalocele"
+   },
+   {
+    "letter": "B",
+    "text": "Limb-body wall complex"
+   },
+   {
+    "letter": "C",
+    "text": "Bladder exstrophy"
+   },
+   {
+    "letter": "D",
+    "text": "Gastroschisis"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "Gastroschisis is a paraumbilical full-thickness defect, almost always to the right of a normal cord insertion, with uncovered bowel floating in the amniotic fluid; it is associated with young maternal age and rarely with aneuploidy. An omphalocele is covered by a membrane and involves the cord insertion.",
+  "hint": "Note the position relative to the cord insertion and whether a membrane covers the bowel.",
+  "category": "Fetal Anatomy & Anomalies"
+ },
+ "obgyn-m1-107": {
+  "id": "obgyn-m1-107",
+  "question": "Under SRU consensus criteria, what mean sac diameter without a visible embryo is diagnostic of a failed pregnancy?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "8 mm or greater"
+   },
+   {
+    "letter": "B",
+    "text": "25 mm or greater"
+   },
+   {
+    "letter": "C",
+    "text": "16 mm or greater"
+   },
+   {
+    "letter": "D",
+    "text": "20 mm or greater"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "An MSD of 25 mm or greater with no embryo is diagnostic of pregnancy failure. An MSD of 16 to 24 mm without an embryo is suspicious but not diagnostic, so a follow-up scan is recommended.",
+  "hint": "The diagnostic threshold is higher than the range that is labeled only suspicious for failure.",
+  "category": "First Trimester"
+ },
+ "obgyn-m1-108": {
+  "id": "obgyn-m1-108",
+  "question": "When is chorionicity most accurately determined in a twin pregnancy?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "At the 20-week anatomy survey"
+   },
+   {
+    "letter": "B",
+    "text": "In the first trimester, ideally before 14 weeks"
+   },
+   {
+    "letter": "C",
+    "text": "In the third trimester at 32 weeks"
+   },
+   {
+    "letter": "D",
+    "text": "Only after delivery by placental pathology"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Chorionicity is most reliably determined before 14 weeks, when the lambda and T signs and the membrane thickness are clearest. Later in pregnancy the lambda sign can regress, making assessment less accurate.",
+  "hint": "Membrane signs are clearest when the gestational sacs are still easy to separate.",
+  "category": "Multiple Gestations"
+ },
+ "obgyn-m1-118": {
+  "id": "obgyn-m1-118",
+  "question": "Vasa previa is most commonly associated with which placental or cord finding?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Velamentous cord insertion or a succenturiate lobe"
+   },
+   {
+    "letter": "B",
+    "text": "Central cord insertion"
+   },
+   {
+    "letter": "C",
+    "text": "Fundal placenta"
+   },
+   {
+    "letter": "D",
+    "text": "Two-vessel cord"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "Vasa previa occurs when unprotected fetal vessels run through the membranes over or near the internal os, usually from a velamentous insertion or vessels connecting a bilobed or succenturiate placenta; IVF is another risk factor. Diagnosis is made with transvaginal color Doppler.",
+  "hint": "Fetal vessels can only cross the os unprotected if they travel through the membranes.",
+  "category": "Placenta, Cord & Amniotic Fluid"
+ },
+ "ps-m1-003": {
+  "id": "ps-m1-003",
+  "question": "Which single pyloric muscle wall thickness is most widely used as the threshold for hypertrophic pyloric stenosis?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "1 mm or greater"
+   },
+   {
+    "letter": "B",
+    "text": "1.5 mm or greater"
+   },
+   {
+    "letter": "C",
+    "text": "6 mm or greater"
+   },
+   {
+    "letter": "D",
+    "text": "3 mm or greater"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "A single muscle wall thickness of 3 mm or more, measured on a longitudinal view of the pylorus, is the standard criterion. Values up to about 2 mm are normal.",
+  "hint": "Measure only the hypoechoic muscle layer, not the mucosa, and recall the most commonly cited value.",
+  "category": "Pediatric GI Tract"
+ },
+ "ps-m1-014": {
+  "id": "ps-m1-014",
+  "question": "In a term infant, the normal conus medullaris terminates:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "At the L4-L5 level"
+   },
+   {
+    "letter": "B",
+    "text": "At the S1 level"
+   },
+   {
+    "letter": "C",
+    "text": "At or above the L2-L3 disc level"
+   },
+   {
+    "letter": "D",
+    "text": "At the T8 level"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "The conus normally ends at or above L2-L3 in term infants, most often at L1-L2; a conus at L3 or lower is considered low-lying and suggests tethering. A T8 level would be unusually high.",
+  "hint": "The adult level of the conus is reached early in infancy, near the upper lumbar spine.",
+  "category": "Spine, Hips & Musculoskeletal"
+ },
+ "ps-m1-017": {
+  "id": "ps-m1-017",
+  "question": "In a preterm infant, the germinal matrix that gives rise to most intracranial hemorrhages is located primarily at the:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Caudothalamic groove"
+   },
+   {
+    "letter": "B",
+    "text": "Septum pellucidum"
+   },
+   {
+    "letter": "C",
+    "text": "Cerebellar vermis"
+   },
+   {
+    "letter": "D",
+    "text": "Occipital horn tip"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "The residual germinal matrix lies in the subependymal region at the caudothalamic groove, between the head of the caudate nucleus and the thalamus, which is why grade I hemorrhage is seen there. The septum pellucidum is a midline membrane, not a site of germinal matrix.",
+  "hint": "Germinal matrix involutes from posterior to anterior; recall the last site where it persists in late preterm infants.",
+  "category": "Neonatal Brain"
+ },
+ "ps-m1-025": {
+  "id": "ps-m1-025",
+  "question": "Using the Papile classification, intraventricular hemorrhage accompanied by acute dilatation of the lateral ventricles is graded as:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Grade I"
+   },
+   {
+    "letter": "B",
+    "text": "Grade II"
+   },
+   {
+    "letter": "C",
+    "text": "Grade IV"
+   },
+   {
+    "letter": "D",
+    "text": "Grade III"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "Grade III is intraventricular hemorrhage with ventricular dilatation. Grade II is blood in the ventricle without dilatation, and grade IV involves the periventricular parenchyma.",
+  "hint": "The grades step up from subependymal only, to blood in a normal-size ventricle, then to an enlarged ventricle, then to the brain tissue.",
+  "category": "Neonatal Brain"
+ },
+ "ps-m1-044": {
+  "id": "ps-m1-044",
+  "question": "In a male neonate, a thick-walled bladder, bilateral hydroureteronephrosis and a dilated posterior urethra producing a keyhole appearance suggest:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Bilateral ureteropelvic junction obstruction"
+   },
+   {
+    "letter": "B",
+    "text": "Posterior urethral valves"
+   },
+   {
+    "letter": "C",
+    "text": "Ectopic ureterocele in a female"
+   },
+   {
+    "letter": "D",
+    "text": "Multicystic dysplastic kidney"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Posterior urethral valves obstruct the bladder outlet in boys, causing a dilated posterior urethra, thick trabeculated bladder and bilateral upper tract dilatation. Bilateral UPJ obstruction spares the ureters and bladder.",
+  "hint": "The obstruction is distal to the bladder, so everything upstream dilates.",
+  "category": "Urinary Tract & Adrenals"
+ },
+ "ps-m1-059": {
+  "id": "ps-m1-059",
+  "question": "On a transverse view, intussusception typically appears as a mass with alternating concentric hypoechoic and echogenic rings. On a longitudinal view it often appears as:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "A string of pearls"
+   },
+   {
+    "letter": "B",
+    "text": "A pseudokidney"
+   },
+   {
+    "letter": "C",
+    "text": "A keyhole"
+   },
+   {
+    "letter": "D",
+    "text": "A sunburst"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "The longitudinal appearance of the layered bowel within bowel resembles a kidney, the pseudokidney sign, whereas the transverse view is called the target or doughnut sign.",
+  "hint": "The transverse and longitudinal names both compare the bowel-within-bowel layering to familiar shapes; picture the long axis of the trapped mesentery and bowel.",
+  "category": "Pediatric GI Tract"
+ },
+ "ps-m1-070": {
+  "id": "ps-m1-070",
+  "question": "On a Graf coronal hip sonogram, a mature normal hip (Graf type I) has an alpha angle of:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Less than 43 degrees"
+   },
+   {
+    "letter": "B",
+    "text": "60 degrees or more"
+   },
+   {
+    "letter": "C",
+    "text": "43 to 49 degrees"
+   },
+   {
+    "letter": "D",
+    "text": "50 to 59 degrees"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "The alpha angle measures the bony acetabular roof, and 60 degrees or more is normal. Values of 50 to 59 degrees are type II, and smaller angles indicate dysplasia or decentering.",
+  "hint": "A deeper bony roof creates a steeper angle relative to the iliac baseline.",
+  "category": "Spine, Hips & Musculoskeletal"
+ },
+ "ps-m1-084": {
+  "id": "ps-m1-084",
+  "question": "A large retroperitoneal mass with calcifications that encases the aorta and superior mesenteric artery without displacing them is most consistent with:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Wilms tumor"
+   },
+   {
+    "letter": "B",
+    "text": "Neuroblastoma"
+   },
+   {
+    "letter": "C",
+    "text": "Mesoblastic nephroma"
+   },
+   {
+    "letter": "D",
+    "text": "Adrenal hemorrhage"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Neuroblastoma typically encases vessels, crosses the midline and calcifies frequently. Wilms tumor arises within the kidney, displaces vessels, shows a claw sign and calcifies less often.",
+  "hint": "Separate a tumor that surrounds vessels from one that pushes them aside.",
+  "category": "Urinary Tract & Adrenals"
+ },
+ "ps-m1-097": {
+  "id": "ps-m1-097",
+  "question": "Echogenic material within the occipital horn of a lateral ventricle is suspicious for intraventricular hemorrhage because:",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Choroid plexus does not normally extend into the occipital or frontal horns"
+   },
+   {
+    "letter": "B",
+    "text": "Blood is always anechoic in the acute phase"
+   },
+   {
+    "letter": "C",
+    "text": "The occipital horn normally contains no CSF"
+   },
+   {
+    "letter": "D",
+    "text": "Normal choroid plexus is hypoechoic"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "The choroid plexus lies in the bodies, atria and temporal horns but not the frontal or occipital horns, so echogenic material there suggests clot. Acute blood is typically echogenic, not anechoic.",
+  "hint": "Recall where the normal echogenic plexus stops within the ventricular system.",
+  "category": "Neonatal Brain"
+ },
+ "ps-m2-049": {
+  "id": "ps-m2-049",
+  "question": "A 10-day-old has sudden bilious vomiting. Ultrasound shows a dilated, fluid-filled proximal duodenum, the superior mesenteric vein lying to the left of the superior mesenteric artery, and the SMV and mesentery wrapping clockwise around the SMA when scanning caudally. What is the most likely diagnosis?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Malrotation with midgut volvulus"
+   },
+   {
+    "letter": "B",
+    "text": "Hypertrophic pyloric stenosis"
+   },
+   {
+    "letter": "C",
+    "text": "Duodenal web without malrotation"
+   },
+   {
+    "letter": "D",
+    "text": "Annular pancreas"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "An inverted SMA/SMV relationship with a clockwise whirlpool sign and duodenal obstruction in a neonate with bilious vomiting indicates midgut volvulus, a surgical emergency. Pyloric stenosis causes nonbilious vomiting.",
+  "hint": "Bilious vomiting in a newborn plus a twisted mesentery is the key combination.",
+  "category": "Pediatric GI Tract"
+ },
+ "spi-mock23-015": {
+  "id": "spi-mock23-015",
+  "question": "Which change reduces aliasing in a PW Doppler waveform?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Using a higher frequency transducer"
+   },
+   {
+    "letter": "B",
+    "text": "Increasing the scale"
+   },
+   {
+    "letter": "C",
+    "text": "Lowering the wall filter"
+   },
+   {
+    "letter": "D",
+    "text": "Decreasing the PRF"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Increasing the scale raises the PRF and therefore the Nyquist limit, so higher Doppler shifts can be displayed without wraparound. A higher transmit frequency produces larger Doppler shifts and makes aliasing worse.",
+  "hint": "Aliasing occurs when the Doppler shift exceeds half the PRF.",
+  "category": "Doppler"
+ },
+ "spi-mock23-018": {
+  "id": "spi-mock23-018",
+  "question": "Which is an appropriate change to follow the ALARA principle?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Decrease output power"
+   },
+   {
+    "letter": "B",
+    "text": "Lower frequency"
+   },
+   {
+    "letter": "C",
+    "text": "Use tissue harmonics"
+   },
+   {
+    "letter": "D",
+    "text": "Increase frame rate"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "ALARA aims to keep patient exposure as low as reasonably achievable; reducing output power (and compensating with receiver gain) lowers exposure directly. Lowering frequency raises the MI and does not reduce exposure.",
+  "hint": "ALARA is about the energy delivered to the patient.",
+  "category": "Bioeffects"
+ },
+ "spi-mock23-044": {
+  "id": "spi-mock23-044",
+  "question": "Which spectral Doppler finding can occur when using a low PRF setting?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Spectral broadening"
+   },
+   {
+    "letter": "B",
+    "text": "Range ambiguity"
+   },
+   {
+    "letter": "C",
+    "text": "Aliasing"
+   },
+   {
+    "letter": "D",
+    "text": "Drop out"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "A low PRF lowers the Nyquist limit (PRF/2), so higher Doppler shifts wrap around and alias. Range ambiguity results from a high PRF.",
+  "hint": "The Nyquist limit is half the pulse repetition frequency.",
+  "category": "Doppler"
+ },
+ "spi-mock23-057": {
+  "id": "spi-mock23-057",
+  "question": "A Doppler shift is 10,000 Hz at an angle to flow of 0 degrees. What is the Doppler shift at 60 degrees?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "20,000 Hz"
+   },
+   {
+    "letter": "B",
+    "text": "10,000 Hz"
+   },
+   {
+    "letter": "C",
+    "text": "5,000 Hz"
+   },
+   {
+    "letter": "D",
+    "text": "2,500 Hz"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "The Doppler shift is proportional to the cosine of the angle; cos 0 = 1 and cos 60 = 0.5, so the shift halves to 5,000 Hz. The shift never increases as the angle moves away from 0 degrees.",
+  "hint": "Use the cosine of the insonation angle in the Doppler equation.",
+  "category": "Doppler"
+ },
+ "spi-mock23-086": {
+  "id": "spi-mock23-086",
+  "question": "What does TGC control?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Brightness"
+   },
+   {
+    "letter": "B",
+    "text": "Output power"
+   },
+   {
+    "letter": "C",
+    "text": "Frequency"
+   },
+   {
+    "letter": "D",
+    "text": "Dynamic range"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "Time gain compensation adjusts receiver amplification at specific depths, changing image brightness to compensate for attenuation. It does not change transmitted output power.",
+  "hint": "TGC acts on the received echoes depth by depth.",
+  "category": "Image Optimization"
+ },
+ "spi-mock23-115": {
+  "id": "spi-mock23-115",
+  "question": "Which spectral Doppler artifact may result from using a higher PRF?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Mirror image"
+   },
+   {
+    "letter": "B",
+    "text": "Range ambiguity"
+   },
+   {
+    "letter": "C",
+    "text": "Spectral broadening"
+   },
+   {
+    "letter": "D",
+    "text": "Aliasing"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "A high PRF sends a new pulse before echoes from the deepest sample site return, creating multiple sample gates and uncertainty about the depth of the signal. Aliasing results from a low, not high, PRF.",
+  "hint": "High PRF Doppler places additional sample gates along the line.",
+  "category": "Doppler"
+ },
+ "spi-review-025": {
+  "id": "spi-review-025",
+  "question": "Which influence does an increase in frequency have on penetration?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Increase"
+   },
+   {
+    "letter": "B",
+    "text": "Decrease"
+   },
+   {
+    "letter": "C",
+    "text": "Remains the same"
+   },
+   {
+    "letter": "D",
+    "text": "Cannot be determined"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Attenuation in soft tissue rises with frequency (about 0.5 dB/cm/MHz), so higher frequencies penetrate less. This is the classic trade-off between resolution and depth.",
+  "hint": "Recall how attenuation coefficient relates to frequency in soft tissue.",
+  "category": "Ultrasound Physics"
+ },
+ "spi-review-035": {
+  "id": "spi-review-035",
+  "question": "Which resolution is improved by multiple focal zones?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Lateral"
+   },
+   {
+    "letter": "B",
+    "text": "Axial"
+   },
+   {
+    "letter": "C",
+    "text": "Temporal"
+   },
+   {
+    "letter": "D",
+    "text": "Contrast"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "Multiple focal zones keep the beam narrow over a greater depth range, improving lateral resolution. Temporal resolution is degraded because frame rate drops.",
+  "hint": "Focusing narrows the beam, and beam width governs one type of resolution.",
+  "category": "Image Optimization"
+ },
+ "spi-review-036": {
+  "id": "spi-review-036",
+  "question": "Reverberation artifact is seen as evenly spaced bright lines along the anterior wall of a full bladder. Which adjustment helps reduce it?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Use harmonic imaging"
+   },
+   {
+    "letter": "B",
+    "text": "Use suppression"
+   },
+   {
+    "letter": "C",
+    "text": "Use gain"
+   },
+   {
+    "letter": "D",
+    "text": "Use wall filter"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "Harmonic imaging forms the image from frequencies generated deeper in tissue, so the weak, near-field reverberation echoes contribute little and the artifact is reduced. Wall filter is a Doppler control and has no effect on a B-mode reverberation.",
+  "hint": "Reverberations arise near the surface, where little second harmonic energy has been generated.",
+  "category": "Artifacts"
+ },
+ "spi-review-040": {
+  "id": "spi-review-040",
+  "question": "Which angle of insonation produces greatest Doppler shift?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "0 degree"
+   },
+   {
+    "letter": "B",
+    "text": "45 degree"
+   },
+   {
+    "letter": "C",
+    "text": "60 degree"
+   },
+   {
+    "letter": "D",
+    "text": "90 degree"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "The Doppler shift is proportional to the cosine of the angle, and cos 0 = 1, the maximum. At 90 degrees the cosine is zero and no shift is detected.",
+  "hint": "Find the angle where the cosine is at its maximum value.",
+  "category": "Doppler"
+ },
+ "spi-review-045": {
+  "id": "spi-review-045",
+  "question": "Which change will lead to a reduction in frame rate?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Increase number of focal zones"
+   },
+   {
+    "letter": "B",
+    "text": "Increase PRF"
+   },
+   {
+    "letter": "C",
+    "text": "Decrease depth"
+   },
+   {
+    "letter": "D",
+    "text": "Decrease sector width"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "Each focal zone needs a separate pulse on every scan line, so adding zones lengthens each frame and lowers frame rate. The other choices all raise frame rate.",
+  "hint": "Ask which change adds pulses per scan line.",
+  "category": "Image Optimization"
+ },
+ "spi-review-093": {
+  "id": "spi-review-093",
+  "question": "What improves both axial and lateral resolution?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Reduced SPL"
+   },
+   {
+    "letter": "B",
+    "text": "Increase transducer frequency"
+   },
+   {
+    "letter": "C",
+    "text": "Increased transducer aperture"
+   },
+   {
+    "letter": "D",
+    "text": "Reduced beam diameter"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "Higher frequency shortens wavelength and spatial pulse length (better axial) and lessens divergence for a narrower far-field beam (better lateral). Reduced SPL alone improves only axial resolution.",
+  "hint": "Find the single change that shortens wavelength and narrows the far field.",
+  "category": "Transducers"
+ },
+ "spi-x-017": {
+  "id": "spi-x-017",
+  "question": "A pulsed wave Doppler sample volume is placed at a depth of 7.7 cm in soft tissue. Ignoring high PRF mode, what is the highest Nyquist limit available at this depth?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "10 kHz"
+   },
+   {
+    "letter": "B",
+    "text": "5 kHz"
+   },
+   {
+    "letter": "C",
+    "text": "2.5 kHz"
+   },
+   {
+    "letter": "D",
+    "text": "7.7 kHz"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "The round trip to 7.7 cm takes 7.7 x 13 microseconds, about 100 microseconds, so the maximum PRF is about 10,000 Hz. The Nyquist limit is half the PRF, or 5 kHz; 10 kHz is the PRF itself, not the Nyquist limit.",
+  "hint": "Find the maximum PRF from the round-trip time, then halve it.",
+  "category": "Doppler"
+ },
+ "vasc-m1-006": {
+  "id": "vasc-m1-006",
+  "question": "A patient has a confirmed occlusion of the right ICA with a patent external carotid artery. Which right CCA waveform is most expected?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Low resistance with more diastolic flow than the left CCA"
+   },
+   {
+    "letter": "B",
+    "text": "High resistance with less diastolic flow than the left CCA"
+   },
+   {
+    "letter": "C",
+    "text": "Tardus-parvus with a delayed systolic upstroke"
+   },
+   {
+    "letter": "D",
+    "text": "Continuous, nearly flat flow without a systolic peak"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "With the ICA occluded, the CCA feeds only the high-resistance external carotid bed, so its waveform becomes more pulsatile with reduced diastolic flow compared with the normal side. A tardus-parvus CCA waveform would point to disease proximal to the CCA, not to a distal ICA occlusion.",
+  "hint": "Ask which vascular bed the CCA is still supplying after the ICA closes.",
+  "category": "Cerebrovascular"
+ },
+ "vasc-m1-014": {
+  "id": "vasc-m1-014",
+  "question": "When calculating the ICA/CCA peak systolic velocity ratio, where should the CCA velocity be obtained?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "In the proximal CCA just above the clavicle"
+   },
+   {
+    "letter": "B",
+    "text": "Within the carotid bulb at its widest point"
+   },
+   {
+    "letter": "C",
+    "text": "In the distal CCA about 2 to 4 cm below the bulb, away from plaque"
+   },
+   {
+    "letter": "D",
+    "text": "At the highest velocity found anywhere along the CCA"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "The CCA reference velocity is taken in a straight, disease-free segment of the distal CCA, about 2 to 4 cm below the bulb. Proximal CCA velocities are often higher and disturbed near the origin, which falsely lowers the ratio; the bulb has flow separation and lower velocities, which falsely raise it; and a CCA stenosis jet would not represent normal inflow.",
+  "hint": "The reference velocity should reflect undisturbed CCA flow close to the bifurcation being graded.",
+  "category": "Cerebrovascular"
+ },
+ "vasc-m1-023": {
+  "id": "vasc-m1-023",
+  "question": "The true Doppler angle to flow is 50 degrees, but the sonographer sets the angle-correction cursor to 60 degrees. How will the displayed velocity compare with the true velocity?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "It will be underestimated by about 30%"
+   },
+   {
+    "letter": "B",
+    "text": "It will be overestimated by about 30%"
+   },
+   {
+    "letter": "C",
+    "text": "It will be accurate because both angles are 60 degrees or less"
+   },
+   {
+    "letter": "D",
+    "text": "It will be overestimated by about 10%"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "The machine divides the measured shift by the cosine of the entered angle; cos 60 is 0.50 while the true cos 50 is about 0.64, so the displayed velocity is about 0.64/0.50, or roughly 1.3 times, the true value. Entering an angle larger than the true angle therefore overestimates velocity, and the error grows quickly at steeper angles.",
+  "hint": "Compare the cosines of the two angles.",
+  "category": "Physics & Instrumentation"
+ },
+ "vasc-m1-062": {
+  "id": "vasc-m1-062",
+  "question": "Both common femoral veins are compressible but show continuous, nonphasic flow that does not change even with deep breathing. Where is the obstruction most likely located?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Right heart, from severe tricuspid regurgitation"
+   },
+   {
+    "letter": "B",
+    "text": "Neither; this is normal in a shallow breather"
+   },
+   {
+    "letter": "C",
+    "text": "Inferior vena cava"
+   },
+   {
+    "letter": "D",
+    "text": "Both popliteal veins"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "Bilateral loss of respiratory phasicity points to an obstruction central to both groins, most often the IVC (thrombus or extrinsic compression) or bilateral iliac disease. Tricuspid regurgitation makes femoral signals pulsatile rather than continuous, and popliteal obstruction lies distal to the probe, blunting augmentation rather than phasicity. Persistence of continuous flow during deep breathing argues against shallow respiration as the cause.",
+  "hint": "Find the one vessel that both legs drain through.",
+  "category": "Venous Hemodynamics"
+ },
+ "vasc-m1-075": {
+  "id": "vasc-m1-075",
+  "question": "Why is lack of compressibility, rather than visualization of echoes within the vein, the primary criterion for acute DVT?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Acute thrombus can be nearly anechoic and look like flowing blood"
+   },
+   {
+    "letter": "B",
+    "text": "Acute thrombus is always highly echogenic and easy to see"
+   },
+   {
+    "letter": "C",
+    "text": "Compression dislodges thrombus and confirms it is acute"
+   },
+   {
+    "letter": "D",
+    "text": "Gray-scale imaging cannot show the vein walls"
+   }
+  ],
+  "correctAnswer": "A",
+  "explanation": "Fresh thrombus is often hypoechoic or anechoic and can be invisible on gray scale, so the inability to coapt the walls is the most reliable sign. Highly echogenic material is more typical of older, organized thrombus.",
+  "hint": "Ask whether a fresh clot is always visible on the image.",
+  "category": "Venous Disease"
+ },
+ "vasc-m2-029": {
+  "id": "vasc-m2-029",
+  "question": "Using the simplified Bernoulli equation, what is the estimated pressure gradient across a stenosis with a peak jet velocity of 3 m/s, assuming the proximal velocity is negligible?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "12 mmHg"
+   },
+   {
+    "letter": "B",
+    "text": "9 mmHg"
+   },
+   {
+    "letter": "C",
+    "text": "36 mmHg"
+   },
+   {
+    "letter": "D",
+    "text": "48 mmHg"
+   }
+  ],
+  "correctAnswer": "C",
+  "explanation": "The simplified Bernoulli equation is pressure gradient = 4 times velocity squared, with velocity in m/s and pressure in mmHg: 4 x 3 squared = 4 x 9 = 36 mmHg. An answer of 12 mmHg results from forgetting to square the velocity, and 9 mmHg from forgetting to multiply by 4.",
+  "hint": "Square the velocity in meters per second before multiplying by the constant.",
+  "category": "Arterial Hemodynamics"
+ },
+ "vasc-m3-059": {
+  "id": "vasc-m3-059",
+  "question": "During a standing reflux study, rapid calf compression and release produces 0.8 seconds of retrograde flow in the popliteal vein. How should this be interpreted?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Pathologic deep venous reflux"
+   },
+   {
+    "letter": "B",
+    "text": "Within normal limits for the popliteal vein"
+   },
+   {
+    "letter": "C",
+    "text": "Evidence of popliteal vein obstruction"
+   },
+   {
+    "letter": "D",
+    "text": "Indeterminate unless the duration exceeds 3 seconds"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "The widely used cut-off for femoral and popliteal vein reflux is more than 1 second, so 0.8 seconds is within normal limits. The 0.5 second cut-off applies to the superficial veins, deep calf veins and deep femoral vein, which is why calling this reflux would be a mistake.",
+  "hint": "Recall that reflux duration cut-offs differ depending on which vein segment is tested.",
+  "category": "Venous Hemodynamics"
+ },
+ "vasc-x-069": {
+  "id": "vasc-x-069",
+  "question": "A 62-year-old smoker has classic calf claudication after walking one block, but his resting ankle-brachial index is 0.98 on both sides. What is the most appropriate next step?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "Report the study as normal and stop testing"
+   },
+   {
+    "letter": "B",
+    "text": "Measure ankle pressures and the ABI after treadmill exercise"
+   },
+   {
+    "letter": "C",
+    "text": "Repeat the resting ABI with the patient seated"
+   },
+   {
+    "letter": "D",
+    "text": "Perform a venous duplex exam for deep vein thrombosis"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "A moderate stenosis with good collaterals can produce a normal resting ABI, and exercise lowers peripheral resistance to reveal a pressure drop across the lesion. Seated pressures are invalid because hydrostatic pressure raises the ankle reading.",
+  "hint": "Some lesions only become significant when flow increases.",
+  "category": "Arterial Hemodynamics"
+ },
+ "vasc-x-070": {
+  "id": "vasc-x-070",
+  "question": "A patient has a known 60% stenosis of the left subclavian artery, and the left brachial pressure is 25 mmHg lower than the right. If the ABI is calculated using the left brachial pressure, what will result?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "The ABI will be falsely lowered and overestimate leg disease"
+   },
+   {
+    "letter": "B",
+    "text": "The ABI will be unaffected because only the ankle pressure matters"
+   },
+   {
+    "letter": "C",
+    "text": "The ABI cannot be calculated at all in this situation"
+   },
+   {
+    "letter": "D",
+    "text": "The ABI will be falsely elevated and may hide leg arterial disease"
+   }
+  ],
+  "correctAnswer": "D",
+  "explanation": "The ABI denominator should be the higher brachial pressure because a lower arm pressure usually means upper extremity inflow disease, and dividing by a falsely low value inflates the ratio. That can make a diseased leg appear normal.",
+  "hint": "Consider what happens to a ratio when its denominator is too small.",
+  "category": "Arterial Hemodynamics"
+ },
+ "vasc-x-172": {
+  "id": "vasc-x-172",
+  "question": "In an adult, an abdominal aortic aneurysm is most commonly defined as an infrarenal aortic diameter of at least which size?",
+  "options": [
+   {
+    "letter": "A",
+    "text": "2.0 cm"
+   },
+   {
+    "letter": "B",
+    "text": "3.0 cm"
+   },
+   {
+    "letter": "C",
+    "text": "4.0 cm"
+   },
+   {
+    "letter": "D",
+    "text": "5.5 cm"
+   }
+  ],
+  "correctAnswer": "B",
+  "explanation": "An infrarenal aortic diameter of 3.0 cm or more is the widely used definition of an abdominal aortic aneurysm. A 5.5 cm diameter is the usual threshold for elective repair in men, not the definition of an aneurysm.",
+  "hint": "Think of the size used to label a screening scan positive, not the size that triggers surgery.",
+  "category": "Clinical Applications"
+ }
+}

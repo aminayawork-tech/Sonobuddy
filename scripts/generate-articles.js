@@ -30,6 +30,10 @@ const articles = files
       content: content.trim(),
     };
   })
+  // Registry Prep articles (moved from sonopass.com) live on the website only:
+  // their interactive quizzes need the website's renderer, and they promote
+  // the Prep app rather than this one.
+  .filter((a) => !a.tags.includes('registry prep'))
   .sort((a, b) => (a.date < b.date ? 1 : -1));
 
 const output = `// AUTO-GENERATED — do not edit by hand.
