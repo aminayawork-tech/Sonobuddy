@@ -127,9 +127,9 @@ This plan assumes about an hour a day on weekdays and a longer weekend session.
 
 Split each week about **one-third learning, two-thirds answering questions** and reading explanations. Reading builds familiarity. Answering builds recall. When exam week arrives, read our [ARDMS exam day tips](/blog/ardms-exam-day-tips).
 
-## How SonoBuddy fits your OB/GYN prep
+## How Registry Prep fits your OB/GYN prep
 
-SonoBuddy has **340 OB/GYN practice questions**, each with a **detailed explanation and a hint**, so you can reason toward the answer before revealing it.
+Registry Prep has **340 OB/GYN practice questions**, each with a **detailed explanation and a hint**, so you can reason toward the answer before revealing it.
 
 - **Study Mode** by category matches the weekly plan above, so week 4 can be all placenta and fluid.
 - **Quick 10** (about 5 minutes) fits between patients or classes.
@@ -138,7 +138,7 @@ SonoBuddy has **340 OB/GYN practice questions**, each with a **detailed explanat
 
 **Pro includes every registry**, all 9 in one plan. That means your OB/GYN prep and your **370+ SPI questions** with **3 full-length SPI mocks** come together, plus Abdomen if you're also working toward that specialty (see our [ARDMS abdomen exam content breakdown](/blog/ardms-abdomen-exam-content-breakdown)). Pro Lifetime is $49.99 one-time. Study on iPhone, Android or the web, with progress synced to your account.
 
-**[Download SonoBuddy](/prep)** and start with a free Quick 10 today.
+**[Download SonoBuddy Registry Prep](/prep)** and start with a free Quick 10 today.
 
 <!-- FAQ -->
 Q: What is the OB/GYN registry exam?

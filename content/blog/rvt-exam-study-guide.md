@@ -124,9 +124,9 @@ This plan assumes you've already passed the SPI or are studying for it separatel
 
 Each week, split your time: about **one-third learning, two-thirds answering questions and reviewing explanations**. Reading feels productive, but retrieving answers is what builds exam-day recall.
 
-## How SonoBuddy fits your RVT prep
+## How Registry Prep fits your RVT prep
 
-SonoBuddy has **510 Vascular (RVT) practice questions** and **3 full-length RVT mocks**, each **170 questions in 3 hours**. Mocks include a question grid, flagging, a review screen and auto-submit when time runs out, so week 7 feels like the real thing.
+Registry Prep has **510 Vascular (RVT) practice questions** and **3 full-length RVT mocks**, each **170 questions in 3 hours**. Mocks include a question grid, flagging, a review screen and auto-submit when time runs out, so week 7 feels like the real thing.
 
 - **Every question has a detailed explanation and a hint**, so you can work toward the answer before revealing it.
 - **Study Mode** lets you drill one category at a time, matching the weekly plan above.
@@ -136,7 +136,7 @@ SonoBuddy has **510 Vascular (RVT) practice questions** and **3 full-length RVT 
 
 Pro covers all 9 registries, so the same plan includes **370+ SPI questions** and 3 SPI mocks if you're taking both exams. It's $49.99 one-time for Pro Lifetime. Study on iPhone, Android or the web, and your progress syncs to your account.
 
-**[Download SonoBuddy](/prep)** and start with a free Quick 10 today. Want help on the day itself? Read our [ARDMS exam day tips](/blog/ardms-exam-day-tips).
+**[Download SonoBuddy Registry Prep](/prep)** and start with a free Quick 10 today. Want help on the day itself? Read our [ARDMS exam day tips](/blog/ardms-exam-day-tips).
 
 <!-- FAQ -->
 Q: What exams do I need for the RVT credential?

@@ -199,9 +199,9 @@ Practice questions help most when you use them to find gaps, not to collect scor
 
 For the full study plan, read [how to pass the ARDMS SPI exam on your first try](/blog/how-to-pass-ardms-spi-exam-first-try).
 
-## Keep going with SonoBuddy
+## Keep going with Registry Prep
 
-These 12 questions are a sample of the format. SonoBuddy has **370+ SPI practice questions**, each with a **detailed explanation and a hint** so you can work toward the answer before revealing it.
+These 12 questions are a sample of the format. Registry Prep has **370+ SPI practice questions**, each with a **detailed explanation and a hint** so you can work toward the answer before revealing it.
 
 - **3 full-length SPI mocks**, each **110 questions in 2 hours**, with a question grid, flagging, a review screen and auto-submit when time runs out.
 - A **24-question SPI Artifact Drill** for the artifact questions that trip people up.
@@ -222,4 +222,4 @@ A: Doppler concepts and image optimization are the largest areas on the Septembe
 Q: How many SPI practice questions should I do before the exam?
 A: There's no magic number. Aim to cover every outline topic, review every explanation, and take a few full-length timed mocks until your scores are steady.
 Q: Where can I get more free SPI practice questions?
-A: SonoBuddy gives you one free Quick 10 a day, about 5 minutes of questions with explanations. Pro adds 370+ SPI questions, 3 full-length mocks and a 24-question Artifact Drill.
+A: Registry Prep gives you one free Quick 10 a day, about 5 minutes of questions with explanations. Pro adds 370+ SPI questions, 3 full-length mocks and a 24-question Artifact Drill.

@@ -7,9 +7,9 @@ tags: ["registry prep", "ARDMS", "vascular", "RVT", "practice questions"]
 metaTitle: "Free RVT Practice Test (10 Interactive Questions) | SonoBuddy"
 keyword: "RVT practice test"
 ---
-Studying for the Vascular Technology (VT) exam for your RVT? This free RVT practice test has **10 vascular questions you can answer right on this page**. Tap an answer to see whether you got it and read the explanation, the same way it works in the SonoBuddy app. No sign-up.
+Studying for the Vascular Technology (VT) exam for your RVT? This free RVT practice test has **10 vascular questions you can answer right on this page**. Tap an answer to see whether you got it and read the explanation, the same way it works in the SonoBuddy Registry Prep app. No sign-up.
 
-The questions cover what the VT exam keeps coming back to: **hemodynamics, cerebrovascular testing, physiologic testing like the ABI, and venous disease**, plus one physics question and one on the abdominal aorta. They're original SonoBuddy practice questions, not real exam questions, and they're written to test the same reasoning.
+The questions cover what the VT exam keeps coming back to: **hemodynamics, cerebrovascular testing, physiologic testing like the ABI, and venous disease**, plus one physics question and one on the abdominal aorta. They're original Registry Prep practice questions, not real exam questions, and they're written to test the same reasoning.
 
 ## How to get the most out of this test
 
@@ -78,7 +78,7 @@ For the full picture of the exam, see our [RVT exam study guide](/blog/rvt-exam-
 
 ## Keep going with more RVT practice
 
-Ten questions give you a snapshot, not a full picture. SonoBuddy gives you:
+Ten questions give you a snapshot, not a full picture. Registry Prep gives you:
 
 - **510 Vascular (RVT) practice questions**, each with a detailed explanation and a hint
 - **3 full-length RVT mock exams**, timed like the real thing: 170 questions in 3 hours, with a question grid, flags and a review screen
@@ -86,13 +86,13 @@ Ten questions give you a snapshot, not a full picture. SonoBuddy gives you:
 - **Vascular flashcards** and a **free Quick 10 every day**
 - **SPI practice included:** Pro covers all 9 registries in one plan
 
-**[Download SonoBuddy free](/prep?utm_source=blog&utm_medium=article&utm_campaign=rvt-practice-test)** on iPhone or Android.
+**[Download Registry Prep free](/prep?utm_source=blog&utm_medium=article&utm_campaign=rvt-practice-test)** on iPhone or Android.
 
 <!-- FAQ -->
 Q: Is this RVT practice test free?
-A: Yes. All 10 questions, hints and explanations are free on this page with no sign-up. The SonoBuddy app also gives you a free Quick 10 every day.
+A: Yes. All 10 questions, hints and explanations are free on this page with no sign-up. The Registry Prep app also gives you a free Quick 10 every day.
 Q: Are these real RVT exam questions?
-A: No. They are original SonoBuddy practice questions written to test the same concepts as the Vascular Technology exam. Real exam questions are confidential.
+A: No. They are original Registry Prep practice questions written to test the same concepts as the Vascular Technology exam. Real exam questions are confidential.
 Q: What exams do I need for the RVT?
 A: The RVT credential requires passing two ARDMS exams: the SPI (Sonography Principles and Instrumentation) and the Vascular Technology (VT) specialty exam. Both are scored on a 300–700 scale, and 555 passes.
 Q: How long is the Vascular Technology exam?

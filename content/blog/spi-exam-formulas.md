@@ -174,7 +174,7 @@ Copy this onto your note board in the first minute of the exam.
 
 Reading this page once won't make the relationships stick. Answering questions will. Write the table from memory each morning for a week, re-solve the examples above using only 1.54, 13 and 77,000, and do mixed question sets, because the exam won't tell you which formula a question is about.
 
-SonoBuddy has **370+ SPI practice questions**, each with a **detailed explanation and a hint**. Use **Study Mode** to drill one category, run a **Quick 10** (about 5 minutes) between classes, and review the **SPI flashcard study guide** for quick recall. When your relationships are solid, take one of the **3 full-length SPI mocks** (110 questions, 2 hours) to practice under real timing.
+Registry Prep has **370+ SPI practice questions**, each with a **detailed explanation and a hint**. Use **Study Mode** to drill one category, run a **Quick 10** (about 5 minutes) between classes, and review the **SPI flashcard study guide** for quick recall. When your relationships are solid, take one of the **3 full-length SPI mocks** (110 questions, 2 hours) to practice under real timing.
 
 **[Start free](/prep)** with one Quick 10 a day, or go Pro for all 9 registries for $49.99 one-time with Pro Lifetime. For the big-picture study plan, read [how to pass the ARDMS SPI exam on your first try](/blog/how-to-pass-ardms-spi-exam-first-try).
 

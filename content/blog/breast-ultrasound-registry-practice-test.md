@@ -7,9 +7,9 @@ tags: ["registry prep", "ARDMS", "breast", "practice questions"]
 metaTitle: "Free Breast Ultrasound Registry Practice Test | SonoBuddy"
 keyword: "breast ultrasound registry practice test"
 ---
-Studying for the ARDMS Breast exam? This free breast ultrasound registry practice test has **10 questions you can answer right on this page**. Tap an answer to see whether you got it and read the explanation, the same way it works in the SonoBuddy app. No sign-up.
+Studying for the ARDMS Breast exam? This free breast ultrasound registry practice test has **10 questions you can answer right on this page**. Tap an answer to see whether you got it and read the explanation, the same way it works in the SonoBuddy Registry Prep app. No sign-up.
 
-The questions cover what the Breast (BR) exam keeps coming back to: **scanning technique, BI-RADS, benign and malignant disease, and axillary lymph nodes**. They're original SonoBuddy practice questions, not real exam questions, and they're written to test the same reasoning.
+The questions cover what the Breast (BR) exam keeps coming back to: **scanning technique, BI-RADS, benign and malignant disease, and axillary lymph nodes**. They're original Registry Prep practice questions, not real exam questions, and they're written to test the same reasoning.
 
 ## How to get the most out of this test
 
@@ -77,7 +77,7 @@ Breast is one of the RDMS specialties, so you'll also need the SPI. Try the [fre
 
 ## Keep going with more breast ultrasound practice
 
-Ten questions give you a snapshot, not a full picture. SonoBuddy gives you:
+Ten questions give you a snapshot, not a full picture. Registry Prep gives you:
 
 - **340 Breast practice questions**, each with a detailed explanation and a hint
 - **2 full-length Breast mock exams**, timed like the real thing: 170 questions in 3 hours, with a question grid, flags, a review screen and auto-submit
@@ -85,13 +85,13 @@ Ten questions give you a snapshot, not a full picture. SonoBuddy gives you:
 - **Breast flashcards**, an exam-date countdown and a **free Quick 10 every day**
 - **SPI practice included:** Pro covers all 9 registries in one plan
 
-**[Download SonoBuddy free](/prep?utm_source=blog&utm_medium=article&utm_campaign=breast-ultrasound-registry-practice-test)** on iPhone or Android.
+**[Download Registry Prep free](/prep?utm_source=blog&utm_medium=article&utm_campaign=breast-ultrasound-registry-practice-test)** on iPhone or Android.
 
 <!-- FAQ -->
 Q: Is this breast ultrasound registry practice test free?
-A: Yes. All 10 questions, hints and explanations are free on this page with no sign-up. The SonoBuddy app also gives you a free Quick 10 every day.
+A: Yes. All 10 questions, hints and explanations are free on this page with no sign-up. The Registry Prep app also gives you a free Quick 10 every day.
 Q: Are these real ARDMS Breast exam questions?
-A: No. They are original SonoBuddy practice questions written to test the same concepts as the Breast exam. Real exam questions are confidential.
+A: No. They are original Registry Prep practice questions written to test the same concepts as the Breast exam. Real exam questions are confidential.
 Q: Which exams do I need for the RDMS with the Breast specialty?
 A: You need to pass two ARDMS exams: the SPI (Sonography Principles and Instrumentation) and the Breast (BR) specialty exam. Both are scored on a 300–700 scale, and 555 passes.
 Q: How long is the ARDMS Breast exam?

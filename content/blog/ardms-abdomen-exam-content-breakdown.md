@@ -139,13 +139,13 @@ A few notes on the ones that trip students up:
 
 Each week, combine short reading sessions with plenty of practice questions, and review every explanation, including on questions you got right. Hotspot questions reward image recognition, so look at lots of images of both normal anatomy and pathology.
 
-## Practice with SonoBuddy Abdomen
+## Practice with Registry Prep Abdomen
 
-SonoBuddy includes **340 original Abdomen practice questions** and **2 full-length Abdomen mock exams** of **170 questions in 3 hours**, slightly longer than the real exam's ~165 questions, so you build a little extra stamina. Mocks include a question grid, flagging, a review screen and auto-submit when time runs out.
+Registry Prep includes **340 original Abdomen practice questions** and **2 full-length Abdomen mock exams** of **170 questions in 3 hours**, slightly longer than the real exam's ~165 questions, so you build a little extra stamina. Mocks include a question grid, flagging, a review screen and auto-submit when time runs out.
 
 Every question has a **detailed explanation and a hint**. Use **Study Mode** to drill one category at a time (biliary or vasculature, for example), run a **Quick 10** session in about 5 minutes, and review with the **Abdomen flashcard study guide**. Your progress screen tracks accuracy, streak and weak categories, and the exam-date countdown keeps your timeline honest. It all syncs across iPhone, Android and the web.
 
-**[Start free](/prep)** with one Quick 10 a day. **SonoBuddy Pro** unlocks every question and mock for **$49.99 one-time** for Pro Lifetime.
+**[Start free](/prep)** with one Quick 10 a day. **Registry Prep Pro** unlocks every question and mock for **$49.99 one-time** for Pro Lifetime.
 
 Haven't taken the SPI yet? Start with [how to pass the ARDMS SPI exam on your first try](/blog/how-to-pass-ardms-spi-exam-first-try), and when your date gets close, read our [ARDMS exam day tips](/blog/ardms-exam-day-tips).
 
@@ -158,7 +158,7 @@ Q: Does the Abdomen exam include the thyroid and scrotum?
 A: Yes. Superficial structures such as the thyroid, neck and scrotum are part of the Abdomen exam content. Check the official outline on ardms.org for the current domains.
 Q: What is the normal common bile duct diameter?
 A: About 6 mm is a commonly cited upper limit, but the duct can be larger in older patients and after cholecystectomy.
-Q: How many Abdomen practice questions does SonoBuddy have?
-A: SonoBuddy has 340 original Abdomen practice questions plus 2 full-length mock exams of 170 questions in 3 hours, each with detailed explanations and hints.
+Q: How many Abdomen practice questions does Registry Prep have?
+A: Registry Prep has 340 original Abdomen practice questions plus 2 full-length mock exams of 170 questions in 3 hours, each with detailed explanations and hints.
 Q: Do I need to pass the SPI for the RDMS Abdomen credential?
 A: Yes. The RDMS credential requires passing the SPI along with a specialty exam such as Abdomen.

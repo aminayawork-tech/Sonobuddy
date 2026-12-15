@@ -64,9 +64,9 @@ Here's how to use them:
 3. **Late in your plan, go full-length and timed.** You need to know what minute 90 feels like.
 4. **Track weak categories.** Your accuracy by topic tells you where the next week of study should go.
 
-### Where SonoBuddy fits
+### Where Registry Prep fits
 
-SonoBuddy was built around this exact approach. For SPI, you get **370+ practice questions** and **3 full-length SPI mock exams** timed like the real thing: **110 questions in 2 hours**, with a question grid, flagging, a review screen and auto-submit when time runs out. Every question includes a **detailed explanation and a hint**, so you can nudge yourself toward the answer before revealing it.
+Registry Prep was built around this exact approach. For SPI, you get **370+ practice questions** and **3 full-length SPI mock exams** timed like the real thing: **110 questions in 2 hours**, with a question grid, flagging, a review screen and auto-submit when time runs out. Every question includes a **detailed explanation and a hint**, so you can nudge yourself toward the answer before revealing it.
 
 You can also:
 
@@ -110,7 +110,7 @@ You'll receive a **score report** after the exam, and it will also be available 
 
 Passing the SPI on your first try comes down to three things: study what the current outline emphasizes (Doppler and image optimization), practice with active recall instead of re-reading, and rehearse under real timing.
 
-**[Start free with SonoBuddy](/prep)** and get one Quick 10 a day on the free plan. When you're ready for the full question bank, all mock exams and flashcards, **SonoBuddy Pro** is **$49.99 one-time** for Pro Lifetime.
+**[Start free with SonoBuddy Registry Prep](/prep)** and get one Quick 10 a day on the free plan. When you're ready for the full question bank, all mock exams and flashcards, **Registry Prep Pro** is **$49.99 one-time** for Pro Lifetime.
 
 Want to know what to expect on test day itself? Read our [ARDMS exam day tips](/blog/ardms-exam-day-tips).
 

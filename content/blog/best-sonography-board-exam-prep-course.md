@@ -76,9 +76,9 @@ All-in-one apps combine practice questions, explanations, mock exams, review too
 
 ## Why an all-in-one app is the best primary resource for most students
 
-For most students, the biggest gap isn't access to information. It's **consistent, active practice under realistic conditions**. That's exactly what an all-in-one app is designed to deliver, and it's why we built SonoBuddy the way we did.
+For most students, the biggest gap isn't access to information. It's **consistent, active practice under realistic conditions**. That's exactly what an all-in-one app is designed to deliver, and it's why we built SonoBuddy Registry Prep the way we did.
 
-Here's what you get with SonoBuddy:
+Here's what you get with Registry Prep:
 
 - **3,200+ practice questions** across **9 registries**: SPI, Vascular (RVT), Abdomen, OB/GYN, Adult Echo, Breast, Pediatric, Fetal Echo and Musculoskeletal (MSK).
 - **A detailed explanation and a hint for every question**, so each miss becomes a lesson and you can nudge yourself before revealing the answer.
@@ -88,7 +88,7 @@ Here's what you get with SonoBuddy:
 - **Progress tracking per registry**: accuracy, streak and weak categories, plus an **exam-date countdown**.
 - **iPhone and Android apps plus the web**, with progress synced to your account so you can switch devices anytime.
 
-And the pricing is straightforward. The **free plan** includes one Quick 10 a day. **SonoBuddy Pro** unlocks everything for **$49.99 one-time** (Pro Lifetime).
+And the pricing is straightforward. The **free plan** includes one Quick 10 a day. **Registry Prep Pro** unlocks everything for **$49.99 one-time** (Pro Lifetime).
 
 ## When a textbook still helps
 
@@ -109,9 +109,9 @@ In those cases, use the textbook to build understanding and an app to turn that 
 
 Whatever you choose, make sure your plan includes three things: **active practice**, **review of every explanation**, and **at least two or three timed full-length mock exams** before test day. And always check the official content outline for your exam on [ardms.org](https://www.ardms.org) so you know what to prioritize.
 
-## Try SonoBuddy free
+## Try Registry Prep free
 
-The best way to know if a resource fits is to use it. **[Start free with SonoBuddy](/prep)**: no commitment, one Quick 10 a day, on iPhone or Android.
+The best way to know if a resource fits is to use it. **[Start free with SonoBuddy Registry Prep](/prep)**: no commitment, one Quick 10 a day, on iPhone or Android.
 
 Getting ready for the SPI? Read [how to pass the ARDMS SPI exam on your first try](/blog/how-to-pass-ardms-spi-exam-first-try). Preparing for Abdomen? See [what's on the ARDMS Abdomen exam](/blog/ardms-abdomen-exam-content-breakdown).
 
@@ -120,9 +120,9 @@ Q: What is the best sonography board exam prep course?
 A: It depends on how you study, but for most students an all-in-one app with practice questions, explanations, timed mock exams and progress tracking works best as a primary resource. Add a textbook if you need foundational explanations.
 Q: Do I need a textbook to pass the ARDMS exams?
 A: Not always. A textbook helps most when you're learning a subject from scratch or keep missing the same concept. Many students pair one with daily question practice.
-Q: How many practice questions does SonoBuddy have?
-A: SonoBuddy has 3,200+ practice questions across 9 registries, and every question has a detailed explanation and a hint.
-Q: Does SonoBuddy include full-length mock exams?
-A: Yes. SonoBuddy includes 20 full-length mock exams timed like the real exams: SPI mocks are 110 questions in 2 hours, and RVT and specialty mocks are 170 questions in 3 hours.
-Q: How much does SonoBuddy cost?
-A: The free plan includes one Quick 10 a day. SonoBuddy Pro Lifetime is $49.99 one-time.
+Q: How many practice questions does Registry Prep have?
+A: Registry Prep has 3,200+ practice questions across 9 registries, and every question has a detailed explanation and a hint.
+Q: Does Registry Prep include full-length mock exams?
+A: Yes. Registry Prep includes 20 full-length mock exams timed like the real exams: SPI mocks are 110 questions in 2 hours, and RVT and specialty mocks are 170 questions in 3 hours.
+Q: How much does Registry Prep cost?
+A: The free plan includes one Quick 10 a day. Registry Prep Pro Lifetime is $49.99 one-time.

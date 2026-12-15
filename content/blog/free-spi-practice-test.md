@@ -7,11 +7,11 @@ tags: ["registry prep", "ARDMS", "SPI", "physics", "practice questions"]
 metaTitle: "Free SPI Practice Test (10 Interactive Questions) | SonoBuddy"
 keyword: "SPI practice test"
 ---
-Want a quick, honest check on where you stand for the ARDMS SPI? This free SPI practice test has **10 questions you can answer right on this page**. Tap an answer and you'll see right away whether you got it, plus the explanation, the same way it works in the SonoBuddy app. No sign-up.
+Want a quick, honest check on where you stand for the ARDMS SPI? This free SPI practice test has **10 questions you can answer right on this page**. Tap an answer and you'll see right away whether you got it, plus the explanation, the same way it works in the SonoBuddy Registry Prep app. No sign-up.
 
 The questions aren't random. Under the SPI content outline ARDMS updated in September 2023, **Doppler concepts and image optimization are the largest areas** of the exam, so most of this test lives there. The last three cover physics, transducers and safety, which the SPI also likes to test.
 
-These are original SonoBuddy practice questions, not real exam questions. They're written to test the same kind of thinking the SPI asks for.
+These are original Registry Prep practice questions, not real exam questions. They're written to test the same kind of thinking the SPI asks for.
 
 ## How to get the most out of this test
 
@@ -70,7 +70,7 @@ If you noticed one pattern more than the others, that's where to focus. Our [SPI
 
 ## Keep going with more SPI practice
 
-Ten questions give you a snapshot, not a full picture. To be ready for exam day you'll want hundreds of questions and at least two or three full-length timed mocks. SonoBuddy gives you:
+Ten questions give you a snapshot, not a full picture. To be ready for exam day you'll want hundreds of questions and at least two or three full-length timed mocks. Registry Prep gives you:
 
 - **370+ SPI practice questions**, each with a detailed explanation and a hint, like the ones above
 - **3 full-length SPI mock exams**, timed like the real thing: 110 questions in 2 hours, with a question grid, flags and a review screen
@@ -78,13 +78,13 @@ Ten questions give you a snapshot, not a full picture. To be ready for exam day 
 - **Study Mode** to drill one category at a time, plus progress tracking that shows your weak categories
 - A **free Quick 10 every day**, about 5 minutes
 
-**[Download SonoBuddy free](/prep?utm_source=blog&utm_medium=article&utm_campaign=spi-practice-test)** on iPhone or Android. Want twelve more free questions? Try our [12 free SPI practice questions with answers](/blog/free-spi-practice-questions).
+**[Download Registry Prep free](/prep?utm_source=blog&utm_medium=article&utm_campaign=spi-practice-test)** on iPhone or Android. Want twelve more free questions? Try our [12 free SPI practice questions with answers](/blog/free-spi-practice-questions).
 
 <!-- FAQ -->
 Q: Is this SPI practice test free?
-A: Yes. All 10 questions, hints and explanations are free on this page, with no sign-up. The SonoBuddy app also gives you a free Quick 10 every day.
+A: Yes. All 10 questions, hints and explanations are free on this page, with no sign-up. The Registry Prep app also gives you a free Quick 10 every day.
 Q: Are these real SPI exam questions?
-A: No. They are original SonoBuddy practice questions written to test the same concepts the SPI emphasizes, especially Doppler and image optimization. Real exam questions are confidential.
+A: No. They are original Registry Prep practice questions written to test the same concepts the SPI emphasizes, especially Doppler and image optimization. Real exam questions are confidential.
 Q: What score means I'm ready for the SPI?
 A: One short quiz can't predict your result. Use it to find weak topics. A better readiness check is scoring consistently well on full-length timed mocks of about 110 questions in 2 hours, and reviewing every miss.
 Q: How many questions are on the real SPI exam?

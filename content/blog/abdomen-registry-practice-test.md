@@ -7,9 +7,9 @@ tags: ["registry prep", "ARDMS", "abdomen", "practice questions"]
 metaTitle: "Abdomen Registry Practice Test (10 Questions) | SonoBuddy"
 keyword: "abdomen registry practice questions"
 ---
-Looking for abdomen registry practice questions you can try right now? This free practice test has **10 ARDMS Abdomen questions you can answer right on this page**. Tap an answer to see whether you got it and read the explanation, the same way it works in the SonoBuddy app. No sign-up.
+Looking for abdomen registry practice questions you can try right now? This free practice test has **10 ARDMS Abdomen questions you can answer right on this page**. Tap an answer to see whether you got it and read the explanation, the same way it works in the SonoBuddy Registry Prep app. No sign-up.
 
-The questions cover what the Abdomen (AB) exam keeps coming back to: **the liver, the biliary tree, the pancreas, the kidneys and the abdominal vessels**. They're original SonoBuddy practice questions, not real exam questions, and they're written to test the same reasoning.
+The questions cover what the Abdomen (AB) exam keeps coming back to: **the liver, the biliary tree, the pancreas, the kidneys and the abdominal vessels**. They're original Registry Prep practice questions, not real exam questions, and they're written to test the same reasoning.
 
 ## How to get the most out of this test
 
@@ -77,7 +77,7 @@ For the full list of topics, normal values and pathology, see [what's on the ARD
 
 ## Keep going with more abdomen registry practice
 
-Ten questions give you a snapshot, not a full picture. SonoBuddy gives you:
+Ten questions give you a snapshot, not a full picture. Registry Prep gives you:
 
 - **340 Abdomen practice questions**, each with a detailed explanation and a hint
 - **2 full-length Abdomen mock exams**, timed like the real thing: 170 questions in 3 hours, with a question grid, flags, a review screen and auto-submit
@@ -85,13 +85,13 @@ Ten questions give you a snapshot, not a full picture. SonoBuddy gives you:
 - **Abdomen flashcards**, an exam-date countdown and a **free Quick 10 every day**
 - **SPI practice included:** Pro covers all 9 registries in one plan
 
-**[Download SonoBuddy free](/prep?utm_source=blog&utm_medium=article&utm_campaign=abdomen-registry-practice-test)** on iPhone or Android.
+**[Download Registry Prep free](/prep?utm_source=blog&utm_medium=article&utm_campaign=abdomen-registry-practice-test)** on iPhone or Android.
 
 <!-- FAQ -->
 Q: Is this abdomen registry practice test free?
-A: Yes. All 10 questions, hints and explanations are free on this page with no sign-up. The SonoBuddy app also gives you a free Quick 10 every day.
+A: Yes. All 10 questions, hints and explanations are free on this page with no sign-up. The Registry Prep app also gives you a free Quick 10 every day.
 Q: Are these real ARDMS Abdomen exam questions?
-A: No. They are original SonoBuddy practice questions written to test the same concepts as the Abdomen exam. Real exam questions are confidential.
+A: No. They are original Registry Prep practice questions written to test the same concepts as the Abdomen exam. Real exam questions are confidential.
 Q: Which exams do I need for the RDMS with the Abdomen specialty?
 A: You need to pass two ARDMS exams: the SPI (Sonography Principles and Instrumentation) and the Abdomen (AB) specialty exam. Both are scored on a 300–700 scale, and 555 passes.
 Q: How long is the ARDMS Abdomen exam?

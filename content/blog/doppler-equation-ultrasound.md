@@ -123,7 +123,7 @@ Fixes include raising the PRF (scale), lowering the baseline, using a lower-freq
 
 Doppler concepts are one of the largest areas on the SPI under the September 2023 outline, so it's worth drilling until the relationships come instantly.
 
-SonoBuddy has **370+ SPI practice questions**, each with a **detailed explanation and a hint**. Drill Doppler in **Study Mode**, warm up with a 5-minute **Quick 10**, and test your pacing on **3 full-length SPI mocks** (110 questions, 2 hours). Pro covers all 9 registries, including **Vascular (RVT)** with 510 questions, for $49.99 one-time (Pro Lifetime).
+Registry Prep has **370+ SPI practice questions**, each with a **detailed explanation and a hint**. Drill Doppler in **Study Mode**, warm up with a 5-minute **Quick 10**, and test your pacing on **3 full-length SPI mocks** (110 questions, 2 hours). Pro covers all 9 registries, including **Vascular (RVT)** with 510 questions, for $49.99 one-time (Pro Lifetime).
 
 **[Start free](/prep)** with one Quick 10 a day. Want a quick check first? Try our [12 free SPI practice questions](/blog/free-spi-practice-questions).
 

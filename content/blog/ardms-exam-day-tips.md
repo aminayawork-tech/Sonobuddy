@@ -102,11 +102,11 @@ If you passed, congratulations, and take a real break. If you didn't, it's not t
 
 ## Practice exam day before exam day
 
-The best way to make exam day feel familiar is to rehearse it. SonoBuddy includes **20 full-length mock exams** timed like the real exams: **SPI mocks are 110 questions in 2 hours**, and **RVT and specialty mocks are 170 questions in 3 hours**. Each one has a question grid, flagging, a review screen and auto-submit when time runs out, so you can practice your pacing checkpoints exactly as you'll use them.
+The best way to make exam day feel familiar is to rehearse it. Registry Prep includes **20 full-length mock exams** timed like the real exams: **SPI mocks are 110 questions in 2 hours**, and **RVT and specialty mocks are 170 questions in 3 hours**. Each one has a question grid, flagging, a review screen and auto-submit when time runs out, so you can practice your pacing checkpoints exactly as you'll use them.
 
 Every question comes with a **detailed explanation and a hint**, and your progress screen tracks accuracy, streaks and weak categories across all **9 registries**: SPI, Vascular (RVT), Abdomen, OB/GYN, Adult Echo, Breast, Pediatric, Fetal Echo and MSK. That makes it easy to build your final-week review around what you actually need, on iPhone, Android or the web.
 
-**[Start free](/prep)** with one Quick 10 a day, or unlock every mock exam with **SonoBuddy Pro**: **$49.99 one-time** for Pro Lifetime.
+**[Start free](/prep)** with one Quick 10 a day, or unlock every mock exam with **Registry Prep Pro**: **$49.99 one-time** for Pro Lifetime.
 
 Still in the early stages? Start with our guide on [how to pass the ARDMS SPI exam on your first try](/blog/how-to-pass-ardms-spi-exam-first-try).
 
