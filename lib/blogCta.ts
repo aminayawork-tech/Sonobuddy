@@ -2,7 +2,7 @@ import { PROMOTE_SONOBUDDY_AI } from '@/lib/sonobuddy-ai';
 /**
  * Which app a blog article should promote, and how. Picked from the article's
  * title, tags and slug so each reader sees the app that matches what they
- * came for: registry readers → SonoPass, job/career readers → SonoBuddy's
+ * came for: registry readers → SonoBuddy Registry Prep, job/career readers → SonoBuddy's
  * job board, image-reading readers → SonoBuddy AI, everyone else →
  * SonoBuddy's reference.
  */
@@ -31,7 +31,7 @@ const APPS = {
     androidUrl: 'https://play.google.com/store/apps/details?id=com.sonobuddy.app', accent: 'sky' as const,
   },
   sonopass: {
-    name: ['Sono', 'Pass'] as [string, string], icon: '/images/sonopass-icon.png', iosAppId: '6832092029',
+    name: ['SonoBuddy', ' Prep'] as [string, string], icon: '/images/sonobuddy-prep-icon.png', iosAppId: '6832092029',
     iosUrl: 'https://apps.apple.com/us/app/sonopass-ultrasound-exam-prep/id6832092029',
     androidUrl: 'https://play.google.com/store/apps/details?id=com.sonopass.app', accent: 'emerald' as const,
   },
@@ -58,9 +58,9 @@ const COPY: Record<BlogAngle, { app: BlogApp; eyebrow: string; headline: string;
   },
   registry: {
     app: 'sonopass', eyebrow: 'Studying for your registry?',
-    headline: 'Pass your registry with SonoPass',
+    headline: 'Pass your registry with SonoBuddy Registry Prep',
     body: 'Practice questions, timed mock exams and flashcards for SPI, Abdomen, OB/GYN, Vascular and more.',
-    button: 'Get SonoPass',
+    button: 'Get Registry Prep',
   },
   images: {
     app: 'sonobuddyai', eyebrow: 'Learn by doing',

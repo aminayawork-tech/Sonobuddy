@@ -12,9 +12,29 @@ export interface BlogPost {
   author: string;
   tags: string[];
   content: string;
+  /** Full <title> for search results, when it should differ from the headline. */
+  metaTitle?: string;
+  /** Questions and answers from a trailing `<!-- FAQ -->` block (Q: / A: lines). */
+  faqs: BlogFaq[];
 }
 
-export interface BlogPostMeta extends Omit<BlogPost, 'content'> {}
+export interface BlogFaq { q: string; a: string }
+
+/** Splits off an optional `<!-- FAQ -->` block of `Q:` / `A:` lines at the end of a post. */
+function splitFaqs(content: string): { body: string; faqs: BlogFaq[] } {
+  const [body, block = ''] = content.split('<!-- FAQ -->');
+  const faqs: BlogFaq[] = [];
+  let current: BlogFaq | null = null;
+  for (const line of block.split('\n')) {
+    const t = line.trim();
+    if (t.startsWith('Q:')) { current = { q: t.slice(2).trim(), a: '' }; faqs.push(current); }
+    else if (t.startsWith('A:') && current) current.a = t.slice(2).trim();
+    else if (t && current && current.a) current.a += ` ${t}`;
+  }
+  return { body, faqs };
+}
+
+export interface BlogPostMeta extends Omit<BlogPost, 'content' | 'metaTitle' | 'faqs'> {}
 
 function ensureBlogDir() {
   if (!fs.existsSync(BLOG_DIR)) {
@@ -62,7 +82,8 @@ export function getPostBySlug(slug: string): BlogPost | null {
   if (!fs.existsSync(filePath)) return null;
 
   const raw = fs.readFileSync(filePath, 'utf8');
-  const { data, content } = matter(raw);
+  const { data, content: rawContent } = matter(raw);
+  const { body: content, faqs } = splitFaqs(rawContent);
 
   return {
     slug,
@@ -72,5 +93,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
     author: data.author ?? 'SonoBuddy Team',
     tags: data.tags ?? [],
     content,
+    metaTitle: data.metaTitle,
+    faqs,
   };
 }
