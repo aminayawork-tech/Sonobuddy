@@ -61,7 +61,7 @@ export const FAMILY: FamilyApp[] = [
     icon: '/images/sonobuddy-ai-icon.png',
     accent: { text: 'text-violet-600', bg: 'bg-violet-500', ring: 'border-violet-100', button: 'bg-violet-600 hover:bg-violet-700', soft: 'from-violet-50' },
     appStore: 'https://apps.apple.com/us/app/sonobuddy-ai/id6835243858',
-    playStore: null, // not live on Google Play yet
+    playStore: 'https://play.google.com/store/apps/details?id=app.sonobuddy.ai',
     webApp: 'https://www.sonobuddyai.com/app',
   },
 ];

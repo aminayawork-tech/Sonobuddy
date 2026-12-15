@@ -38,8 +38,7 @@ const APPS = {
   sonobuddyai: {
     name: ['SonoBuddy', ' AI'] as [string, string], icon: '/images/sonobuddy-ai-icon.png', iosAppId: '6835243858',
     iosUrl: 'https://apps.apple.com/us/app/sonobuddy-ai/id6835243858',
-    // Not live on Google Play yet; Android readers get SonoBuddy instead.
-    androidUrl: null, accent: 'violet' as const,
+    androidUrl: 'https://play.google.com/store/apps/details?id=app.sonobuddy.ai', accent: 'violet' as const,
   },
 };
 

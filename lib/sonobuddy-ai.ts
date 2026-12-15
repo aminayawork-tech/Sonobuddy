@@ -10,18 +10,16 @@ import { platform } from '@/lib/sonopass';
 const APP_STORE_URL = 'https://apps.apple.com/us/app/sonobuddy-ai/id6835243858';
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=app.sonobuddy.ai';
 
-/**
- * Flip to true once SonoBuddy AI is live in production on Google Play; until
- * then its Play page is "Not Found", so Android users don't see the promo.
- */
-const LIVE_ON_GOOGLE_PLAY = false;
+/** SonoBuddy AI is live on Google Play, so Android users see the promo too. */
+const LIVE_ON_GOOGLE_PLAY = true;
 
 /**
  * Master switch for every SonoBuddy AI promotion (menu row, inline invites,
  * Home card, the Pro gift and its onboarding/paywall lines, blog CTAs and the
- * website section). Off until the launch marketing is ready.
+ * website section). The Pro gift also has its own switch, PRO_GIFT_ENABLED in
+ * lib/proGift.ts.
  */
-export const PROMOTE_SONOBUDDY_AI = false;
+export const PROMOTE_SONOBUDDY_AI = true;
 
 export function sonoBuddyAIAvailable(): boolean {
   if (!PROMOTE_SONOBUDDY_AI) return false;

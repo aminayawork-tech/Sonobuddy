@@ -35,12 +35,12 @@ const APPS: Record<AppId, {
     open: () => openSonoBuddyAI('home'),
   },
   sonopass: {
-    icon: '/images/sonopass-icon.png',
-    eyebrow: 'From the makers of SonoBuddy',
-    name: ['Sono', 'Pass'],
-    tagline: ' · Registry exam prep',
+    icon: '/images/sonobuddy-prep-icon.png',
+    eyebrow: 'Registry exam prep',
+    name: ['SonoBuddy', ' Registry Prep'],
+    tagline: '',
     body: 'Practice questions, timed mock exams & flashcards for SPI, AB, OB/GYN, vascular and more.',
-    cta: 'Try SonoPass →',
+    cta: 'Try Registry Prep →',
     accent: {
       eyebrow: 'text-emerald-600', name: 'text-emerald-600',
       button: 'bg-emerald-600 active:bg-emerald-700', border: 'border-emerald-100', bg: 'from-white to-emerald-50/60',

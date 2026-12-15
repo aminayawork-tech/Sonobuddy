@@ -42,14 +42,13 @@ export default function SonoPassCard({ placement }: { placement: 'home' | 'artic
   return (
     <div className="relative card p-4 flex items-center gap-3.5 border border-emerald-100 bg-gradient-to-br from-white to-emerald-50/60">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/sonopass-icon.png" alt="" className="w-12 h-12 rounded-2xl ring-1 ring-slate-900/[0.06] bg-white shrink-0" />
+      <img src="/images/sonobuddy-prep-icon.png" alt="" className="w-12 h-12 rounded-2xl ring-1 ring-slate-900/[0.06] bg-white shrink-0" />
       <div className="flex-1 min-w-0 pr-5">
         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-600 mb-0.5">
           {placement === 'home' ? 'From the makers of SonoBuddy' : 'Studying for your registry?'}
         </p>
         <p className="text-[15px] font-black tracking-tight leading-snug">
-          <span className="text-slate-900">Sono</span><span className="text-emerald-600">Pass</span>
-          <span className="text-slate-900 font-bold"> · Registry exam prep</span>
+          <span className="text-slate-900">SonoBuddy</span><span className="text-emerald-600"> Registry Prep</span>
         </p>
         <p className="text-[12px] text-slate-500 leading-snug mt-0.5">
           Practice questions, timed mock exams &amp; flashcards for SPI, AB, OB/GYN, vascular and more.
@@ -59,14 +58,14 @@ export default function SonoPassCard({ placement }: { placement: 'home' | 'artic
           onClick={() => openSonoPass(placement)}
           className="mt-2.5 inline-flex items-center gap-1 bg-emerald-600 active:bg-emerald-700 text-white text-[13px] font-bold px-3.5 py-1.5 rounded-full transition-colors"
         >
-          Try SonoPass →
+          Try Registry Prep →
         </button>
       </div>
       {placement === 'home' && (
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Hide SonoPass"
+          aria-label="Hide Registry Prep"
           className="absolute top-2.5 right-2.5 p-1 text-slate-300 hover:text-slate-500"
         >
           <X size={16} />
