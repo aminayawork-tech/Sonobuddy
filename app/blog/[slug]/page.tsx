@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import HeaderStoreButtons from '@/components/HeaderStoreButtons';
+import { SiteFooter, SiteHeader } from '@/components/site/SiteChrome';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import ArticleImage from '@/components/ArticleImage';
@@ -111,15 +111,7 @@ export default function BlogPostPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* NAV */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-sm">
-        <div className="max-w-3xl mx-auto px-5 h-14 flex items-center justify-between">
-          <Link href="/" className="text-xl font-black tracking-tight">
-            <span className="text-gray-900">Sono</span><span className="text-sky-500">Buddy</span>
-          </Link>
-          <HeaderStoreButtons />
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="pt-24 pb-20 px-5">
         <div className="max-w-3xl mx-auto">
@@ -194,17 +186,10 @@ export default function BlogPostPage({ params }: Props) {
 
       <BlogStickyBar cta={cta} />
 
-      {/* Footer */}
-      <footer className="border-t border-gray-100 py-8 pb-24 sm:pb-8 px-5 bg-white">
-        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-black tracking-tight">
-            <span className="text-gray-900">Sono</span><span className="text-sky-500">Buddy</span>
-          </Link>
-          <p className="text-gray-400 text-xs">
-            © {new Date().getFullYear()} SonoBuddy · For reference only. Not a diagnostic tool.
-          </p>
-        </div>
-      </footer>
+      {/* Leave room for the mobile sticky app bar */}
+      <div className="pb-20 sm:pb-0">
+        <SiteFooter />
+      </div>
     </div>
   );
 }
