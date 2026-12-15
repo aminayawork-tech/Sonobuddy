@@ -1,11 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Calendar, Tag, ArrowRight, Search } from 'lucide-react';
 import { parseLocalDate } from '@/lib/date';
 import type { BlogPostMeta } from '@/lib/blog';
 import { searchByWords } from '@/lib/fuzzy';
+import { pickAngle, type BlogAngle } from '@/lib/blogCta';
+
+// Topic filters, from the same classifier that picks each article's app card.
+const TOPICS: { id: 'all' | BlogAngle; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'registry', label: 'Registry exam prep' },
+  { id: 'reference', label: 'Clinical reference' },
+  { id: 'images', label: 'Scanning skills' },
+  { id: 'jobs', label: 'Career' },
+];
+type Topic = (typeof TOPICS)[number]['id'];
 
 function formatDate(dateStr: string) {
   return parseLocalDate(dateStr).toLocaleDateString('en-US', {
@@ -17,14 +28,61 @@ function formatDate(dateStr: string) {
 
 export default function BlogListClient({ posts }: { posts: BlogPostMeta[] }) {
   const [query, setQuery] = useState('');
+  const [topic, setTopic] = useState<Topic>('all');
+
+  // Deep link: /blog?topic=registry
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('topic');
+    if (t && TOPICS.some((x) => x.id === t)) setTopic(t as Topic);
+  }, []);
+
+  const pickTopic = (t: Topic) => {
+    setTopic(t);
+    const url = new URL(window.location.href);
+    if (t === 'all') url.searchParams.delete('topic'); else url.searchParams.set('topic', t);
+    window.history.replaceState(null, '', url);
+  };
+
+  const angleOf = (p: BlogPostMeta) => pickAngle(p.title, p.tags, p.slug);
+  const counts = posts.reduce<Record<string, number>>((acc, p) => {
+    const a = angleOf(p);
+    acc[a] = (acc[a] ?? 0) + 1;
+    return acc;
+  }, {});
+  const inTopic = topic === 'all' ? posts : posts.filter((p) => angleOf(p) === topic);
 
   const q = query.trim().toLowerCase();
   const visiblePosts = q
-    ? searchByWords(posts, q, (p) => [p.title, p.excerpt, ...p.tags], (p) => [p.title, ...p.tags])
-    : posts;
+    ? searchByWords(inTopic, q, (p) => [p.title, p.excerpt, ...p.tags], (p) => [p.title, ...p.tags])
+    : inTopic;
 
   return (
     <>
+      <div className="-mx-5 px-5 mb-5 flex gap-2 overflow-x-auto" role="tablist" aria-label="Topics">
+        {TOPICS.filter((t) => t.id === 'all' || counts[t.id]).map((t) => {
+          const active = topic === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => pickTopic(t.id)}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold border transition-colors ${
+                active
+                  ? 'bg-gray-900 border-gray-900 text-white'
+                  : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:text-gray-900'
+              }`}
+            >
+              {t.label}
+              <span className={`ml-1.5 tabular-nums ${active ? 'text-gray-300' : 'text-gray-400'}`}>
+                {t.id === 'all' ? posts.length : counts[t.id]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="relative mb-8">
         <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
         <input
@@ -38,7 +96,7 @@ export default function BlogListClient({ posts }: { posts: BlogPostMeta[] }) {
 
       {visiblePosts.length === 0 ? (
         <p className="text-gray-400">
-          {q ? 'No posts match your search.' : 'No posts yet — check back soon.'}
+          {q ? 'No posts match your search.' : 'No posts in this topic yet.'}
         </p>
       ) : (
         <div className="space-y-6">

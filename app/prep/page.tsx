@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import AppPage from '@/components/site/AppPage';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { appById } from '@/lib/apps';
+import { getAllPosts } from '@/lib/blog';
 
 export const metadata: Metadata = {
   title: { absolute: 'SonoBuddy Registry Prep: ARDMS Registry Exam Prep' },
@@ -9,6 +12,11 @@ export const metadata: Metadata = {
 };
 
 export default function PrepPage() {
+  // Free practice tests on the blog (articles with interactive questions)
+  const tests = getAllPosts()
+    .filter((p) => p.tags.includes('practice questions'))
+    .sort((a, b) => a.title.localeCompare(b.title));
+
   return (
     <AppPage
       app={appById('prep')}
@@ -34,6 +42,32 @@ export default function PrepPage() {
         { q: 'Can I try it before paying?', a: 'Yes. Free practice questions are included, with no credit card required.' },
         { q: 'Can I use it on a computer?', a: 'Yes. Sign in on the web with the same account and your progress syncs.' },
       ]}
-    />
+    >
+      {tests.length > 0 && (
+        <section className="py-20 px-5 border-t border-gray-100">
+          <div className="max-w-5xl mx-auto">
+            <p className="text-emerald-600 text-xs font-semibold uppercase tracking-widest">Try it here, no sign-up</p>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+              <h2 className="text-3xl font-black tracking-tight text-gray-900">Free practice tests</h2>
+              <Link href="/blog?topic=registry" className="text-sm font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1">
+                All registry articles <ArrowRight size={14} />
+              </Link>
+            </div>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              {tests.map((t) => (
+                <Link
+                  key={t.slug}
+                  href={`/blog/${t.slug}`}
+                  className="group rounded-2xl border border-gray-200 bg-white p-5 hover:border-emerald-300 hover:shadow-sm transition-all"
+                >
+                  <p className="font-bold text-gray-900 group-hover:text-emerald-700 leading-snug">{t.title}</p>
+                  <p className="mt-1.5 text-sm text-gray-500 leading-relaxed line-clamp-2">{t.excerpt}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </AppPage>
   );
 }
