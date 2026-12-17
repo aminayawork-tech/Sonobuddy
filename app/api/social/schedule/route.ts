@@ -20,6 +20,9 @@ export async function POST(req: NextRequest) {
   if (!post.dueAt || Date.parse(post.dueAt) < Date.now() + 2 * 60 * 1000) {
     return NextResponse.json({ error: 'Pick a date and time at least a few minutes from now' }, { status: 400, headers: noStore });
   }
+  if ((post.sourceMedia ?? post.media).some((m) => m.type === 'video') && !post.audio?.renderedAt) {
+    return NextResponse.json({ error: 'Videos need sound first: add a voiceover or music and make the video with sound' }, { status: 400, headers: noStore });
+  }
   if (!post.caption.trim() && post.media.length === 0) {
     return NextResponse.json({ error: 'Add a caption or media first' }, { status: 400, headers: noStore });
   }

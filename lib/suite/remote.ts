@@ -108,3 +108,47 @@ export async function rpc<T>(app: SuiteApp, redis: Cfg, fn: string, args: Record
   }
   return body as T;
 }
+
+/** GET a PostgREST path as the reader account, with an optional row range. */
+async function restGet(app: SuiteApp, redis: Cfg, path: string, range?: [number, number]): Promise<unknown[]> {
+  const r = remoteConfig(app);
+  if (!r) throw new Error('Not connected');
+  const call = async (token: string) =>
+    fetch(`${r.url}/rest/v1/${path}`, {
+      headers: { apikey: r.anon, Authorization: `Bearer ${token}`, ...(range ? { Range: `${range[0]}-${range[1]}`, 'Range-Unit': 'items' } : {}) },
+      cache: 'no-store',
+    });
+  let res = await call(await accessToken(app, r, redis));
+  if (res.status === 401) res = await call(await accessToken(app, r, redis, true));
+  if (!res.ok && res.status !== 206) throw new Error(`Analytics request failed (status ${res.status})`);
+  return (await res.json()) as unknown[];
+}
+
+const hourFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', hourCycle: 'h23' });
+const DOW: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+/**
+ * Screen views by weekday and hour (US Eastern) over the last 60 days, as
+ * {"dow-hour": count}, the same shape as SonoBuddy's own hours data. Cached
+ * for three hours, since it reads up to tens of thousands of rows.
+ */
+export async function activityByHour(app: SuiteApp, redis: Cfg): Promise<Record<string, number>> {
+  const key = `suite:hours:${app}`;
+  const cached = (await redisCommand(redis, ['GET', key])) as string | null;
+  if (cached) return JSON.parse(cached);
+  const since = new Date(Date.now() - 60 * 864e5).toISOString();
+  const path = `analytics_events?select=created_at&kind=eq.view&env=eq.prod&created_at=gte.${encodeURIComponent(since)}&order=created_at.asc`;
+  const out: Record<string, number> = {};
+  const PAGE = 1000;
+  for (let page = 0; page < 60; page++) {
+    const rows = (await restGet(app, redis, path, [page * PAGE, page * PAGE + PAGE - 1])) as { created_at: string }[];
+    for (const r of rows) {
+      const parts = hourFmt.formatToParts(new Date(r.created_at));
+      const k = `${DOW[parts.find((p) => p.type === 'weekday')?.value ?? ''] ?? 0}-${Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 24}`;
+      out[k] = (out[k] ?? 0) + 1;
+    }
+    if (rows.length < PAGE) break;
+  }
+  await redisCommand(redis, ['SET', key, JSON.stringify(out), 'EX', String(3 * 3600)]);
+  return out;
+}

@@ -30,8 +30,21 @@ export interface PlannedPost {
   dueAt: string | null;
   status: PostStatus;
   buffer?: Record<string, ChannelResult>;
+  /** Sound mixed into the post (music and/or a voiceover). */
+  audio?: PostAudio;
+  /** The original media, kept when `media` is replaced by a rendered video with sound. */
+  sourceMedia?: PlannedMedia[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PostAudio {
+  trackId?: string; trackUrl?: string; trackName?: string;
+  voiceText?: string; voiceId?: string; voiceUrl?: string;
+  musicVolume: number;   // 0–1
+  voiceVolume: number;   // 0–1
+  /** When the current `media` was rendered with this sound. */
+  renderedAt?: string;
 }
 
 export interface PlannerSettings {
