@@ -96,6 +96,8 @@ export function cleanPost(input: unknown, existing: PlannedPost | null): Planned
     id,
     title: str(b.title, 120) || existing?.title || 'Untitled post',
     series: str(b.series, 40) || existing?.series || 'Other',
+    app: (['reference', 'prep', 'ai'] as const).includes(b.app as 'reference') ? (b.app as PlannedPost['app']) : existing?.app,
+    format: typeof b.format === 'string' && /^[a-z]{2,20}$/.test(b.format) ? b.format : existing?.format,
     caption: typeof b.caption === 'string' ? b.caption.slice(0, 2200) : existing?.caption ?? '',
     media,
     channels,
