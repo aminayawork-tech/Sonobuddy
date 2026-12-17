@@ -1,5 +1,6 @@
 import { redisCommand } from '@/lib/redis';
 import { seedPosts } from './seed';
+import { PACKS } from './packs';
 import type { PlannedPost, PlannerSettings } from './types';
 
 type Cfg = { url: string; token: string };
@@ -9,6 +10,7 @@ type Cfg = { url: string; token: string };
 const POSTS = 'social:posts';
 const SEEDED = 'social:seeded';
 const SETTINGS = 'social:settings';
+const PACKS_KEY = 'social:packs';
 
 const DEFAULT_SETTINGS: PlannerSettings = { defaultChannels: [], fallbackTime: '19:00' };
 
@@ -20,6 +22,12 @@ export async function listPosts(cfg: Cfg): Promise<PlannedPost[]> {
     const posts = seedPosts(new Date().toISOString());
     const args = posts.flatMap((p) => [p.id, JSON.stringify(p)]);
     if (args.length) await redisCommand(cfg, ['HSET', POSTS, ...args]);
+  }
+  // New content packs: add their posts once (HSETNX keeps any edits already made).
+  for (const pack of PACKS) {
+    if ((await redisCommand(cfg, ['SADD', PACKS_KEY, pack.id])) === 1) {
+      for (const p of pack.posts(new Date().toISOString())) await redisCommand(cfg, ['HSETNX', POSTS, p.id, JSON.stringify(p)]);
+    }
   }
   const flat = (await redisCommand(cfg, ['HGETALL', POSTS])) as string[] | null;
   const out: PlannedPost[] = [];

@@ -758,7 +758,8 @@ export function sceneScale(spec: SceneSpec, side?: 'L' | 'R'): number {
 }
 
 // ── Entry point ──────────────────────────────────────────────────────────────
-export interface CalloutOut { n: number; text: string; tone: 'blue' | 'amber' }
+/** A numbered callout and where its marker sits, in layout units (W × H). */
+export interface CalloutOut { n: number; text: string; tone: 'blue' | 'amber'; x?: number; y?: number }
 
 export function renderScene(ctx: CanvasRenderingContext2D, spec: SceneSpec, opts: { labels: boolean }): CalloutOut[] {
   const layout = spec.layout ?? (spec.spectral ? 'duplex' : spec.mmode ? 'mmode' : 'full');
@@ -836,5 +837,5 @@ export function renderScene(ctx: CanvasRenderingContext2D, spec: SceneSpec, opts
   }
 
   if (opts.labels) marks.forEach((m, i) => marker(ctx, i + 1, m.x, m.y, m.tone));
-  return marks.map((m, i) => ({ n: i + 1, text: m.text, tone: m.tone }));
+  return marks.map((m, i) => ({ n: i + 1, text: m.text, tone: m.tone, x: m.x, y: m.y }));
 }

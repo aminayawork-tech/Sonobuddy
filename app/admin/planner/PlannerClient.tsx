@@ -204,20 +204,27 @@ export default function PlannerClient({ published }: { published: PublishedPost[
         const day = new Date(Date.now() + i * 24 * 3600 * 1000);
         const d = inET(day), key = dayKeyET(day), row = GRID[d.dow];
         const onDay = posts.filter((p) => p.dueAt && dayKeyET(new Date(p.dueAt)) === key);
+        // An empty brief only holds the slot until real content for it exists.
+        const isBrief = (p: PlannedPost) => p.id.startsWith('brief-') && p.media.length === 0;
         for (const slot of ['morning', 'midday', 'evening'] as Slot[]) {
           const [app, fmts] = row[slot];
-          if (onDay.some((p) => appOf(p) === app)) continue;           // this app already posts that day
+          if (onDay.some((p) => appOf(p) === app && !isBrief(p))) continue;   // this app already posts that day
+          const brief = onDay.find((p) => appOf(p) === app && isBrief(p));
           const [hh, mm] = at(app, slot, d.dow);
           const dueAt = fromET(d.y, d.m, d.d, hh, mm).toISOString();
           const idx = fmts.map((f) => pool.findIndex((p) => appOf(p) === app && formatOf(p) === f)).find((k) => k >= 0);
           if (idx !== undefined) {
             const [p] = pool.splice(idx, 1);
-            await savePost({ ...p, dueAt, status: 'ready' });
+            await savePost({ ...p, dueAt: brief?.dueAt ?? dueAt, status: 'ready' });
+            if (brief) {
+              await api(`/api/social/posts/?id=${encodeURIComponent(brief.id)}`, { method: 'DELETE' });
+              setPosts((all) => all.filter((x) => x.id !== brief.id));
+            }
             used++;
           } else {
             const f = fmts[0];
             const id = `brief-${key}-${slot}`;
-            if (posts.some((p) => p.id === id)) continue;
+            if (brief || posts.some((p) => p.id === id)) continue;
             await savePost({
               ...newPost(), id, app, format: f, dueAt, status: 'idea',
               title: `${FORMATS[f].label} · ${APPS[app].name}`, series: FORMATS[f].label,
@@ -230,6 +237,30 @@ export default function PlannerClient({ published }: { published: PublishedPost[
       flash(`Planned 2 weeks: ${used} posts from your library, ${briefs} briefs to fill.`);
     } catch (e) {
       flash(e instanceof Error ? e.message : 'Planning failed');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  /** Take everything not yet sent to Buffer off the calendar (posts go back to the library; empty briefs are removed). */
+  const clearCalendar = async () => {
+    const dated = posts.filter((p) => p.dueAt && (p.status === 'idea' || p.status === 'ready' || p.status === 'failed'));
+    const kept = posts.filter((p) => p.dueAt && (p.status === 'scheduled' || p.status === 'posted')).length;
+    if (!dated.length) { flash('The calendar has nothing to clear.'); return; }
+    if (!confirm(`Clear ${dated.length} post${dated.length === 1 ? '' : 's'} from the calendar? They go back to your library.${kept ? ` ${kept} already sent to Buffer stay as they are.` : ''}`)) return;
+    setBusy('clear');
+    try {
+      for (const p of dated) {
+        if (p.id.startsWith('brief-') && p.media.length === 0) {
+          await api(`/api/social/posts/?id=${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+          setPosts((all) => all.filter((x) => x.id !== p.id));
+        } else {
+          await savePost({ ...p, dueAt: null, status: 'idea' });
+        }
+      }
+      flash(`Cleared ${dated.length} posts.${kept ? ` ${kept} sent to Buffer were left; delete those in Buffer if needed.` : ''}`);
+    } catch (e) {
+      flash(e instanceof Error ? e.message : 'Clearing failed');
     } finally {
       setBusy(null);
     }
@@ -346,6 +377,10 @@ export default function PlannerClient({ published }: { published: PublishedPost[
               <button onClick={planAhead} disabled={busy !== null} className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-sky-500 text-white text-sm font-semibold px-4 py-2 disabled:opacity-50">
                 {busy === 'plan' ? <Loader2 size={15} className="animate-spin" /> : <CalendarDays size={15} />} Plan my posts
               </button>
+              <button onClick={clearCalendar} disabled={busy !== null}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white text-slate-700 text-sm font-semibold px-4 py-2 disabled:opacity-50 hover:bg-slate-50">
+                {busy === 'clear' ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />} Clear calendar
+              </button>
               <button onClick={scheduleNextWeek} disabled={busy !== null || !buffer?.connected || !upcomingReady.length}
                 className="inline-flex items-center gap-1.5 rounded-full bg-violet-600 text-white text-sm font-semibold px-4 py-2 disabled:opacity-40">
                 <Send size={15} /> Send next 7 days to Buffer
@@ -425,7 +460,9 @@ export default function PlannerClient({ published }: { published: PublishedPost[
         </div>
 
         {view === 'calendar'
-          ? <Calendar posts={posts} onOpen={setEditing} onNew={(dueAt) => setEditing({ ...newPost(), dueAt })} channelsById={channelsById} />
+          ? <Calendar posts={posts} onOpen={setEditing} onNew={(dueAt) => setEditing({ ...newPost(), dueAt })} channelsById={channelsById}
+              library={posts.filter((p) => !p.dueAt && (p.status === 'idea' || p.status === 'ready'))}
+              onPick={async (p, dueAt) => { try { await savePost({ ...p, dueAt, status: 'ready' }); flash(`Added “${p.title}” at ${fmtWhen(dueAt)}`); } catch (e) { flash(e instanceof Error ? e.message : 'Could not add it'); } }} />
           : <Library posts={posts} onOpen={setEditing} />}
       </>)}
       </main>
@@ -523,8 +560,9 @@ function StatusChip({ status }: { status: PostStatus }) {
 
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
 
-function Calendar({ posts, onOpen, onNew, channelsById }: {
+function Calendar({ posts, onOpen, onNew, channelsById, library, onPick }: {
   posts: PlannedPost[]; onOpen: (p: PlannedPost) => void; onNew: (dueAt: string) => void; channelsById: Map<string, BufferChannel>;
+  library: PlannedPost[]; onPick: (p: PlannedPost, dueAt: string) => Promise<void>;
 }) {
   const [weekOffset, setWeekOffset] = useState(0);
   const [openDay, setOpenDay] = useState<string | null>(null);
@@ -592,6 +630,8 @@ function Calendar({ posts, onOpen, onNew, channelsById }: {
           dayKey={openDay}
           posts={byDay.get(openDay) ?? []}
           channelsById={channelsById}
+          library={library}
+          onPick={onPick}
           onClose={() => setOpenDay(null)}
           onOpen={(p) => { setOpenDay(null); onOpen(p); }}
           onNew={() => {
@@ -606,11 +646,20 @@ function Calendar({ posts, onOpen, onNew, channelsById }: {
 }
 
 /** Everything scheduled on one day, in time order. */
-function DayPanel({ dayKey, posts, channelsById, onClose, onOpen, onNew }: {
+function DayPanel({ dayKey, posts, channelsById, library, onPick, onClose, onOpen, onNew }: {
   dayKey: string; posts: PlannedPost[]; channelsById: Map<string, BufferChannel>;
+  library: PlannedPost[]; onPick: (p: PlannedPost, dueAt: string) => Promise<void>;
   onClose: () => void; onOpen: (p: PlannedPost) => void; onNew: () => void;
 }) {
   const [y, m, d] = dayKey.split('-').map(Number);
+  const weekend = [0, 6].includes(new Date(Date.UTC(y, m - 1, d)).getUTCDay());
+  const [slot, setSlot] = useState<Slot>('evening');
+  const [time, setTime] = useState(SLOTS.evening.weekday);
+  const [pickApp, setPickApp] = useState<AppId | 'all'>('all');
+  const [picking, setPicking] = useState<string | null>(null);
+  const choose = (sl: Slot) => { setSlot(sl); setTime(weekend ? SLOTS[sl].weekend : SLOTS[sl].weekday); };
+  const choices = library.filter((p) => pickApp === 'all' || appOf(p) === pickApp)
+    .sort((a, b) => Number(b.media.length > 0) - Number(a.media.length > 0) || a.title.localeCompare(b.title));
   const title = fromET(y, m, d, 12).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' });
   return (
     <div className="fixed inset-0 z-40 bg-slate-900/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
@@ -646,9 +695,44 @@ function DayPanel({ dayKey, posts, channelsById, onClose, onOpen, onNew }: {
             );
           })}
         </ol>
-        <div className="px-3 pb-4">
-          <button onClick={onNew} className="w-full inline-flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-slate-300 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50">
-            <Plus size={15} /> Add a post on this day
+        <div className="px-3 pb-4 border-t border-slate-100 pt-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 px-1">Pick from your library</p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
+            {(['morning', 'midday', 'evening'] as Slot[]).map((sl) => (
+              <button key={sl} onClick={() => choose(sl)}
+                className={`rounded-full px-2.5 py-1 text-[12px] font-semibold border ${slot === sl ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-200 text-slate-600'}`}>{SLOTS[sl].label}</button>
+            ))}
+            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Time (Eastern)" className="rounded-full border border-slate-200 px-2.5 py-1 text-[12px]" />
+            <span className="text-[12px] text-slate-400">ET</span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5 px-1">
+            {(['all', 'reference', 'prep', 'ai'] as const).map((a) => (
+              <button key={a} onClick={() => setPickApp(a)}
+                className={`rounded-full px-2.5 py-1 text-[12px] font-semibold border ${pickApp === a ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-200 text-slate-600'}`}>{a === 'all' ? 'All apps' : APPS[a].name}</button>
+            ))}
+          </div>
+          {choices.length === 0 ? <p className="text-sm text-slate-500 px-1 py-3">Nothing unplanned in your library{pickApp !== 'all' ? ' for this app' : ''}.</p> : (
+            <ul className="mt-2 grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[38vh] overflow-y-auto pr-1">
+              {choices.map((p) => (
+                <li key={p.id}>
+                  <button disabled={!!picking} onClick={async () => {
+                    const [hh, mm] = (time || '20:00').split(':').map(Number);
+                    setPicking(p.id);
+                    await onPick(p, fromET(y, m, d, hh, mm).toISOString());
+                    setPicking(null);
+                  }} className="w-full text-left rounded-xl border border-slate-200 overflow-hidden hover:border-sky-400 disabled:opacity-50">
+                    <Thumb post={p} className="w-full aspect-[9/16]" />
+                    <span className="block px-1.5 py-1">
+                      <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1 ${APPS[appOf(p)].dot}`} />
+                      <span className="text-[11px] font-semibold text-slate-700 leading-tight line-clamp-2">{picking === p.id ? 'Adding…' : p.title}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button onClick={onNew} className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-slate-300 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+            <Plus size={15} /> Or start a new post on this day
           </button>
         </div>
       </div>
