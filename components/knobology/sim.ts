@@ -9,9 +9,11 @@
  * (r = depth along the beam, a = lateral position −1…1 across the sector).
  */
 
+import { softClip, speckleFields } from '@/components/imageGuide/bmode';
+
 export const MAX_DEPTH = 20;            // cm represented in the tissue map
-export const NR = 260;                  // tissue map rows (depth)
-export const NA = 180;                  // tissue map columns (lateral)
+export const NR = 640;                  // tissue map rows (depth)
+export const NA = 380;                  // tissue map columns (lateral)
 export const HALF_ANGLE = 0.62;         // sector half-angle (rad)
 export const PROBE_R = 3.2;             // curvilinear probe radius (cm)
 export const ATTEN = 0.095;             // per-cm attenuation the TGC must undo
@@ -69,27 +71,40 @@ export function tissue(r: number, a: number): number {
 }
 
 export function buildMaps(): Maps {
-  const rand = rng(42);
-  const sharp = new Float32Array(NR * NA);
+  // Tissue along each beam, softened by the point-spread function so edges
+  // aren't razor-sharp.
+  const T = new Float32Array(NR * NA);
   for (let i = 0; i < NR; i++) {
-    const r = (i / NR) * MAX_DEPTH;
-    for (let j = 0; j < NA; j++) {
-      const a = (j / (NA - 1)) * 2 - 1;
-      const speckle = -Math.log(Math.max(1e-4, rand())) * 0.85 + 0.15; // Rayleigh-like
-      sharp[i * NA + j] = tissue(r, a) * speckle;
-    }
+    const r = ((i + 0.5) / NR) * MAX_DEPTH;
+    for (let j = 0; j < NA; j++) T[i * NA + j] = tissue(r, (j / (NA - 1)) * 2 - 1);
   }
-  // Blurred copy: what tissue looks like away from the focal zone.
-  const blur = new Float32Array(NR * NA);
-  const k = 3;
+  const Ts = new Float32Array(NR * NA);
   for (let i = 0; i < NR; i++) {
     for (let j = 0; j < NA; j++) {
       let s = 0, n = 0;
-      for (let di = -1; di <= 1; di++) for (let dj = -k; dj <= k; dj++) {
+      for (let di = -1; di <= 1; di++) for (let dj = -2; dj <= 2; dj++) {
         const ii = i + di, jj = j + dj;
-        if (ii >= 0 && ii < NR && jj >= 0 && jj < NA) { s += sharp[ii * NA + jj]; n++; }
+        if (ii < 0 || ii >= NR || jj < 0 || jj >= NA) continue;
+        const w = (di ? 0.6 : 1) * (1 - Math.abs(dj) * 0.25);
+        s += T[ii * NA + jj] * w; n += w;
       }
-      blur[i * NA + j] = s / n;
+      Ts[i * NA + j] = s / n;
+    }
+  }
+  // Real speckle (see imageGuide/bmode.ts): fine at the focus, coarser away
+  // from it. Interfaces facing the beam add a specular echo.
+  const sp = speckleFields(NR, NA, { seed: 42 });
+  const sharp = new Float32Array(NR * NA), blur = new Float32Array(NR * NA);
+  for (let i = 0; i < NR; i++) {
+    for (let j = 0; j < NA; j++) {
+      const o = i * NA + j;
+      let spec = 0;
+      if (i > 0 && i < NR - 1) {
+        const d = Math.abs(Math.log(Math.max(0.03, Ts[o + NA])) - Math.log(Math.max(0.03, Ts[o - NA])));
+        spec = Math.min(1, d * 0.5) * 0.28 * (0.55 + 0.45 * sp.sharp[o]);
+      }
+      sharp[o] = Ts[o] * sp.sharp[o] + spec;
+      blur[o] = Ts[o] * sp.blur[o] + spec;
     }
   }
   return { sharp, blur };
@@ -179,12 +194,16 @@ export function renderImage(
         const c = opts.color(r, a, opts.tick);
         if (c) { data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; continue; }
       }
-      const i = Math.min(NR - 1, Math.floor((r / MAX_DEPTH) * NR));
-      const j = Math.min(NA - 1, Math.max(0, Math.floor(((a + 1) / 2) * (NA - 1)) + jitter));
+      // Bilinear sample of the beam-space maps (live frames shift by a beam).
+      const fi = Math.max(0, Math.min(NR - 1.001, (r / MAX_DEPTH) * NR - 0.5));
+      const fj = Math.max(0, Math.min(NA - 1.001, ((a + 1) / 2) * (NA - 1) + jitter));
+      const i0 = Math.floor(fi), j0 = Math.floor(fj), ti = fi - i0, tj = fj - j0;
+      const o0 = i0 * NA + j0;
+      const lerp = (m: Float32Array) => (m[o0] * (1 - tj) + m[o0 + 1] * tj) * (1 - ti) + (m[o0 + NA] * (1 - tj) + m[o0 + NA + 1] * tj) * ti;
       const w = Math.min(0.85, Math.abs(r - b.focus) / 3.2);
-      const echo = maps.sharp[i * NA + j] * (1 - w) + maps.blur[i * NA + j] * w;
+      const echo = lerp(maps.sharp) * (1 - w) + lerp(maps.blur) * w;
       const I = echo * Math.exp(-ATTEN * r) * b.gain * tgcAt(b.tgc, r / d);
-      const v = Math.round(255 * Math.min(1, Math.pow(Math.max(0, I), 0.72)));
+      const v = Math.round(255 * softClip(Math.pow(Math.max(0, I), 0.72)));
       data[o] = data[o + 1] = data[o + 2] = v;
     }
   }

@@ -6,6 +6,8 @@
  * not patient images.
  */
 
+import { softClip, speckleFields } from './bmode';
+
 export type VascScene = 'long' | 'trans' | 'bifurcation' | 'vertebral' | 'plaque';
 export type Waveform = 'cca' | 'ica' | 'eca' | 'vert';
 
@@ -40,14 +42,12 @@ function hash(i: number, j: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Smooth speckle: bilinear blend of per-cell noise (cell ≈ 2.5 px). */
+/** Beam speckle for the linear image (columns = beams), finer near the focus. */
 function speckle(px: number, py: number): number {
-  const c = 2.5, fx = px / c, fy = py / c;
-  const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
-  const n = (a: number, b: number) => -Math.log(Math.max(1e-3, hash(a, b)));
-  const top = n(i, j) * (1 - u) + n(i + 1, j) * u;
-  const bot = n(i, j + 1) * (1 - u) + n(i + 1, j + 1) * u;
-  return 0.3 + 0.7 * (top * (1 - v) + bot * v);
+  const sp = speckleFields(H, W, { seed: 5 });
+  const i = Math.min(H - 1, Math.max(0, py)) * W + Math.min(W - 1, Math.max(0, px));
+  const w = Math.min(1, Math.abs(py - H * 0.5) / (H * 0.45));
+  return sp.sharp[i] * (1 - w) + sp.blur[i] * w;
 }
 
 function segDist(p: Pt, a: Pt, b: Pt) {
@@ -319,7 +319,7 @@ export function renderVascular(ctx: CanvasRenderingContext2D, spec: VascSpec, op
         }
       }
 
-      const v = Math.round(255 * Math.min(1, Math.pow(Math.max(0, e * speckle(px, py) * 0.78), 0.8)));
+      const v = Math.round(255 * softClip(Math.pow(Math.max(0, e * 0.78), 0.8) * speckle(px, py)));
       data[o] = data[o + 1] = data[o + 2] = v;
     }
   }
