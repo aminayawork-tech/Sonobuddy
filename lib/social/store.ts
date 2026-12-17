@@ -1,0 +1,86 @@
+import { redisCommand } from '@/lib/redis';
+import { seedPosts } from './seed';
+import type { PlannedPost, PlannerSettings } from './types';
+
+type Cfg = { url: string; token: string };
+
+// One hash of posts (id → JSON) plus a small settings blob. A planner holds a
+// few hundred posts at most, so reading the whole hash is fine.
+const POSTS = 'social:posts';
+const SEEDED = 'social:seeded';
+const SETTINGS = 'social:settings';
+
+const DEFAULT_SETTINGS: PlannerSettings = { defaultChannels: [], fallbackTime: '19:00' };
+
+export async function listPosts(cfg: Cfg): Promise<PlannedPost[]> {
+  // First visit: load the starter content once. The flag means deleting
+  // every post later doesn't bring the starters back.
+  const seeded = await redisCommand(cfg, ['SET', SEEDED, '1', 'NX']);
+  if (seeded === 'OK') {
+    const posts = seedPosts(new Date().toISOString());
+    const args = posts.flatMap((p) => [p.id, JSON.stringify(p)]);
+    if (args.length) await redisCommand(cfg, ['HSET', POSTS, ...args]);
+  }
+  const flat = (await redisCommand(cfg, ['HGETALL', POSTS])) as string[] | null;
+  const out: PlannedPost[] = [];
+  for (let i = 1; flat && i < flat.length; i += 2) {
+    try { out.push(JSON.parse(flat[i])); } catch { /* skip a corrupt entry */ }
+  }
+  return out;
+}
+
+export async function getPost(cfg: Cfg, id: string): Promise<PlannedPost | null> {
+  const raw = (await redisCommand(cfg, ['HGET', POSTS, id])) as string | null;
+  return raw ? (JSON.parse(raw) as PlannedPost) : null;
+}
+
+export async function savePost(cfg: Cfg, post: PlannedPost): Promise<void> {
+  await redisCommand(cfg, ['HSET', POSTS, post.id, JSON.stringify(post)]);
+}
+
+export async function deletePost(cfg: Cfg, id: string): Promise<void> {
+  await redisCommand(cfg, ['HDEL', POSTS, id]);
+}
+
+export async function getSettings(cfg: Cfg): Promise<PlannerSettings> {
+  const raw = (await redisCommand(cfg, ['GET', SETTINGS])) as string | null;
+  try { return { ...DEFAULT_SETTINGS, ...(raw ? JSON.parse(raw) : {}) }; } catch { return DEFAULT_SETTINGS; }
+}
+
+export async function saveSettings(cfg: Cfg, s: PlannerSettings): Promise<void> {
+  await redisCommand(cfg, ['SET', SETTINGS, JSON.stringify(s)]);
+}
+
+/** Keep only fields the planner owns, with sane limits, from an untrusted body. */
+export function cleanPost(input: unknown, existing: PlannedPost | null): PlannedPost | null {
+  if (!input || typeof input !== 'object') return null;
+  const b = input as Record<string, unknown>;
+  const now = new Date().toISOString();
+  const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
+  const id = existing?.id ?? (str(b.id, 80).replace(/[^a-z0-9-]/gi, '') || `post-${Date.now().toString(36)}`);
+  const media = Array.isArray(b.media)
+    ? b.media
+        .filter((m): m is { url: string; type: string } => !!m && typeof (m as { url?: unknown }).url === 'string')
+        .map((m) => ({ url: m.url.slice(0, 500), type: m.type === 'video' ? ('video' as const) : ('image' as const) }))
+        .filter((m) => m.url.startsWith('/') || m.url.startsWith('https://'))
+        .slice(0, 10)
+    : existing?.media ?? [];
+  const channels = Array.isArray(b.channels) ? b.channels.filter((c): c is string => typeof c === 'string').slice(0, 20) : existing?.channels ?? [];
+  const dueAt = typeof b.dueAt === 'string' && !isNaN(Date.parse(b.dueAt)) ? new Date(b.dueAt).toISOString() : b.dueAt === null ? null : existing?.dueAt ?? null;
+  const status = ['idea', 'ready', 'scheduled', 'posted', 'failed'].includes(b.status as string)
+    ? (b.status as PlannedPost['status'])
+    : existing?.status ?? 'idea';
+  return {
+    id,
+    title: str(b.title, 120) || existing?.title || 'Untitled post',
+    series: str(b.series, 40) || existing?.series || 'Other',
+    caption: typeof b.caption === 'string' ? b.caption.slice(0, 2200) : existing?.caption ?? '',
+    media,
+    channels,
+    dueAt,
+    status,
+    buffer: existing?.buffer,
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+  };
+}

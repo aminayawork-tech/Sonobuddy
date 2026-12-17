@@ -638,6 +638,9 @@ export default function HeatmapAdminPage() {
               <span className="hidden sm:inline text-slate-400 font-semibold"> Analytics</span>
             </p>
           </div>
+          <a href="/admin/planner/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
+            Planner
+          </a>
           <div className="hidden lg:inline-flex rounded-full bg-slate-100 p-1">
             {SURFACES.map((sf) => (
               <button

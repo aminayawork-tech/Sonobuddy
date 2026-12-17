@@ -1,0 +1,51 @@
+/** Social content planner (admin-only). Posts are planned here and published through Buffer. */
+
+export type PostStatus = 'idea' | 'ready' | 'scheduled' | 'posted' | 'failed';
+
+export interface PlannedMedia {
+  /** Site path (e.g. /social/chat-01.png) or absolute URL Buffer can download. */
+  url: string;
+  type: 'image' | 'video';
+}
+
+/** Result of sending this post to one Buffer channel. */
+export interface ChannelResult {
+  ok: boolean;
+  postId?: string;
+  error?: string;
+  at: string;
+}
+
+export interface PlannedPost {
+  id: string;
+  /** Short internal name shown in the planner. */
+  title: string;
+  /** Series label for filtering, e.g. "Notes" or "Group chat". */
+  series: string;
+  caption: string;
+  media: PlannedMedia[];
+  /** Buffer channel IDs to publish to. Empty means "use the default channels". */
+  channels: string[];
+  /** ISO time (UTC) to publish, or null while unplanned. */
+  dueAt: string | null;
+  status: PostStatus;
+  buffer?: Record<string, ChannelResult>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlannerSettings {
+  /** Channels new posts go to when a post has none of its own. */
+  defaultChannels: string[];
+  /** Local posting time used by "Plan ahead" when there's no activity data yet, "HH:MM". */
+  fallbackTime: string;
+}
+
+export interface BufferChannel {
+  id: string;
+  name: string;
+  service: string;
+  avatar?: string | null;
+}
+
+export const STATUSES: PostStatus[] = ['idea', 'ready', 'scheduled', 'posted', 'failed'];
