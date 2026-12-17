@@ -60,6 +60,9 @@ jobs:
           # it can't work there anyway — it calls a same-origin API that does
           # not exist under the sono-web:// scheme.
           rm -rf ios/SonoBuddy/WebApp/admin
+          # Social media files for the content planner are for Buffer to download
+          # from the website; the app never shows them.
+          rm -rf ios/SonoBuddy/WebApp/social
           # The app opens /articles, never /blog — the blog is the SEO copy of
           # the same content and is ~19MB of an 82MB bundle. The marketing
           # landing page is likewise unreachable from the app's navigation and

@@ -40,6 +40,17 @@ function clean(v: unknown, max: number): string | null {
 /** Eastern-time day bucket (see lib/date.ts), so counts can be trended and expired per day. */
 const dayKey = analyticsDayKey;
 
+// Weekday + hour in US Eastern time ("2-19" = Tuesday 7 PM), for the content
+// planner's best-time-to-post view.
+const hourFormatter = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', hourCycle: 'h23' });
+const DOW: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+function hourKey(ts: number): string {
+  const parts = hourFormatter.formatToParts(new Date(ts));
+  const wd = DOW[parts.find((x) => x.type === 'weekday')?.value ?? ''] ?? 0;
+  const h = Number(parts.find((x) => x.type === 'hour')?.value ?? 0) % 24;
+  return `${wd}-${h}`;
+}
+
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS });
 }
@@ -136,6 +147,10 @@ export async function POST(req: NextRequest) {
         // Screen opens, tracked separately from taps so a screen that is read
         // but never touched still registers as used.
         cmds.push(['HINCRBY', `views:${day}:${surface}`, path!, '1']);
+        // Activity by weekday and hour: one small rolling hash per surface.
+        if (surface === 'ios' || surface === 'android' || surface === 'web') {
+          cmds.push(['HINCRBY', `hours:${surface}`, hourKey(ts), '1']);
+        }
         if (session) {
           cmds.push(['SADD', `sessions:${day}:${surface}`, session]);
           // The ordered path through the app for this session. Trimmed so a
@@ -181,7 +196,8 @@ export async function POST(req: NextRequest) {
         cmds
           .filter((c) => c[0] === 'HINCRBY' || c[0] === 'RPUSH' || c[0] === 'SADD')
           .map((c) => c[1])
-          .filter((k) => k !== 'days')
+          // The hourly hashes are fixed-size (168 fields) and keep accumulating.
+          .filter((k) => k !== 'days' && !k.startsWith('hours:'))
       )
     ).forEach((key) => cmds.push(['EXPIRE', key, String(RETENTION_SECONDS), 'NX']));
     // The day index is small; give it a rolling window rather than NX so it
