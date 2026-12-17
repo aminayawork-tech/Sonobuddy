@@ -15,6 +15,7 @@ import {
 import type { BufferChannel, PlannedPost, PlannerSettings, PostStatus } from '@/lib/social/types';
 import type { PublishedPost } from '@/lib/social/blog';
 import BlogPlanner from './BlogPlanner';
+import SoundPanel from './SoundPanel';
 
 const TOKEN_KEY = 'sb_analytics_token';
 const TZ = 'America/New_York';
@@ -372,6 +373,7 @@ export default function PlannerClient({ published }: { published: PublishedPost[
 
       {editing && (
         <Editor
+          token={token}
           key={editing.id}
           post={editing}
           channels={buffer?.channels ?? []}
@@ -650,6 +652,7 @@ function ChannelPicker({ channels, value, onChange }: { channels: BufferChannel[
 }
 
 function Editor(p: {
+  token: string;
   post: PlannedPost; channels: BufferChannel[]; channelsById: Map<string, BufferChannel>; defaultChannels: string[]; connected: boolean; busy: boolean;
   onClose: () => void; onSave: (p: PlannedPost) => void; onSchedule: (p: PlannedPost) => void; onDelete: (p: PlannedPost) => void;
 }) {
@@ -660,6 +663,8 @@ function Editor(p: {
   const results = Object.entries(d.buffer ?? {});
   const willUse = d.channels.length ? d.channels : p.defaultChannels;
   const locked = d.status === 'scheduled' || d.status === 'posted';
+  // Videos never go out silent: they need music or a voiceover mixed in first.
+  const needsSound = (d.sourceMedia ?? d.media).some((m) => m.type === 'video') && !d.audio?.renderedAt;
 
   return (
     <div className="fixed inset-0 z-40 bg-slate-900/40 flex justify-end" onClick={p.onClose}>
@@ -712,6 +717,10 @@ function Editor(p: {
                 </>
               ) : <p className="text-sm text-slate-500">Connect Buffer to choose accounts.</p>}
             </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Sound</p>
+              <SoundPanel token={p.token} post={d} set={set} locked={locked} />
+            </div>
             {!locked && (
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input type="checkbox" checked={d.status === 'ready'} onChange={(e) => set({ status: e.target.checked ? 'ready' : 'idea' })} />
@@ -733,7 +742,7 @@ function Editor(p: {
 
             <div className="flex flex-wrap gap-2 pt-2">
               {!locked && (
-                <button onClick={() => p.onSchedule(d)} disabled={p.busy || !p.connected || !d.dueAt}
+                <button onClick={() => p.onSchedule(d)} disabled={p.busy || !p.connected || !d.dueAt || needsSound}
                   className="inline-flex items-center gap-1.5 rounded-full bg-violet-600 text-white text-sm font-semibold px-4 py-2 disabled:opacity-40">
                   {p.busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />} {d.status === 'failed' ? 'Try again in Buffer' : 'Schedule in Buffer'}
                 </button>
@@ -746,6 +755,7 @@ function Editor(p: {
               )}
             </div>
             {!p.connected && <p className="text-[12px] text-slate-500">Scheduling turns on once Buffer is connected.</p>}
+            {needsSound && !locked && <p className="text-[12px] text-amber-700">Videos need sound: add a voiceover or music above, then “Make video with sound”.</p>}
           </div>
         </div>
       </div>

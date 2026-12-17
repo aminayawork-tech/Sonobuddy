@@ -51,6 +51,28 @@ export async function saveSettings(cfg: Cfg, s: PlannerSettings): Promise<void> 
   await redisCommand(cfg, ['SET', SETTINGS, JSON.stringify(s)]);
 }
 
+const okUrl = (v: unknown) => typeof v === 'string' && (v.startsWith('https://') || v.startsWith('/')) ? v.slice(0, 500) : undefined;
+function cleanMedia(list: unknown[]) {
+  return list
+    .filter((m): m is { url: string; type: string } => !!m && typeof (m as { url?: unknown }).url === 'string')
+    .map((m) => ({ url: m.url.slice(0, 500), type: m.type === 'video' ? ('video' as const) : ('image' as const) }))
+    .filter((m) => m.url.startsWith('/') || m.url.startsWith('https://'))
+    .slice(0, 10);
+}
+function cleanAudio(v: unknown, existing?: PlannedPost['audio']): PlannedPost['audio'] {
+  if (v === null) return undefined;
+  if (!v || typeof v !== 'object') return existing;
+  const a = v as Record<string, unknown>;
+  const str = (x: unknown, max: number) => (typeof x === 'string' && x ? x.slice(0, max) : undefined);
+  const vol = (x: unknown, d: number) => (typeof x === 'number' && isFinite(x) ? Math.max(0, Math.min(1, x)) : d);
+  return {
+    trackId: str(a.trackId, 60), trackUrl: okUrl(a.trackUrl), trackName: str(a.trackName, 80),
+    voiceText: str(a.voiceText, 2500), voiceId: str(a.voiceId, 60), voiceUrl: okUrl(a.voiceUrl),
+    musicVolume: vol(a.musicVolume, 0.8), voiceVolume: vol(a.voiceVolume, 1),
+    renderedAt: str(a.renderedAt, 40),
+  };
+}
+
 /** Keep only fields the planner owns, with sane limits, from an untrusted body. */
 export function cleanPost(input: unknown, existing: PlannedPost | null): PlannedPost | null {
   if (!input || typeof input !== 'object') return null;
@@ -80,6 +102,8 @@ export function cleanPost(input: unknown, existing: PlannedPost | null): Planned
     dueAt,
     status,
     buffer: existing?.buffer,
+    audio: cleanAudio(b.audio, existing?.audio),
+    sourceMedia: Array.isArray(b.sourceMedia) ? cleanMedia(b.sourceMedia) : b.sourceMedia === null ? undefined : existing?.sourceMedia,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };
