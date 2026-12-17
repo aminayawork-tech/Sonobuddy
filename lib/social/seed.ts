@@ -73,8 +73,8 @@ export function seedPosts(now: string): PlannedPost[] {
     media: [{ url: `/social/${file}`, type: 'image' }],
   });
   return [
-    ...NOTES.map(card('Notes', 'SonoBuddy: the pocket reference for sonographers. Link in bio.')),
-    ...CHATS.map(card('Group chat', 'Every value here is in SonoBuddy. Link in bio.')),
+    ...NOTES.map(card('Notes', 'SonoBuddy: the pocket reference for sonographers. Link in bio.')).map((p) => ({ ...p, app: 'reference' as const, format: 'notes' })),
+    ...CHATS.map(card('Group chat', 'Every value here is in SonoBuddy. Link in bio.')).map((p) => ({ ...p, app: 'reference' as const, format: 'chat' })),
     ...VIDEOS.map(([file, title, series, hook]) => ({
       ...base,
       id: file.replace(/\.mp4$/, ''),
@@ -82,6 +82,8 @@ export function seedPosts(now: string): PlannedPost[] {
       series,
       caption: `${hook}\n\nLink in bio.\n\n${TAGS}${file.includes('jobs') ? ' #ultrasoundjobs' : ''}`,
       media: [{ url: `/social/${file}`, type: 'video' as const }],
+      app: 'reference' as const,
+      format: 'demo',
     })),
   ];
 }

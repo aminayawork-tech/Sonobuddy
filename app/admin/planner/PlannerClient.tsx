@@ -16,6 +16,7 @@ import type { BufferChannel, PlannedPost, PlannerSettings, PostStatus } from '@/
 import type { PublishedPost } from '@/lib/social/blog';
 import BlogPlanner from './BlogPlanner';
 import SoundPanel from './SoundPanel';
+import { APPS, FORMATS, GRID, SLOTS, type AppId, type Slot } from '@/lib/social/strategy';
 
 const TOKEN_KEY = 'sb_analytics_token';
 const TZ = 'America/New_York';
@@ -47,6 +48,10 @@ function fromET(y: number, m: number, d: number, h: number, min = 0): Date {
 const dayKeyET = (d: Date) => { const p = inET(d); return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`; };
 const fmtHour = (h: number) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
 const TIME_APPS = { sonobuddy: 'SonoBuddy', prep: 'Registry Prep', ai: 'SonoBuddy AI' } as const;
+/** Posts saved before posts had an app/format: inferred from their series. */
+const appOf = (p: PlannedPost): AppId => p.app ?? 'reference';
+const formatOf = (p: PlannedPost): string | undefined =>
+  p.format ?? (p.series === 'Notes' ? 'notes' : p.series === 'Group chat' ? 'chat' : p.series === 'Demo video' ? 'demo' : undefined);
 /** Busiest weekday/hour between 7 AM and 10 PM, once there's enough activity to mean something. */
 function peakOf(h: Record<string, number>) {
   const total = Object.values(h).reduce((a, b) => a + b, 0);
@@ -176,8 +181,62 @@ export default function PlannerClient({ published }: { published: PublishedPost[
   const maxCell = Math.max(1, ...Object.values(hours));
 
   /* ── Plan ahead: give unplanned posts the next best slots ── */
-  const [perWeek, setPerWeek] = useState(5);
+  const [perWeek, setPerWeek] = useState(21);
+  /** "3 a day": fill the next two weeks from the strategy grid, one post per app per day. */
+  const planGrid = async () => {
+    const pool = posts.filter((p) => (p.status === 'idea' || p.status === 'ready') && !p.dueAt).sort((a, b) => a.id.localeCompare(b.id));
+    const hoursFor = (app: AppId) => appHours[app === 'reference' ? 'sonobuddy' : app] ?? {};
+    const at = (app: AppId, slot: Slot, dow: number) => {
+      const h = hoursFor(app), w = SLOTS[slot];
+      const total = Object.values(h).reduce((a, b) => a + b, 0);
+      if (total >= 300) {
+        let best = -1, bh = w.from;
+        for (let x = w.from; x <= w.to; x++) { const n = h[`${dow}-${x}`] ?? 0; if (n > best) { best = n; bh = x; } }
+        return [bh, 0] as const;
+      }
+      const [hh, mm] = (dow === 0 || dow === 6 ? w.weekend : w.weekday).split(':').map(Number);
+      return [hh, mm] as const;
+    };
+    setBusy('plan');
+    let used = 0, briefs = 0;
+    try {
+      for (let i = 1; i <= 14; i++) {
+        const day = new Date(Date.now() + i * 24 * 3600 * 1000);
+        const d = inET(day), key = dayKeyET(day), row = GRID[d.dow];
+        const onDay = posts.filter((p) => p.dueAt && dayKeyET(new Date(p.dueAt)) === key);
+        for (const slot of ['morning', 'midday', 'evening'] as Slot[]) {
+          const [app, fmts] = row[slot];
+          if (onDay.some((p) => appOf(p) === app)) continue;           // this app already posts that day
+          const [hh, mm] = at(app, slot, d.dow);
+          const dueAt = fromET(d.y, d.m, d.d, hh, mm).toISOString();
+          const idx = fmts.map((f) => pool.findIndex((p) => appOf(p) === app && formatOf(p) === f)).find((k) => k >= 0);
+          if (idx !== undefined) {
+            const [p] = pool.splice(idx, 1);
+            await savePost({ ...p, dueAt, status: 'ready' });
+            used++;
+          } else {
+            const f = fmts[0];
+            const id = `brief-${key}-${slot}`;
+            if (posts.some((p) => p.id === id)) continue;
+            await savePost({
+              ...newPost(), id, app, format: f, dueAt, status: 'idea',
+              title: `${FORMATS[f].label} · ${APPS[app].name}`, series: FORMATS[f].label,
+              caption: `[Brief: ${FORMATS[f].brief}]\n\n${APPS[app].cta}\n\n${APPS[app].tags}`,
+            });
+            briefs++;
+          }
+        }
+      }
+      flash(`Planned 2 weeks: ${used} posts from your library, ${briefs} briefs to fill.`);
+    } catch (e) {
+      flash(e instanceof Error ? e.message : 'Planning failed');
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const planAhead = async () => {
+    if (perWeek === 21) return planGrid();
     const unplanned = posts.filter((p) => (p.status === 'idea' || p.status === 'ready') && !p.dueAt);
     if (!unplanned.length) { flash('Every post already has a date.'); return; }
     // Alternate series so the feed mixes formats.
@@ -281,8 +340,8 @@ export default function PlannerClient({ published }: { published: PublishedPost[
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="text-sm text-slate-600">Posts per week</span>
-              {[3, 5, 7].map((n) => (
-                <button key={n} onClick={() => setPerWeek(n)} className={`rounded-full px-3 py-1.5 text-sm font-semibold border ${perWeek === n ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-200 text-slate-600'}`}>{n}</button>
+              {[3, 5, 7, 21].map((n) => (
+                <button key={n} onClick={() => setPerWeek(n)} className={`rounded-full px-3 py-1.5 text-sm font-semibold border ${perWeek === n ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-200 text-slate-600'}`}>{n === 21 ? '3 a day' : n}</button>
               ))}
               <button onClick={planAhead} disabled={busy !== null} className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-sky-500 text-white text-sm font-semibold px-4 py-2 disabled:opacity-50">
                 {busy === 'plan' ? <Loader2 size={15} className="animate-spin" /> : <CalendarDays size={15} />} Plan my posts
@@ -513,7 +572,8 @@ function Calendar({ posts, onOpen, onNew, channelsById }: {
                     <Thumb post={p} className="w-7 h-11 rounded-md shrink-0" />
                     <span className="min-w-0">
                       <span className="flex items-center gap-1 text-[11px] text-slate-400 tabular-nums">
-                        <span className={`inline-block w-1.5 h-1.5 rounded-full ${STATUS_STYLE[p.status].dot}`} />{fmtTime(p.dueAt!)}
+                        <span className={`inline-block w-1.5 h-1.5 rounded-full ${APPS[appOf(p)].dot}`} title={APPS[appOf(p)].name} />{fmtTime(p.dueAt!)}
+                        {p.status !== 'ready' && <span className={`ml-auto rounded-full px-1 text-[10px] ${STATUS_STYLE[p.status].chip}`}>{STATUS_STYLE[p.status].label}</span>}
                       </span>
                       <span className="block text-[12px] font-semibold text-slate-800 leading-tight line-clamp-2">{p.title}</span>
                     </span>
@@ -574,8 +634,9 @@ function DayPanel({ dayKey, posts, channelsById, onClose, onOpen, onNew }: {
                     <span className="block text-[15px] font-black tabular-nums text-slate-900">{fmtTime(p.dueAt!)} <span className="text-[12px] font-semibold text-slate-400">ET</span></span>
                     <span className="block text-[14px] font-semibold text-slate-800 leading-snug truncate">{p.title}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${APPS[appOf(p)].chip}`}>{APPS[appOf(p)].name}</span>
                       <StatusChip status={p.status} />
-                      <span className="text-[12px] text-slate-500">{p.series}</span>
+                      <span className="text-[12px] text-slate-500">{FORMATS[formatOf(p) ?? '']?.label ?? p.series}</span>
                       {accounts && <span className="text-[12px] text-slate-500 truncate">· {accounts}</span>}
                     </span>
                   </span>
@@ -598,9 +659,10 @@ function DayPanel({ dayKey, posts, channelsById, onClose, onOpen, onNew }: {
 function Library({ posts, onOpen }: { posts: PlannedPost[]; onOpen: (p: PlannedPost) => void }) {
   const [status, setStatus] = useState<PostStatus | 'all'>('all');
   const [series, setSeries] = useState('all');
+  const [app, setApp] = useState<AppId | 'all'>('all');
   const allSeries = Array.from(new Set(posts.map((p) => p.series))).sort();
   const list = posts
-    .filter((p) => (status === 'all' || p.status === status) && (series === 'all' || p.series === series))
+    .filter((p) => (status === 'all' || p.status === status) && (series === 'all' || p.series === series) && (app === 'all' || appOf(p) === app))
     .sort((a, b) => (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9') || a.id.localeCompare(b.id));
   return (
     <section className="space-y-3">
@@ -608,6 +670,10 @@ function Library({ posts, onOpen }: { posts: PlannedPost[]; onOpen: (p: PlannedP
         <select value={status} onChange={(e) => setStatus(e.target.value as PostStatus | 'all')} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm">
           <option value="all">All statuses</option>
           {(Object.keys(STATUS_STYLE) as PostStatus[]).map((s) => <option key={s} value={s}>{STATUS_STYLE[s].label}</option>)}
+        </select>
+        <select value={app} onChange={(e) => setApp(e.target.value as AppId | 'all')} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm">
+          <option value="all">All apps</option>
+          {(Object.keys(APPS) as AppId[]).map((a) => <option key={a} value={a}>{APPS[a].name}</option>)}
         </select>
         <select value={series} onChange={(e) => setSeries(e.target.value)} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm">
           <option value="all">All formats</option>
@@ -699,6 +765,26 @@ function Editor(p: {
               <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Name (only you see this)</span>
               <input value={d.title} onChange={(e) => set({ title: e.target.value })} disabled={locked} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50" />
             </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">App</span>
+                <select value={appOf(d)} disabled={locked} onChange={(e) => set({ app: e.target.value as AppId })} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white disabled:bg-slate-50">
+                  {(Object.keys(APPS) as AppId[]).map((a) => <option key={a} value={a}>{APPS[a].name}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Format</span>
+                <select value={formatOf(d) ?? ''} disabled={locked} onChange={(e) => set({ format: e.target.value || undefined, series: FORMATS[e.target.value]?.label ?? d.series })} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white disabled:bg-slate-50">
+                  <option value="">Other</option>
+                  {Object.entries(FORMATS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}
+                </select>
+              </label>
+            </div>
+            {d.id.startsWith('brief-') && d.media.length === 0 && (
+              <p className="rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+                This is a brief from the weekly plan. Ask Claude for this {FORMATS[formatOf(d) ?? '']?.label.toLowerCase() ?? 'post'} and it will be added here, or add your own image or video on the left.
+              </p>
+            )}
             <label className="block">
               <span className="flex justify-between text-[11px] font-semibold uppercase tracking-wide text-slate-500">Caption <span className="normal-case font-normal tabular-nums">{d.caption.length} / 2,200</span></span>
               <textarea value={d.caption} onChange={(e) => set({ caption: e.target.value })} disabled={locked} rows={8} maxLength={2200} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm leading-relaxed disabled:bg-slate-50" />

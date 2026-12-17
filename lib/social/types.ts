@@ -22,6 +22,9 @@ export interface PlannedPost {
   title: string;
   /** Series label for filtering, e.g. "Notes" or "Group chat". */
   series: string;
+  /** Which app the post promotes, and its format (see lib/social/strategy.ts). */
+  app?: 'reference' | 'prep' | 'ai';
+  format?: string;
   caption: string;
   media: PlannedMedia[];
   /** Buffer channel IDs to publish to. Empty means "use the default channels". */
