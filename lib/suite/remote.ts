@@ -15,14 +15,43 @@ type Cfg = { url: string; token: string };
 
 interface Remote { url: string; anon: string; email: string; password: string }
 
+const VARS = ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'ANALYTICS_EMAIL', 'ANALYTICS_PASSWORD'] as const;
+const prefix = (app: SuiteApp) => (app === 'prep' ? 'PREP' : 'AI');
+
+/** Names (never values) of this app's variables that aren't set. */
+export function missingVars(app: SuiteApp): string[] {
+  return VARS.map((v) => `${prefix(app)}_${v}`).filter((k) => !(process.env[k] ?? '').trim());
+}
+
+/**
+ * The Supabase project's base address. Accepts what people tend to paste: the
+ * plain project URL, one with /rest/v1 or /auth/v1 on the end, or a link to the
+ * project in the Supabase dashboard.
+ */
+export function projectUrl(raw: string): string | null {
+  const v = raw.trim();
+  const dash = /supabase\.com\/dashboard\/project\/([a-z0-9]{10,})/i.exec(v);
+  if (dash) return `https://${dash[1].toLowerCase()}.supabase.co`;
+  if (/^[a-z0-9]{15,}$/i.test(v)) return `https://${v.toLowerCase()}.supabase.co`;   // just the project ref
+  try {
+    const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`);
+    return u.origin;
+  } catch {
+    return null;
+  }
+}
+
 export function remoteConfig(app: SuiteApp): Remote | null {
-  const p = app === 'prep' ? 'PREP' : 'AI';
-  const url = process.env[`${p}_SUPABASE_URL`];
-  const anon = process.env[`${p}_SUPABASE_ANON_KEY`];
-  const email = process.env[`${p}_ANALYTICS_EMAIL`];
-  const password = process.env[`${p}_ANALYTICS_PASSWORD`];
-  if (!url || !anon || !email || !password) return null;
-  return { url: url.replace(/\/+$/, ''), anon, email, password };
+  if (missingVars(app).length) return null;
+  const p = prefix(app);
+  const url = projectUrl(process.env[`${p}_SUPABASE_URL`]!);
+  if (!url) return null;
+  return {
+    url,
+    anon: process.env[`${p}_SUPABASE_ANON_KEY`]!.trim(),
+    email: process.env[`${p}_ANALYTICS_EMAIL`]!.trim(),
+    password: process.env[`${p}_ANALYTICS_PASSWORD`]!,
+  };
 }
 
 /** Sign in as the reader account; the session is cached in Redis until shortly before it expires. */
@@ -40,8 +69,17 @@ async function accessToken(app: SuiteApp, r: Remote, redis: Cfg, fresh = false):
   });
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.access_token) {
+    const p = prefix(app);
+    const name = app === 'prep' ? 'Registry Prep' : 'SonoBuddy AI';
+    if (res.status === 404 || res.status === 405 || (res.status >= 300 && res.status < 400)) {
+      throw new Error(`${p}_SUPABASE_URL (${r.url}) isn’t a Supabase project address. Use the Project URL from Supabase → Project Settings → API, like https://abcd1234.supabase.co.`);
+    }
+    if (res.status === 401 && /api key/i.test(JSON.stringify(body ?? ''))) {
+      throw new Error(`${p}_SUPABASE_ANON_KEY doesn’t match that project. Copy the anon public key from the same Supabase project.`);
+    }
     const why = body?.error_description || body?.msg || body?.error || `status ${res.status}`;
-    throw new Error(`Couldn't sign in to ${app === 'prep' ? 'Registry Prep' : 'SonoBuddy AI'} analytics (${why}). Check the reader email and password in Vercel.`);
+    if (/not confirmed/i.test(why)) throw new Error(`The ${name} reader account’s email isn’t confirmed. Confirm it in Supabase → Authentication → Users.`);
+    throw new Error(`Couldn't sign in to ${name} analytics (${why}). Check ${p}_ANALYTICS_EMAIL and ${p}_ANALYTICS_PASSWORD in Vercel.`);
   }
   const ttl = Math.max(60, Number(body.expires_in ?? 3600) - 120);
   await redisCommand(redis, ['SET', key, body.access_token, 'EX', String(ttl)]);

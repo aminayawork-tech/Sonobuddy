@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gate, noStore } from '@/lib/social/gate';
-import { remoteConfig, rpc, type SuiteApp } from '@/lib/suite/remote';
+import { missingVars, remoteConfig, rpc, type SuiteApp } from '@/lib/suite/remote';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams;
   const app = q.get('app') as SuiteApp;
   if (app !== 'prep' && app !== 'ai') return NextResponse.json({ error: 'Unknown app' }, { status: 400, headers: noStore });
-  if (!remoteConfig(app)) return NextResponse.json({ connected: false }, { headers: noStore });
+  if (!remoteConfig(app)) return NextResponse.json({ connected: false, missing: missingVars(app) }, { headers: noStore });
   const kind = q.get('kind') ?? 'overview';
   const pf = q.get('platform') ?? 'all';
   const platforms: Platform[] = pf === 'all' ? [...PLATFORMS] : PLATFORMS.includes(pf as Platform) ? [pf as Platform] : [];
