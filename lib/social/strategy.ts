@@ -40,6 +40,9 @@ export const FORMATS: Record<string, { label: string; app: AppId; brief: string 
   artifact: { label: 'Spot the artifact', app: 'ai', brief: 'An image with an artifact, then what it is and why it happens.' },
   fix: { label: 'Fix this image', app: 'ai', brief: 'Before/after with the knob that fixed it (gain, depth, TGC, focus).' },
   demo: { label: 'App demo', app: 'reference', brief: '15 to 45 s screen recording with a voiceover.' },
+  tip: { label: 'Scanning tip', app: 'reference', brief: 'One practical scan-room tip: positioning, a window, a probe trick.' },
+  studytip: { label: 'Study tip', app: 'prep', brief: 'One study or test-taking tip for the registry.' },
+  imagetip: { label: 'Image tip', app: 'ai', brief: 'One image-reading or knob tip, shown on an image.' },
 };
 
 export type Slot = 'morning' | 'midday' | 'evening';
@@ -55,8 +58,8 @@ export const GRID: Record<number, { theme: string; morning: Cell; midday: Cell; 
   1: { theme: 'Measurement Monday', morning: ['prep', ['qotd']], midday: ['reference', ['values', 'chat']], evening: ['ai', ['structure']] },
   2: { theme: 'Test-yourself Tuesday', morning: ['ai', ['artifact']], midday: ['reference', ['chat']], evening: ['prep', ['challenge', 'qotd']] },
   3: { theme: 'What’s-this Wednesday', morning: ['prep', ['physics', 'qotd']], midday: ['ai', ['fix']], evening: ['reference', ['notes']] },
-  4: { theme: 'Tips Thursday', morning: ['reference', ['checklist', 'chat']], midday: ['prep', ['myth', 'qotd']], evening: ['ai', ['demo', 'structure']] },
+  4: { theme: 'Tips Thursday', morning: ['reference', ['tip', 'checklist']], midday: ['prep', ['studytip', 'myth']], evening: ['ai', ['imagetip', 'demo']] },
   5: { theme: 'Funny Friday', morning: ['prep', ['qotd']], midday: ['ai', ['structure']], evening: ['reference', ['notes', 'chat']] },
-  6: { theme: 'Study Saturday', morning: ['prep', ['plan', 'qotd']], midday: ['reference', ['redflag', 'chat']], evening: ['ai', ['artifact']] },
+  6: { theme: 'Study Saturday', morning: ['prep', ['plan', 'myth', 'qotd']], midday: ['reference', ['redflag', 'checklist', 'chat']], evening: ['ai', ['artifact']] },
   0: { theme: 'Sunday reset', morning: ['reference', ['jobs', 'demo', 'notes']], midday: ['ai', ['fix']], evening: ['prep', ['plan', 'qotd']] },
 };

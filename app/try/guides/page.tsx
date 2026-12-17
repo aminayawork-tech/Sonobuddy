@@ -12,12 +12,15 @@ import { LessonReview } from '@/components/knobology/LessonReview';
 
 function GuideCard({ n, label, guide }: { n: number; label: string; guide?: ImageGuide }) {
   const [callouts, setCallouts] = useState<CalloutOut[]>([]);
+  // ?labels=0 shows the bare image (used for social image puzzles).
+  const [labels, setLabels] = useState(true);
+  useEffect(() => { setLabels(new URLSearchParams(window.location.search).get('labels') !== '0'); }, []);
   const onCallouts = useCallback((c: CalloutOut[]) => setCallouts(c), []);
   return (
-    <section data-guide-card className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+    <section data-guide-card data-callouts={JSON.stringify(callouts)} className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
       <p className="px-3 py-2 text-[13px] font-semibold text-slate-800">{n}. {label}</p>
       {guide && hasPicture(guide) ? (
-        <GuideCanvas guide={guide} labels onCallouts={onCallouts} className="w-full h-auto" />
+        <GuideCanvas guide={guide} labels={labels} onCallouts={onCallouts} className="w-full h-auto" />
       ) : (
         <p className="px-3 py-6 text-[13px] text-red-600 bg-red-50">{guide ? 'Guide has no picture' : 'No guide yet'}</p>
       )}
