@@ -39,13 +39,14 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
   const [day, setDay] = useState<string>('');
   const [dd, setDd] = useState<Day | null>(null);
   const [connected, setConnected] = useState(true);
+  const [missing, setMissing] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const get = useCallback(async (qs: string) => {
     const res = await fetch(`/api/suite/?app=${app}&platform=${platform}&${qs}`, { headers: { Authorization: `Bearer ${token}` }, referrerPolicy: 'no-referrer' });
     const body = await res.json().catch(() => ({}));
-    if (body.connected === false) { setConnected(false); return null; }
+    if (body.connected === false) { setConnected(false); setMissing(body.missing ?? []); return null; }
     if (!res.ok || body.error) throw new Error(body.error || `Request failed (${res.status})`);
     return body;
   }, [app, platform, token]);
@@ -75,10 +76,17 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
     return (
       <section className="max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 mt-6">
         <h2 className="text-xl font-black text-slate-900">Connect {meta.name}</h2>
-        <p className="text-sm text-slate-600 mt-2">Add these to the SonoBuddy project in Vercel (Settings → Environment Variables), then redeploy:</p>
-        <ul className="mt-3 text-[13px] font-mono text-slate-700 space-y-1">
-          {['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'ANALYTICS_EMAIL', 'ANALYTICS_PASSWORD'].map((k) => <li key={k}>{app === 'prep' ? 'PREP' : 'AI'}_{k}</li>)}
+        <p className="text-sm text-slate-600 mt-2">
+          These variables need to be set on the SonoBuddy project in Vercel (Settings → Environment Variables, <b>Production</b>), followed by a redeploy (Deployments → ⋯ → Redeploy):
+        </p>
+        <ul className="mt-3 text-[13px] font-mono space-y-1">
+          {['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'ANALYTICS_EMAIL', 'ANALYTICS_PASSWORD'].map((k) => {
+            const name = `${app === 'prep' ? 'PREP' : 'AI'}_${k}`;
+            const miss = missing.includes(name);
+            return <li key={k} className={miss ? 'text-red-600' : 'text-emerald-700'}>{miss ? '✗' : '✓'} {name}{miss ? ' (missing or empty)' : ''}</li>;
+          })}
         </ul>
+        {missing.length === 0 && <p className="text-[13px] text-slate-500 mt-3">All four are set, but the Supabase URL couldn’t be read. Use the Project URL, like https://abcd1234.supabase.co.</p>}
       </section>
     );
   }
