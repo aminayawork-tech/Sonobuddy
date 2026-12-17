@@ -65,8 +65,9 @@ function QuizCanvas({ scene, labels, overlay, onTap, onCallouts }: {
     onTap(((e.clientX - r.left) / r.width) * 400, ((e.clientY - r.top) / r.height) * 300);
   };
   return (
-    <canvas ref={ref} width={400} height={300} onPointerDown={handle}
-      className={`mx-auto h-auto max-h-[34vh] w-auto max-w-full rounded-2xl bg-black block touch-none ${onTap ? 'cursor-crosshair' : ''}`}
+    <canvas ref={ref} width={800} height={600} onPointerDown={handle}
+      style={{ maxWidth: 'min(100%, 400px)' }}
+      className={`mx-auto h-auto max-h-[34vh] w-auto rounded-2xl bg-black block touch-none ${onTap ? 'cursor-crosshair' : ''}`}
       role="img" aria-label={`Simulated ultrasound image: ${scene.annotation}${onTap ? '. Tap the image to answer.' : ''}`} />
   );
 }

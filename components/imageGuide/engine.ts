@@ -11,6 +11,8 @@
  * plausible and clearly labeled.
  */
 
+import { blitImage, canvasScale, logDisplay, speckleFields, valueNoise } from './bmode';
+
 export type Pt = [number, number];
 export type Probe = 'linear' | 'curved' | 'phased' | 'endo';
 export type Texture = 'tissue' | 'fine' | 'smooth' | 'coarse' | 'striated' | 'fibrillar' | 'fluid';
@@ -120,6 +122,8 @@ export interface SceneSpec {
   color?: { box: [number, number, number, number]; steer?: number; power?: boolean; fill?: number; noise?: number };
   /** overall B-mode gain multiplier (default 1) */
   gain?: number;
+  /** transmit focus depth in cm (default 55% of the depth): finest grain there */
+  focus?: number;
   /** 0–1 low-level clutter filling dark areas (e.g. harmonics off, too much gain, poor window) */
   haze?: number;
   /** Doppler gate with angle cursor; vessel = vessel direction in degrees from horizontal */
@@ -135,6 +139,8 @@ export interface SceneSpec {
 
 // ── Constants ────────────────────────────────────────────────────────────────
 export const W = 400, H = 300;
+/** Beam-space resolution of the simulated B-mode image. */
+const BEAMS = 480, SAMPLES = 520;
 const HEADER = 18;
 const SPLIT = 172;
 
@@ -144,31 +150,28 @@ function hash(i: number, j: number): number {
   h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
-function speckle(px: number, py: number, cell = 2.5): number {
-  const fx = px / cell, fy = py / cell;
-  const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
-  const n = (a: number, b: number) => -Math.log(Math.max(1e-3, hash(a, b)));
-  const top = n(i, j) * (1 - u) + n(i + 1, j) * u;
-  const bot = n(i, j + 1) * (1 - u) + n(i + 1, j + 1) * u;
-  return top * (1 - v) + bot * v;
-}
-function texture(t: Texture, px: number, py: number, x: number, y: number, grain: number): number {
+/**
+ * How a texture shapes tissue: [mean-level multiplier, speckle contrast 0–1].
+ * The grain itself comes from the beam speckle (bmode.ts); textures add the
+ * structure on top (fibres, striations, mottling) and set how grainy it is.
+ */
+function texMod(t: Texture, x: number, y: number, grain: number): [number, number] {
   switch (t) {
-    case 'fine': return 0.45 + 0.55 * speckle(px, py, 1.7);
-    case 'smooth': return 0.7 + 0.3 * speckle(px, py, 2.2);
-    case 'coarse': return 0.25 + 0.75 * speckle(px, py, 3.6);
-    case 'fluid': return 0.6 * speckle(px, py, 2);
+    case 'fine': return [1.02, 0.95];
+    case 'smooth': return [1, 0.78];
+    case 'coarse': return [0.62 + 0.76 * valueNoise(x / 0.32, y / 0.32), 1];
+    case 'fluid': return [0.6, 1];
     case 'striated': {
       const g = (grain * Math.PI) / 180;
       const across = -x * Math.sin(g) + y * Math.cos(g);
-      return (0.35 + 0.65 * Math.sin(across * 26 + Math.sin(x * 2.3 + y) * 1.5) ** 2) * (0.5 + 0.5 * speckle(px, py, 2.2));
+      return [0.35 + 0.65 * Math.sin(across * 26 + Math.sin(x * 2.3 + y) * 1.5) ** 2, 0.92];
     }
     case 'fibrillar': {
       const g = (grain * Math.PI) / 180;
       const across = -x * Math.sin(g) + y * Math.cos(g);
-      return (0.3 + 0.9 * Math.abs(Math.sin(across * 55 + speckle(px, py, 6) * 0.6)) ** 6) * (0.6 + 0.4 * speckle(px, py, 1.6));
+      return [0.3 + 0.9 * Math.abs(Math.sin(across * 55 + valueNoise(x * 3, y * 3) * 0.6)) ** 6, 0.88];
     }
-    default: return 0.3 + 0.7 * speckle(px, py);
+    default: return [1, 1];
   }
 }
 
@@ -338,41 +341,92 @@ function marker(ctx: CanvasRenderingContext2D, n: number, x: number, y: number, 
 }
 
 // ── Image panel ──────────────────────────────────────────────────────────────
-function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: SceneSpec, area: { x: number; y: number; w: number; h: number }, side: 'L' | 'R' | null) {
+function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: SceneSpec, area: { x: number; y: number; w: number; h: number }, side: 'L' | 'R' | null, ss = 1) {
   const geo = makeGeo(spec, area);
   const shapes = spec.shapes.filter((s) => !s.side || !side || s.side === side);
   const bg = spec.background ?? { echo: 0.42, texture: 'tissue' as Texture };
   const data = img.data;
 
-  // Shadow / enhancement map along rays.
-  const effects = shapes.some((s) => s.shadow || s.enhance);
-  const NB = 260, STEP = 0.04, NS = Math.ceil(spec.depth / STEP) + 1;
-  let fx: Float32Array | null = null;
-  let u0 = 0, u1 = 0;
-  if (effects) {
-    fx = new Float32Array(NB * NS).fill(1);
-    u0 = geo.probe === 'linear' ? -geo.lw / 2 : -geo.half; u1 = -u0;
-    for (let b = 0; b < NB; b++) {
-      const u = u0 + ((u1 - u0) * (b + 0.5)) / NB;
-      let f = 1;
-      const inside = new Array(shapes.length).fill(false);
-      for (let k = 0; k < NS; k++) {
-        const [x, y] = geo.ray(u, k * STEP);
-        for (let si = 0; si < shapes.length; si++) {
-          const s = shapes[si];
-          if (!s.shadow && !s.enhance) continue;
-          const now = test(s, x, y, k * STEP).inside;
-          if (inside[si] && !now) {
+  // ── 1. Tissue along the beams ──────────────────────────────────────────
+  // The image is formed the way a scanner forms it: echo strength sampled
+  // along each beam line, then speckle, interface echoes and shadowing in
+  // beam space, then scan-converted to the screen (see bmode.ts).
+  const NB = BEAMS, NS = SAMPLES;
+  const u0 = geo.probe === 'linear' ? -geo.lw / 2 : -geo.half, u1 = -u0;
+  const dr = spec.depth / (NS - 1);
+  const E = new Float32Array(NB * NS);   // mean echo (with texture structure)
+  const C = new Float32Array(NB * NS);   // speckle contrast 0–1
+  const F = new Float32Array(NB * NS);   // shadow (<1) / enhancement (>1) along the beam
+  const haze = spec.haze ?? 0;
+  for (let b = 0; b < NB; b++) {
+    const u = u0 + ((u1 - u0) * b) / (NB - 1);
+    let f = 1;
+    const inside = new Array(shapes.length).fill(false);
+    for (let k = 0; k < NS; k++) {
+      const r = k * dr;
+      const [x, y] = geo.ray(u, r);
+      let echo = bg.echo, tex: Texture = bg.texture ?? 'tissue', grain = 0;
+      for (let si = 0; si < shapes.length; si++) {
+        const s = shapes[si];
+        const h = test(s, x, y, r);
+        if (h.inside) { echo = s.echo; tex = s.texture ?? 'tissue'; grain = s.grain ?? 0; }
+        else if (s.wall && h.edge < s.wall.width) { echo = s.wall.echo; tex = 'tissue'; }
+        if (s.shadow || s.enhance) {
+          if (inside[si] && !h.inside) {
             if (s.shadow) f *= 1 - s.shadow;
             if (s.enhance) f *= s.enhance;
           }
-          inside[si] = now;
+          inside[si] = h.inside;
         }
-        fx[b * NS + k] = Math.min(2, f);
       }
+      if (haze && echo < 0.2) echo += haze * 0.3 * (0.4 + 0.6 * hash(b >> 1, k >> 1));
+      const [mod, con] = texMod(tex, x, y, grain);
+      const i = k * NB + b;
+      E[i] = echo * mod; C[i] = con; F[i] = Math.min(2, f);
     }
   }
 
+  // ── 2. Point-spread blur of the tissue map (no razor-sharp edges) ───────
+  const Es = new Float32Array(NB * NS);
+  for (let k = 0; k < NS; k++) {
+    for (let b = 0; b < NB; b++) {
+      let s = 0, n = 0;
+      for (let dk = -1; dk <= 1; dk++) for (let db = -1; db <= 1; db++) {
+        const kk = k + dk, bb = b + db;
+        if (kk < 0 || kk >= NS || bb < 0 || bb >= NB) continue;
+        const w = (dk ? 0.6 : 1) * (db ? 0.75 : 1);
+        s += E[kk * NB + bb] * w; n += w;
+      }
+      Es[k * NB + b] = s / n;
+    }
+  }
+
+  // ── 3. Speckle, interface echoes, focus, compression ────────────────────
+  const sp = speckleFields(NS, NB, { gamma: 1 });
+  const focus = spec.focus ?? spec.depth * 0.55;
+  const gainK = spec.gain ?? 1;
+  const G = new Float32Array(NB * NS);
+  for (let k = 0; k < NS; k++) {
+    const r = k * dr;
+    const w = Math.min(1, Math.abs(r - focus) / Math.max(1.2, spec.depth * 0.45));
+    const focal = 1 + 0.07 * Math.exp(-(((r - focus) / Math.max(0.6, spec.depth * 0.1)) ** 2));
+    for (let b = 0; b < NB; b++) {
+      const i = k * NB + b;
+      const e = Es[i];
+      // Specular echo where tissue changes along the beam (walls, capsules, fascia).
+      let spec_ = 0;
+      if (k > 0 && k < NS - 1) {
+        const d = Math.abs(Math.log(Math.max(0.03, Es[i + NB])) - Math.log(Math.max(0.03, Es[i - NB])));
+        spec_ = Math.min(1, d * 0.5) * (0.55 + 0.45 * sp.sharp[i]);
+      }
+      const s = sp.sharp[i] * (1 - w) + sp.blur[i] * w;
+      const A = Math.max(0, e * F[i] * gainK * focal);
+      const I = A * (1 - C[i] + C[i] * s) + spec_ * 0.3 * Math.min(1.6, F[i] * gainK);
+      G[i] = logDisplay(I, 0.45);
+    }
+  }
+
+  // ── 4. Colour box ───────────────────────────────────────────────────────
   const box = spec.color?.box;
   const steer = Math.tan(((spec.color?.steer ?? 0) * Math.PI) / 180);
   let boxTest: ((x: number, y: number) => boolean) | null = null;
@@ -388,50 +442,49 @@ function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: S
   }
   const power = !!spec.color?.power;
 
-  const x0 = Math.max(0, Math.floor(area.x)), x1 = Math.min(W, Math.ceil(area.x + area.w));
-  const y0 = Math.max(0, Math.floor(area.y)), y1 = Math.min(H, Math.ceil(area.y + area.h));
-  for (let py = y0; py < y1; py++) {
-    for (let px = x0; px < x1; px++) {
-      const o = (py * W + px) * 4;
+  // ── 5. Scan conversion to the screen ────────────────────────────────────
+  // Loop over device pixels (ss per layout pixel) for a sharp, fine-grained image.
+  const DW = W * ss;
+  const x0 = Math.max(0, Math.floor(area.x * ss)), x1 = Math.min(DW, Math.ceil((area.x + area.w) * ss));
+  const y0 = Math.max(0, Math.floor(area.y * ss)), y1 = Math.min(H * ss, Math.ceil((area.y + area.h) * ss));
+  for (let dy = y0; dy < y1; dy++) {
+    for (let dx = x0; dx < x1; dx++) {
+      const o = (dy * DW + dx) * 4;
+      const px = (dx + 0.5) / ss, py = (dy + 0.5) / ss;
       const x = (px - geo.ox) / geo.scale, y = (py - geo.oy) / geo.scale;
-      if (!geo.vis(x, y)) { data[o] = data[o + 1] = data[o + 2] = 0; data[o + 3] = 255; continue; }
-      let echo = bg.echo, tex: Texture = bg.texture ?? 'tissue', grain = 0;
-      let flowShape: Shape | null = null, prof = 0;
-      const rr = geo.r(x, y);
-      for (const s of shapes) {
-        const h = test(s, x, y, rr);
-        if (h.inside) {
-          echo = s.echo; tex = s.texture ?? 'tissue'; grain = s.grain ?? 0;
-          flowShape = s.flow ? s : null; prof = h.prof;
-        } else if (s.wall && h.edge < s.wall.width) {
-          echo = s.wall.echo; tex = 'tissue'; flowShape = null;
+      data[o + 3] = 255;
+      if (!geo.vis(x, y)) { data[o] = data[o + 1] = data[o + 2] = 0; continue; }
+      if (boxTest && boxTest(x, y)) {
+        let flowShape: Shape | null = null, prof = 0;
+        const rr = geo.r(x, y);
+        for (const s of shapes) {
+          const h = test(s, x, y, rr);
+          if (h.inside) { flowShape = s.flow ? s : null; prof = h.prof; }
+          else if (s.wall && h.edge < s.wall.width) flowShape = null;
+        }
+        const fillK = spec.color?.fill ?? 1;
+        if (flowShape && prof >= 1 - fillK - 0.001) {
+          const fl = flowShape.flow!;
+          let f = (0.35 + 0.65 * prof) * fl.dir;
+          if (fl.swirl) f = (x < (flowShape.c?.[0] ?? 0) ? 1 : -1) * (0.35 + 0.65 * prof);
+          if (fl.mosaic) { const hsh = hash(Math.floor(px / 2), Math.floor(py / 2)); f = hsh < 0.4 ? 1 : hsh < 0.7 ? -0.95 : 0.85 * fl.dir; }
+          const c = velColor(f, power || fl.power);
+          data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2];
+          continue;
+        }
+        if (spec.color?.noise && !flowShape && hash(Math.floor(px / 2) + 7, Math.floor(py / 2)) < spec.color.noise * 0.35) {
+          const c = velColor(hash(Math.floor(py / 2), Math.floor(px / 2)) > 0.5 ? 0.7 : -0.7, power);
+          data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2];
+          continue;
         }
       }
-      const fillK = spec.color?.fill ?? 1;
-      if (boxTest && flowShape && boxTest(x, y) && prof >= 1 - fillK - 0.001) {
-        const fl = flowShape.flow!;
-        let f = (0.35 + 0.65 * prof) * fl.dir;
-        if (fl.swirl) f = (x < (flowShape.c?.[0] ?? 0) ? 1 : -1) * (0.35 + 0.65 * prof);
-        if (fl.mosaic) { const hsh = hash(Math.floor(px / 2), Math.floor(py / 2)); f = hsh < 0.4 ? 1 : hsh < 0.7 ? -0.95 : 0.85 * fl.dir; }
-        const c = velColor(f, power || fl.power);
-        data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; data[o + 3] = 255;
-        continue;
-      }
-      if (boxTest && spec.color?.noise && !flowShape && boxTest(x, y) && hash(Math.floor(px / 2) + 7, Math.floor(py / 2)) < spec.color.noise * 0.35) {
-        const c = velColor(hash(Math.floor(py / 2), Math.floor(px / 2)) > 0.5 ? 0.7 : -0.7, power);
-        data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; data[o + 3] = 255;
-        continue;
-      }
-      if (spec.haze && echo < 0.2) echo += spec.haze * 0.3 * (0.4 + 0.6 * hash(Math.floor(px / 3), Math.floor(py / 3)));
-      let m = 1;
-      if (fx) {
-        const uu = geo.u(x, y);
-        const b = Math.max(0, Math.min(NB - 1, Math.floor(((uu - u0) / (u1 - u0)) * NB)));
-        const k = Math.max(0, Math.min(NS - 1, Math.floor(rr / STEP)));
-        m = fx[b * NS + k];
-      }
-      const v = Math.round(255 * Math.min(1, Math.pow(Math.max(0, echo * m * (spec.gain ?? 1) * texture(tex, px, py, x, y, grain) * 0.82), 0.8)));
-      data[o] = data[o + 1] = data[o + 2] = v; data[o + 3] = 255;
+      // Bilinear sample of the beam-space image.
+      const fb = Math.max(0, Math.min(NB - 1.001, ((geo.u(x, y) - u0) / (u1 - u0)) * (NB - 1)));
+      const fk = Math.max(0, Math.min(NS - 1.001, geo.r(x, y) / dr));
+      const b0 = Math.floor(fb), k0 = Math.floor(fk), tb = fb - b0, tk = fk - k0;
+      const i0 = k0 * NB + b0;
+      const v = (G[i0] * (1 - tb) + G[i0 + 1] * tb) * (1 - tk) + (G[i0 + NB] * (1 - tb) + G[i0 + NB + 1] * tb) * tk;
+      data[o] = data[o + 1] = data[o + 2] = Math.round(255 * v);
     }
   }
   return { geo, boxTest };
@@ -557,7 +610,7 @@ function renderSpectral(ctx: CanvasRenderingContext2D, s: SpectralSpec, area: { 
         d[o] = d[o + 1] = d[o + 2] = gv;
       }
     }
-    ctx.putImageData(im, Math.round(left), Math.round(top));
+    blitImage(ctx, im, Math.round(left), Math.round(top), sw, sh);
   } else {
     ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6; ctx.beginPath();
     for (let cx = 0; cx <= sw; cx++) { const t = (cx / sw) * beats; const y = yOf(waveValue(s, t)); cx ? ctx.lineTo(left + cx, y) : ctx.moveTo(left + cx, y); }
@@ -628,7 +681,7 @@ function renderMMode(ctx: CanvasRenderingContext2D, m: MModeSpec, depth: number,
     }
   }
   ctx.fillStyle = '#000'; ctx.fillRect(area.x, area.y, area.w, area.h);
-  ctx.putImageData(im, left, top);
+  blitImage(ctx, im, left, top, sw, sh);
   const yOf = (y: number) => top + (y / depth) * sh, xOf = (t: number) => left + t * sw;
   ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '10px system-ui, -apple-system, sans-serif';
   for (let cm = 0; cm <= depth; cm += depth > 10 ? 2 : 1) { ctx.fillRect(left + sw + 2, yOf(cm), 4, 1); ctx.fillText(String(cm), left + sw + 8, yOf(cm) + 3); }
@@ -709,6 +762,9 @@ export interface CalloutOut { n: number; text: string; tone: 'blue' | 'amber' }
 
 export function renderScene(ctx: CanvasRenderingContext2D, spec: SceneSpec, opts: { labels: boolean }): CalloutOut[] {
   const layout = spec.layout ?? (spec.spectral ? 'duplex' : spec.mmode ? 'mmode' : 'full');
+  // Canvases may be backed at 2× (or more) for a sharper image; layout stays in W × H units.
+  const ss = canvasScale(ctx, W);
+  ctx.setTransform(ss, 0, 0, ss, 0, 0);
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   const marks: { text: string; x: number; y: number; tone: 'blue' | 'amber' }[] = [];
   const push = (c: Callout, x: number, y: number) => marks.push({ text: c.text, x, y, tone: c.tone ?? 'blue' });
@@ -720,12 +776,12 @@ export function renderScene(ctx: CanvasRenderingContext2D, spec: SceneSpec, opts
     const sp = renderSpectral(ctx, spec.spectral, { x: 0, y: HEADER + 4, w: W, h: H - HEADER - 6 });
     for (const c of spec.callouts ?? []) if (c.spec) push(c, sp.xOf(c.spec[0]), sp.yOf(c.spec[1] ?? sp.val(c.spec[0])) - 12);
   } else if (layout === 'dual') {
-    const img = ctx.createImageData(W, H);
+    const img = ctx.createImageData(W * ss, H * ss);
     const half = (W - 6) / 2;
     const areas = { L: { x: 0, y: HEADER + 14, w: half, h: H - HEADER - 18 }, R: { x: half + 6, y: HEADER + 14, w: half, h: H - HEADER - 18 } };
-    const gL = renderImagePanel(ctx, img, spec, areas.L, 'L').geo;
-    const gR = renderImagePanel(ctx, img, spec, areas.R, 'R').geo;
-    ctx.putImageData(img, 0, 0);
+    const gL = renderImagePanel(ctx, img, spec, areas.L, 'L', ss).geo;
+    const gR = renderImagePanel(ctx, img, spec, areas.R, 'R', ss).geo;
+    blitImage(ctx, img, 0, 0, W, H);
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, HEADER + 14); ctx.fillRect(half, HEADER, 6, H);
     const PL = drawImageOverlays(ctx, spec, gL, 'L');
     const PR = drawImageOverlays(ctx, spec, gR, 'R');
@@ -736,10 +792,10 @@ export function renderScene(ctx: CanvasRenderingContext2D, spec: SceneSpec, opts
   } else {
     const split = layout === 'duplex' || layout === 'mmode';
     const area = { x: split ? 70 : 4, y: HEADER + 2, w: split ? W - 140 : W - 8, h: (split ? SPLIT : H) - HEADER - 6 };
-    const img = ctx.createImageData(W, H);
+    const img = ctx.createImageData(W * ss, H * ss);
     for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
-    const { geo } = renderImagePanel(ctx, img, spec, area, null);
-    ctx.putImageData(img, 0, 0);
+    const { geo } = renderImagePanel(ctx, img, spec, area, null, ss);
+    blitImage(ctx, img, 0, 0, W, H);
     const P = drawImageOverlays(ctx, spec, geo, null);
     for (const c of spec.callouts ?? []) if (c.at) { const p = P(c.at); push(c, p[0], p[1]); }
     if (layout === 'duplex' && spec.spectral) {

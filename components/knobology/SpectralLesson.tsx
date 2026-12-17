@@ -142,8 +142,9 @@ function SpectralCanvas({ s, onTap }: { s: S; onTap?: (p: Pt) => void }) {
     if (hit) onTap(hit.at);
   };
   return (
-    <canvas ref={ref} width={400} height={300} onPointerDown={handle}
-      className={`mx-auto h-auto max-h-[36vh] w-auto max-w-full rounded-2xl bg-black block touch-none ${onTap ? 'cursor-crosshair' : ''}`}
+    <canvas ref={ref} width={800} height={600} onPointerDown={handle}
+      style={{ maxWidth: 'min(100%, 400px)' }}
+      className={`mx-auto h-auto max-h-[36vh] w-auto rounded-2xl bg-black block touch-none ${onTap ? 'cursor-crosshair' : ''}`}
       role="img" aria-label="Simulated carotid duplex image with a spectral Doppler trace. Tap the image to move the gate." />
   );
 }

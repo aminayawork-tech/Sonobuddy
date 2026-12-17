@@ -9,9 +9,11 @@
  * (r = depth along the beam, a = lateral position −1…1 across the sector).
  */
 
+import { blitImage, canvasScale, logDisplay, speckleFields } from '@/components/imageGuide/bmode';
+
 export const MAX_DEPTH = 20;            // cm represented in the tissue map
-export const NR = 260;                  // tissue map rows (depth)
-export const NA = 180;                  // tissue map columns (lateral)
+export const NR = 840;                  // tissue map rows (depth)
+export const NA = 520;                  // tissue map columns (lateral)
 export const HALF_ANGLE = 0.62;         // sector half-angle (rad)
 export const PROBE_R = 3.2;             // curvilinear probe radius (cm)
 export const ATTEN = 0.095;             // per-cm attenuation the TGC must undo
@@ -24,6 +26,7 @@ export const CBD = { r: 8.45, a: -0.4, rad: 0.22, lat: 0.12 };      // common bi
 
 export interface BMode { depth: number; gain: number; tgc: number[]; focus: number; frozen: boolean }
 export interface View { zoom: number; cx: number; cy: number }
+/** Beam-space echo maps in dB: sharp (at the focus) and blurred (away from it). */
 export interface Maps { sharp: Float32Array; blur: Float32Array }
 export type Rgb = [number, number, number];
 
@@ -69,27 +72,41 @@ export function tissue(r: number, a: number): number {
 }
 
 export function buildMaps(): Maps {
-  const rand = rng(42);
-  const sharp = new Float32Array(NR * NA);
+  // Tissue along each beam, softened by the point-spread function so edges
+  // aren't razor-sharp.
+  const T = new Float32Array(NR * NA);
   for (let i = 0; i < NR; i++) {
-    const r = (i / NR) * MAX_DEPTH;
-    for (let j = 0; j < NA; j++) {
-      const a = (j / (NA - 1)) * 2 - 1;
-      const speckle = -Math.log(Math.max(1e-4, rand())) * 0.85 + 0.15; // Rayleigh-like
-      sharp[i * NA + j] = tissue(r, a) * speckle;
-    }
+    const r = ((i + 0.5) / NR) * MAX_DEPTH;
+    for (let j = 0; j < NA; j++) T[i * NA + j] = tissue(r, (j / (NA - 1)) * 2 - 1);
   }
-  // Blurred copy: what tissue looks like away from the focal zone.
-  const blur = new Float32Array(NR * NA);
-  const k = 3;
+  const Ts = new Float32Array(NR * NA);
   for (let i = 0; i < NR; i++) {
     for (let j = 0; j < NA; j++) {
       let s = 0, n = 0;
-      for (let di = -1; di <= 1; di++) for (let dj = -k; dj <= k; dj++) {
+      for (let di = -1; di <= 1; di++) for (let dj = -2; dj <= 2; dj++) {
         const ii = i + di, jj = j + dj;
-        if (ii >= 0 && ii < NR && jj >= 0 && jj < NA) { s += sharp[ii * NA + jj]; n++; }
+        if (ii < 0 || ii >= NR || jj < 0 || jj >= NA) continue;
+        const w = (di ? 0.6 : 1) * (1 - Math.abs(dj) * 0.25);
+        s += T[ii * NA + jj] * w; n += w;
       }
-      blur[i * NA + j] = s / n;
+      Ts[i * NA + j] = s / n;
+    }
+  }
+  // Real speckle (see imageGuide/bmode.ts): fine at the focus, coarser away
+  // from it. Interfaces facing the beam add a specular echo.
+  const sp = speckleFields(NR, NA, { seed: 42, gamma: 1 });
+  const sharp = new Float32Array(NR * NA), blur = new Float32Array(NR * NA);
+  for (let i = 0; i < NR; i++) {
+    for (let j = 0; j < NA; j++) {
+      const o = i * NA + j;
+      let spec = 0;
+      if (i > 0 && i < NR - 1) {
+        const d = Math.abs(Math.log(Math.max(0.03, Ts[o + NA])) - Math.log(Math.max(0.03, Ts[o - NA])));
+        spec = Math.min(1, d * 0.5) * 0.28 * (0.55 + 0.45 * sp.sharp[o]);
+      }
+      // Stored in dB so live frames only add the gain and look up a grey level.
+      sharp[o] = 20 * Math.log10(Math.max(1e-5, Ts[o] * sp.sharp[o] + spec));
+      blur[o] = 20 * Math.log10(Math.max(1e-5, Ts[o] * sp.blur[o] + spec));
     }
   }
   return { sharp, blur };
@@ -153,6 +170,39 @@ export function geometry(W: number, H: number, depth: number, view?: View | null
   };
 }
 
+// Per-pixel polar coordinates for the current canvas, depth and view. They
+// only change when the depth, zoom or canvas size does, so live frames reuse them.
+interface PixelMap { key: string; r: Float32Array; a: Float32Array; fi: Float32Array; fj: Float32Array; inside: Uint8Array }
+let pixelMap: PixelMap | null = null;
+function pixelMapFor(W: number, H: number, ss: number, depth: number, g: Geometry, view?: View | null): PixelMap {
+  const key = `${W}x${H}@${ss}:${depth}:${view ? `${view.zoom},${view.cx},${view.cy}` : ''}`;
+  if (pixelMap?.key === key) return pixelMap;
+  const n = W * ss * H * ss;
+  const m: PixelMap = { key, r: new Float32Array(n), a: new Float32Array(n), fi: new Float32Array(n), fj: new Float32Array(n), inside: new Uint8Array(n) };
+  for (let dy = 0, i = 0; dy < H * ss; dy++) {
+    for (let dx = 0; dx < W * ss; dx++, i++) {
+      const px = (dx + 0.5) / ss, py = (dy + 0.5) / ss;
+      if (py < IMAGE_TOP - 2) continue;
+      const w0 = g.toWorld(px, py);
+      const { r, a } = toPolar(w0.x, w0.y);
+      if (r < 0 || r > depth || Math.abs(a) > 1) continue;
+      m.inside[i] = 1; m.r[i] = r; m.a[i] = a;
+      m.fi[i] = Math.max(0, Math.min(NR - 1.001, (r / MAX_DEPTH) * NR - 0.5));
+      m.fj[i] = ((a + 1) / 2) * (NA - 1);
+    }
+  }
+  pixelMap = m;
+  return m;
+}
+
+// Grey level for a decibel value: the log-compression curve, tabulated.
+const LUT_MIN = -80, LUT_STEP = 0.05;
+const grayLut = (() => {
+  const t = new Uint8Array(Math.round(100 / LUT_STEP) + 1);
+  for (let i = 0; i < t.length; i++) t[i] = Math.round(255 * logDisplay(Math.pow(10, (LUT_MIN + i * LUT_STEP) / 20), 0.3, 40, 1.5));
+  return t;
+})();
+
 /**
  * Paint the B-mode image (and optional colour Doppler) into the canvas.
  * `color` is asked for every pixel inside the sector; returning a colour
@@ -163,32 +213,46 @@ export function renderImage(
   opts: { view?: View | null; tick: number; color?: ((r: number, a: number, tick: number) => Rgb | null) | null },
 ): Geometry {
   const g = geometry(W, H, b.depth, opts.view);
-  const img = ctx.createImageData(W, H);
+  // W × H is the layout size; the canvas may be backed at 2× for a sharper image.
+  const ss = canvasScale(ctx, W);
+  ctx.setTransform(ss, 0, 0, ss, 0, 0);
+  const img = ctx.createImageData(W * ss, H * ss);
   const d = b.depth;
   const jitter = b.frozen ? 0 : (opts.tick % 3) - 1;
   const data = img.data;
-  for (let py = 0; py < H; py++) {
-    for (let px = 0; px < W; px++) {
-      const o = (py * W + px) * 4;
-      data[o + 3] = 255;
-      if (py < IMAGE_TOP - 2) { data[o] = data[o + 1] = data[o + 2] = 0; continue; }
-      const w0 = g.toWorld(px, py);
-      const { r, a } = toPolar(w0.x, w0.y);
-      if (r < 0 || r > d || Math.abs(a) > 1) { data[o] = data[o + 1] = data[o + 2] = 0; continue; }
-      if (opts.color) {
-        const c = opts.color(r, a, opts.tick);
-        if (c) { data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; continue; }
-      }
-      const i = Math.min(NR - 1, Math.floor((r / MAX_DEPTH) * NR));
-      const j = Math.min(NA - 1, Math.max(0, Math.floor(((a + 1) / 2) * (NA - 1)) + jitter));
-      const w = Math.min(0.85, Math.abs(r - b.focus) / 3.2);
-      const echo = maps.sharp[i * NA + j] * (1 - w) + maps.blur[i * NA + j] * w;
-      const I = echo * Math.exp(-ATTEN * r) * b.gain * tgcAt(b.tgc, r / d);
-      const v = Math.round(255 * Math.min(1, Math.pow(Math.max(0, I), 0.72)));
-      data[o] = data[o + 1] = data[o + 2] = v;
-    }
+  const pm = pixelMapFor(W, H, ss, d, g, opts.view);
+
+  // Depth-dependent gain in dB (attenuation, overall gain, TGC), tabulated along the beam.
+  const NK = 512;
+  const gainDb = new Float32Array(NK + 1);
+  for (let k = 0; k <= NK; k++) {
+    const r = (k / NK) * d;
+    gainDb[k] = 20 * Math.log10(Math.max(1e-6, Math.exp(-ATTEN * r) * b.gain * tgcAt(b.tgc, r / d)));
   }
-  ctx.putImageData(img, 0, 0);
+  const lutMax = grayLut.length - 1;
+
+  for (let i = 0, o = 0; i < pm.inside.length; i++, o += 4) {
+    data[o + 3] = 255;
+    if (!pm.inside[i]) { data[o] = data[o + 1] = data[o + 2] = 0; continue; }
+    const r = pm.r[i];
+    if (opts.color) {
+      const c = opts.color(r, pm.a[i], opts.tick);
+      if (c) { data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; continue; }
+    }
+    // Bilinear sample of the beam-space maps (in dB); live frames shift by a beam.
+    const fi = pm.fi[i];
+    const fj = Math.max(0, Math.min(NA - 1.001, pm.fj[i] + jitter));
+    const i0 = fi | 0, j0 = fj | 0, ti = fi - i0, tj = fj - j0;
+    const o0 = i0 * NA + j0;
+    const S = maps.sharp, B = maps.blur;
+    const sv = (S[o0] * (1 - tj) + S[o0 + 1] * tj) * (1 - ti) + (S[o0 + NA] * (1 - tj) + S[o0 + NA + 1] * tj) * ti;
+    const bv = (B[o0] * (1 - tj) + B[o0 + 1] * tj) * (1 - ti) + (B[o0 + NA] * (1 - tj) + B[o0 + NA + 1] * tj) * ti;
+    const w = Math.min(0.85, Math.abs(r - b.focus) / 3.2);
+    const db = sv * (1 - w) + bv * w + gainDb[Math.min(NK, Math.round((r / d) * NK))];
+    const li = Math.round((db - LUT_MIN) / LUT_STEP);
+    data[o] = data[o + 1] = data[o + 2] = grayLut[li < 0 ? 0 : li > lutMax ? lutMax : li];
+  }
+  blitImage(ctx, img, 0, 0, W, H);
   return g;
 }
 

@@ -6,6 +6,8 @@
  * not patient images.
  */
 
+import { blitImage, canvasScale, logDisplay, speckleFields } from './bmode';
+
 export type VascScene = 'long' | 'trans' | 'bifurcation' | 'vertebral' | 'plaque';
 export type Waveform = 'cca' | 'ica' | 'eca' | 'vert';
 
@@ -40,14 +42,12 @@ function hash(i: number, j: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Smooth speckle: bilinear blend of per-cell noise (cell ≈ 2.5 px). */
-function speckle(px: number, py: number): number {
-  const c = 2.5, fx = px / c, fy = py / c;
-  const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
-  const n = (a: number, b: number) => -Math.log(Math.max(1e-3, hash(a, b)));
-  const top = n(i, j) * (1 - u) + n(i + 1, j) * u;
-  const bot = n(i, j + 1) * (1 - u) + n(i + 1, j + 1) * u;
-  return 0.3 + 0.7 * (top * (1 - v) + bot * v);
+/** Beam speckle for the linear image (columns = beams) in device pixels, finer near the focus. */
+function speckle(dx: number, dy: number, ss: number): number {
+  const sp = speckleFields(H * ss, W * ss, { seed: 5, gamma: 1 });
+  const i = Math.min(H * ss - 1, Math.max(0, dy)) * W * ss + Math.min(W * ss - 1, Math.max(0, dx));
+  const w = Math.min(1, Math.abs(dy / ss - H * 0.5) / (H * 0.45));
+  return sp.sharp[i] * (1 - w) + sp.blur[i] * w;
 }
 
 function segDist(p: Pt, a: Pt, b: Pt) {
@@ -261,14 +261,19 @@ export function renderVascular(ctx: CanvasRenderingContext2D, spec: VascSpec, op
   const x0 = (W - imgW) / 2;
   const toPx = (p: Pt) => [x0 + p[0] * scale, HEADER + p[1] * scale] as const;
 
-  const img = ctx.createImageData(W, H);
+  // Canvases may be backed at 2× for a sharper image; layout stays in W × H units.
+  const ss = canvasScale(ctx, W);
+  ctx.setTransform(ss, 0, 0, ss, 0, 0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  const img = ctx.createImageData(W * ss, H * ss);
   const data = img.data;
   const box = scene.colorBox;
   const tanS = Math.tan(STEER);
 
-  for (let py = 0; py < imgBottom; py++) {
-    for (let px = 0; px < W; px++) {
-      const o = (py * W + px) * 4;
+  for (let dy = 0; dy < imgBottom * ss; dy++) {
+    for (let dx = 0; dx < W * ss; dx++) {
+      const o = (dy * W * ss + dx) * 4;
+      const px = (dx + 0.5) / ss, py = (dy + 0.5) / ss;
       data[o + 3] = 255;
       if (py < HEADER || px < x0 || px >= x0 + imgW) { data[o] = data[o + 1] = data[o + 2] = 0; continue; }
       const x = (px - x0) / scale, y = (py - HEADER) / scale;
@@ -319,11 +324,11 @@ export function renderVascular(ctx: CanvasRenderingContext2D, spec: VascSpec, op
         }
       }
 
-      const v = Math.round(255 * Math.min(1, Math.pow(Math.max(0, e * speckle(px, py) * 0.78), 0.8)));
+      const v = Math.round(255 * logDisplay(Math.max(0, e) * speckle(dx, dy, ss), 0.42));
       data[o] = data[o + 1] = data[o + 2] = v;
     }
   }
-  ctx.putImageData(img, 0, 0);
+  blitImage(ctx, img, 0, 0, W, H);
 
   // Colour box outline.
   if (box) {
@@ -423,7 +428,7 @@ export function renderVascular(ctx: CanvasRenderingContext2D, spec: VascSpec, op
       }
     }
     ctx.fillStyle = '#000'; ctx.fillRect(0, SPLIT, W, H - SPLIT);
-    ctx.putImageData(spec2, left, top);
+    blitImage(ctx, spec2, left, top, sw, sh);
     ctx.strokeStyle = 'rgba(255,255,255,0.7)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(left, base + 0.5); ctx.lineTo(right, base + 0.5); ctx.stroke();

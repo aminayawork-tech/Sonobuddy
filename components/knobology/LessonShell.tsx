@@ -195,7 +195,8 @@ export function UsCanvas({
     const c = ref.current;
     const ctx = c?.getContext('2d');
     if (!c || !ctx) return;
-    const W = c.width, H = c.height;
+    // Backed at 2× for a sharp image; everything below is drawn in layout units.
+    const W = c.width / 2, H = c.height / 2;
     const g = renderImage(ctx, W, H, getMaps(), b, { view, tick, color });
 
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
@@ -231,17 +232,18 @@ export function UsCanvas({
     if (!onTap || !ref.current) return;
     const c = ref.current;
     const rect = c.getBoundingClientRect();
-    const px = ((e.clientX - rect.left) / rect.width) * c.width;
-    const py = ((e.clientY - rect.top) / rect.height) * c.height;
-    const g = geometry(c.width, c.height, b.depth, view);
+    const px = ((e.clientX - rect.left) / rect.width) * (c.width / 2);
+    const py = ((e.clientY - rect.top) / rect.height) * (c.height / 2);
+    const g = geometry(c.width / 2, c.height / 2, b.depth, view);
     const w = g.toWorld(px, py);
     onTap({ ...w, ...toPolar(w.x, w.y) });
   };
 
   return (
     <canvas
-      ref={ref} width={380} height={340} onPointerDown={handle}
-      className={`mx-auto h-auto max-h-[36vh] w-auto max-w-full rounded-2xl bg-black block touch-none ${onTap ? 'cursor-crosshair' : ''}`}
+      ref={ref} width={760} height={680} onPointerDown={handle}
+      style={{ maxWidth: 'min(100%, 380px)' }}
+      className={`mx-auto h-auto max-h-[36vh] w-auto rounded-2xl bg-black block touch-none ${onTap ? 'cursor-crosshair' : ''}`}
       aria-label={ariaLabel}
     />
   );
