@@ -17,7 +17,8 @@ import { usePremium, FREE_PROTOCOL_IDS } from '@/hooks/usePremium';
 
 export default function ProtocolDetailClient({ id }: { id: string }) {
   const protocol = protocols.find((p) => p.id === id);
-  const [activeTab, setActiveTab] = useState<'steps' | 'images' | 'report'>('steps');
+  // Images first: the reference picture is what people reach for first mid-scan.
+  const [activeTab, setActiveTab] = useState<'steps' | 'images' | 'report'>('images');
   const [expandedTemplate, setExpandedTemplate] = useState<number | null>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<KeyImage | null>(null);
@@ -74,8 +75,8 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
   }
 
   const TABS = [
-    { id: 'steps' as const, label: `Steps (${protocol.steps.length})` },
     { id: 'images' as const, label: `Images (${protocol.keyImages.length})` },
+    { id: 'steps' as const, label: `Steps (${protocol.steps.length})` },
     { id: 'report' as const, label: `Report (${protocol.reportChecklist.length})` },
   ];
 
