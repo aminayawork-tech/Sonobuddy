@@ -115,3 +115,36 @@ export function softClip(v: number, knee = 0.68): number {
   const room = 1 - knee;
   return knee + room * (1 - Math.exp(-(v - knee) / room));
 }
+
+/**
+ * Scanner-style display mapping: echo intensity → decibels → grey level over a
+ * fixed dynamic range, with a gentle curve. Log compression is what makes real
+ * speckle look like soft, even grain instead of salt-and-pepper.
+ * `ref` is the intensity shown as mid-grey (≈0.55).
+ */
+export function logDisplay(I: number, ref: number, dynRange = 46, curve = 1.6): number {
+  const db = 20 * Math.log10(Math.max(1e-5, I / ref));
+  const v = (db + dynRange * 0.69) / dynRange;
+  return v <= 0 ? 0 : v >= 1 ? 1 : Math.pow(v, curve);
+}
+
+/**
+ * Draw an ImageData through the current transform. putImageData ignores the
+ * canvas transform, so high-resolution image layers go through a scratch
+ * canvas and drawImage instead.
+ */
+let scratch: HTMLCanvasElement | null = null;
+export function blitImage(ctx: CanvasRenderingContext2D, img: ImageData, x: number, y: number, w: number, h: number) {
+  if (!scratch) scratch = document.createElement('canvas');
+  if (scratch.width !== img.width || scratch.height !== img.height) { scratch.width = img.width; scratch.height = img.height; }
+  scratch.getContext('2d')!.putImageData(img, 0, 0);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(scratch, 0, 0, img.width, img.height, x, y, w, h);
+  ctx.restore();
+}
+
+/** Device pixels per layout pixel for a canvas drawn in a W-wide layout. */
+export function canvasScale(ctx: CanvasRenderingContext2D, layoutW: number): number {
+  return Math.max(1, Math.round(ctx.canvas.width / layoutW));
+}

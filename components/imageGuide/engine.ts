@@ -11,7 +11,7 @@
  * plausible and clearly labeled.
  */
 
-import { softClip, speckleFields, valueNoise } from './bmode';
+import { blitImage, canvasScale, logDisplay, speckleFields, valueNoise } from './bmode';
 
 export type Pt = [number, number];
 export type Probe = 'linear' | 'curved' | 'phased' | 'endo';
@@ -140,7 +140,7 @@ export interface SceneSpec {
 // ── Constants ────────────────────────────────────────────────────────────────
 export const W = 400, H = 300;
 /** Beam-space resolution of the simulated B-mode image. */
-const BEAMS = 300, SAMPLES = 320;
+const BEAMS = 480, SAMPLES = 520;
 const HEADER = 18;
 const SPLIT = 172;
 
@@ -157,19 +157,19 @@ function hash(i: number, j: number): number {
  */
 function texMod(t: Texture, x: number, y: number, grain: number): [number, number] {
   switch (t) {
-    case 'fine': return [1.02, 0.8];
-    case 'smooth': return [1, 0.45];
+    case 'fine': return [1.02, 0.95];
+    case 'smooth': return [1, 0.78];
     case 'coarse': return [0.62 + 0.76 * valueNoise(x / 0.32, y / 0.32), 1];
     case 'fluid': return [0.6, 1];
     case 'striated': {
       const g = (grain * Math.PI) / 180;
       const across = -x * Math.sin(g) + y * Math.cos(g);
-      return [0.35 + 0.65 * Math.sin(across * 26 + Math.sin(x * 2.3 + y) * 1.5) ** 2, 0.8];
+      return [0.35 + 0.65 * Math.sin(across * 26 + Math.sin(x * 2.3 + y) * 1.5) ** 2, 0.92];
     }
     case 'fibrillar': {
       const g = (grain * Math.PI) / 180;
       const across = -x * Math.sin(g) + y * Math.cos(g);
-      return [0.3 + 0.9 * Math.abs(Math.sin(across * 55 + valueNoise(x * 3, y * 3) * 0.6)) ** 6, 0.7];
+      return [0.3 + 0.9 * Math.abs(Math.sin(across * 55 + valueNoise(x * 3, y * 3) * 0.6)) ** 6, 0.88];
     }
     default: return [1, 1];
   }
@@ -341,7 +341,7 @@ function marker(ctx: CanvasRenderingContext2D, n: number, x: number, y: number, 
 }
 
 // ── Image panel ──────────────────────────────────────────────────────────────
-function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: SceneSpec, area: { x: number; y: number; w: number; h: number }, side: 'L' | 'R' | null) {
+function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: SceneSpec, area: { x: number; y: number; w: number; h: number }, side: 'L' | 'R' | null, ss = 1) {
   const geo = makeGeo(spec, area);
   const shapes = spec.shapes.filter((s) => !s.side || !side || s.side === side);
   const bg = spec.background ?? { echo: 0.42, texture: 'tissue' as Texture };
@@ -402,7 +402,7 @@ function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: S
   }
 
   // ── 3. Speckle, interface echoes, focus, compression ────────────────────
-  const sp = speckleFields(NS, NB);
+  const sp = speckleFields(NS, NB, { gamma: 1 });
   const focus = spec.focus ?? spec.depth * 0.55;
   const gainK = spec.gain ?? 1;
   const G = new Float32Array(NB * NS);
@@ -420,10 +420,9 @@ function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: S
         spec_ = Math.min(1, d * 0.5) * (0.55 + 0.45 * sp.sharp[i]);
       }
       const s = sp.sharp[i] * (1 - w) + sp.blur[i] * w;
-      const A = Math.max(0, e * F[i] * gainK * 0.82 * focal);
-      const base = Math.pow(A, 0.8);
-      const v = base * (1 - C[i] + C[i] * s) + spec_ * 0.22 * Math.pow(Math.min(1.6, F[i] * gainK), 0.8);
-      G[i] = softClip(v);
+      const A = Math.max(0, e * F[i] * gainK * focal);
+      const I = A * (1 - C[i] + C[i] * s) + spec_ * 0.3 * Math.min(1.6, F[i] * gainK);
+      G[i] = logDisplay(I, 0.45);
     }
   }
 
@@ -444,11 +443,14 @@ function renderImagePanel(ctx: CanvasRenderingContext2D, img: ImageData, spec: S
   const power = !!spec.color?.power;
 
   // ── 5. Scan conversion to the screen ────────────────────────────────────
-  const x0 = Math.max(0, Math.floor(area.x)), x1 = Math.min(W, Math.ceil(area.x + area.w));
-  const y0 = Math.max(0, Math.floor(area.y)), y1 = Math.min(H, Math.ceil(area.y + area.h));
-  for (let py = y0; py < y1; py++) {
-    for (let px = x0; px < x1; px++) {
-      const o = (py * W + px) * 4;
+  // Loop over device pixels (ss per layout pixel) for a sharp, fine-grained image.
+  const DW = W * ss;
+  const x0 = Math.max(0, Math.floor(area.x * ss)), x1 = Math.min(DW, Math.ceil((area.x + area.w) * ss));
+  const y0 = Math.max(0, Math.floor(area.y * ss)), y1 = Math.min(H * ss, Math.ceil((area.y + area.h) * ss));
+  for (let dy = y0; dy < y1; dy++) {
+    for (let dx = x0; dx < x1; dx++) {
+      const o = (dy * DW + dx) * 4;
+      const px = (dx + 0.5) / ss, py = (dy + 0.5) / ss;
       const x = (px - geo.ox) / geo.scale, y = (py - geo.oy) / geo.scale;
       data[o + 3] = 255;
       if (!geo.vis(x, y)) { data[o] = data[o + 1] = data[o + 2] = 0; continue; }
@@ -608,7 +610,7 @@ function renderSpectral(ctx: CanvasRenderingContext2D, s: SpectralSpec, area: { 
         d[o] = d[o + 1] = d[o + 2] = gv;
       }
     }
-    ctx.putImageData(im, Math.round(left), Math.round(top));
+    blitImage(ctx, im, Math.round(left), Math.round(top), sw, sh);
   } else {
     ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6; ctx.beginPath();
     for (let cx = 0; cx <= sw; cx++) { const t = (cx / sw) * beats; const y = yOf(waveValue(s, t)); cx ? ctx.lineTo(left + cx, y) : ctx.moveTo(left + cx, y); }
@@ -679,7 +681,7 @@ function renderMMode(ctx: CanvasRenderingContext2D, m: MModeSpec, depth: number,
     }
   }
   ctx.fillStyle = '#000'; ctx.fillRect(area.x, area.y, area.w, area.h);
-  ctx.putImageData(im, left, top);
+  blitImage(ctx, im, left, top, sw, sh);
   const yOf = (y: number) => top + (y / depth) * sh, xOf = (t: number) => left + t * sw;
   ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '10px system-ui, -apple-system, sans-serif';
   for (let cm = 0; cm <= depth; cm += depth > 10 ? 2 : 1) { ctx.fillRect(left + sw + 2, yOf(cm), 4, 1); ctx.fillText(String(cm), left + sw + 8, yOf(cm) + 3); }
@@ -760,6 +762,9 @@ export interface CalloutOut { n: number; text: string; tone: 'blue' | 'amber' }
 
 export function renderScene(ctx: CanvasRenderingContext2D, spec: SceneSpec, opts: { labels: boolean }): CalloutOut[] {
   const layout = spec.layout ?? (spec.spectral ? 'duplex' : spec.mmode ? 'mmode' : 'full');
+  // Canvases may be backed at 2× (or more) for a sharper image; layout stays in W × H units.
+  const ss = canvasScale(ctx, W);
+  ctx.setTransform(ss, 0, 0, ss, 0, 0);
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   const marks: { text: string; x: number; y: number; tone: 'blue' | 'amber' }[] = [];
   const push = (c: Callout, x: number, y: number) => marks.push({ text: c.text, x, y, tone: c.tone ?? 'blue' });
@@ -771,12 +776,12 @@ export function renderScene(ctx: CanvasRenderingContext2D, spec: SceneSpec, opts
     const sp = renderSpectral(ctx, spec.spectral, { x: 0, y: HEADER + 4, w: W, h: H - HEADER - 6 });
     for (const c of spec.callouts ?? []) if (c.spec) push(c, sp.xOf(c.spec[0]), sp.yOf(c.spec[1] ?? sp.val(c.spec[0])) - 12);
   } else if (layout === 'dual') {
-    const img = ctx.createImageData(W, H);
+    const img = ctx.createImageData(W * ss, H * ss);
     const half = (W - 6) / 2;
     const areas = { L: { x: 0, y: HEADER + 14, w: half, h: H - HEADER - 18 }, R: { x: half + 6, y: HEADER + 14, w: half, h: H - HEADER - 18 } };
-    const gL = renderImagePanel(ctx, img, spec, areas.L, 'L').geo;
-    const gR = renderImagePanel(ctx, img, spec, areas.R, 'R').geo;
-    ctx.putImageData(img, 0, 0);
+    const gL = renderImagePanel(ctx, img, spec, areas.L, 'L', ss).geo;
+    const gR = renderImagePanel(ctx, img, spec, areas.R, 'R', ss).geo;
+    blitImage(ctx, img, 0, 0, W, H);
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, HEADER + 14); ctx.fillRect(half, HEADER, 6, H);
     const PL = drawImageOverlays(ctx, spec, gL, 'L');
     const PR = drawImageOverlays(ctx, spec, gR, 'R');
@@ -787,10 +792,10 @@ export function renderScene(ctx: CanvasRenderingContext2D, spec: SceneSpec, opts
   } else {
     const split = layout === 'duplex' || layout === 'mmode';
     const area = { x: split ? 70 : 4, y: HEADER + 2, w: split ? W - 140 : W - 8, h: (split ? SPLIT : H) - HEADER - 6 };
-    const img = ctx.createImageData(W, H);
+    const img = ctx.createImageData(W * ss, H * ss);
     for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
-    const { geo } = renderImagePanel(ctx, img, spec, area, null);
-    ctx.putImageData(img, 0, 0);
+    const { geo } = renderImagePanel(ctx, img, spec, area, null, ss);
+    blitImage(ctx, img, 0, 0, W, H);
     const P = drawImageOverlays(ctx, spec, geo, null);
     for (const c of spec.callouts ?? []) if (c.at) { const p = P(c.at); push(c, p[0], p[1]); }
     if (layout === 'duplex' && spec.spectral) {

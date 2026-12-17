@@ -33,7 +33,7 @@ function StepCanvas({ scene, step, labels }: { scene: SceneSpec; step: QuizStep;
     if (step.kind === 'tap') [step.target, ...(step.alsoTargets ?? [])].forEach((g) => circle(g.at, g.r, g.side));
     if (step.kind === 'measure') { circle(step.a, step.tol, step.side); circle(step.b, step.tol, step.side); }
   }, [scene, step, labels]);
-  return <canvas ref={ref} width={400} height={300} className="w-full h-auto bg-black" />;
+  return <canvas ref={ref} width={800} height={600} className="w-full h-auto bg-black" />;
 }
 
 export function LessonReview({ id }: { id: string }) {

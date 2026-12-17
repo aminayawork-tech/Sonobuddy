@@ -12,7 +12,7 @@ import type { ImageGuide } from '@/data/imageGuides';
 import { recordEvent } from '@/lib/tap-tracking';
 
 /** Simulated reference image, drawn on the device. */
-export function GuideCanvas({ guide, labels, className, onCallouts }: { guide: ImageGuide; labels: boolean; className?: string; onCallouts?: (c: CalloutOut[]) => void }) {
+export function GuideCanvas({ guide, labels, className, onCallouts, hiRes = true }: { guide: ImageGuide; labels: boolean; className?: string; onCallouts?: (c: CalloutOut[]) => void; hiRes?: boolean }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
@@ -22,7 +22,8 @@ export function GuideCanvas({ guide, labels, className, onCallouts }: { guide: I
   }, [guide, labels, onCallouts]);
   const name = guide.scene?.annotation ?? guide.sim?.annotation ?? '';
   return (
-    <canvas ref={ref} width={GUIDE_CANVAS.W} height={GUIDE_CANVAS.H} className={clsx('block bg-black', className)}
+    // Drawn at 2× for a sharp image (layout stays 400 × 300); small thumbnails skip it.
+    <canvas ref={ref} width={GUIDE_CANVAS.W * (hiRes ? 2 : 1)} height={GUIDE_CANVAS.H * (hiRes ? 2 : 1)} className={clsx('block bg-black', className)}
       role="img" aria-label={`Simulated reference image: ${name}`} />
   );
 }

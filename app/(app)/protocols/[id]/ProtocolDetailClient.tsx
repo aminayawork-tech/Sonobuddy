@@ -239,7 +239,7 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
                       aria-label={`Open guide: ${img.label}`}
                       className="shrink-0 rounded-lg overflow-hidden border border-sono-border active:scale-95 transition-transform"
                     >
-                      <GuideCanvas guide={guide} labels={false} className="w-16 h-12" />
+                      <GuideCanvas guide={guide} labels={false} hiRes={false} className="w-16 h-12" />
                     </button>
                   ) : img.src && (
                     <button
