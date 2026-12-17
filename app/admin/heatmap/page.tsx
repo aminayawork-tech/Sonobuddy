@@ -1,5 +1,6 @@
 'use client';
 
+import SuiteDashboard, { type SuiteAppId } from '@/components/admin/SuiteDashboard';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import TrafficSources, { type Traffic } from './TrafficSources';
 import { buildReport, type InsightsForExport } from './exportReport';
@@ -114,8 +115,24 @@ function previewUrl(route: string): string | null {
   return null;
 }
 
+type SuiteChoice = 'sonobuddy' | SuiteAppId;
+const SUITE: { id: SuiteChoice; label: string }[] = [
+  { id: 'sonobuddy', label: 'SonoBuddy' },
+  { id: 'prep', label: 'Registry Prep' },
+  { id: 'ai', label: 'SonoBuddy AI' },
+];
+const SUITE_KEY = 'sb_analytics_app';
+
 export default function HeatmapAdminPage() {
   const [token, setToken] = useState('');
+  // Which app of the suite is shown. SonoBuddy uses this page's own data;
+  // the others come from their own analytics through /api/suite.
+  const [suiteApp, setSuiteApp] = useState<SuiteChoice>('sonobuddy');
+  useEffect(() => {
+    try { const v = localStorage.getItem(SUITE_KEY); if (v === 'prep' || v === 'ai') setSuiteApp(v); } catch { /* ignore */ }
+  }, []);
+  const pickSuite = (v: SuiteChoice) => { setSuiteApp(v); try { localStorage.setItem(SUITE_KEY, v); } catch { /* ignore */ } };
+  const other = suiteApp !== 'sonobuddy';
   // What's typed in the sign-in box. Only checked when Sign in is pressed —
   // checking on every keystroke counted each partial entry as a wrong
   // attempt and tripped the lockout.
@@ -638,9 +655,18 @@ export default function HeatmapAdminPage() {
               <span className="hidden sm:inline text-slate-400 font-semibold"> Analytics</span>
             </p>
           </div>
+          <select
+            value={suiteApp}
+            onChange={(e) => pickSuite(e.target.value as SuiteChoice)}
+            aria-label="Which app"
+            className="shrink-0 rounded-full border border-slate-200 bg-white pl-3 pr-2 py-1.5 text-[13px] font-semibold text-slate-800 max-w-[150px]"
+          >
+            {SUITE.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+          </select>
           <a href="/admin/planner/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
             Planner
           </a>
+          {!other && (<>
           <div className="hidden lg:inline-flex rounded-full bg-slate-100 p-1">
             {SURFACES.map((sf) => (
               <button
@@ -680,6 +706,7 @@ export default function HeatmapAdminPage() {
             <span className="sm:hidden text-base leading-none">{loading || insightsLoading ? '…' : '↻'}</span>
             <span className="hidden sm:inline">{loading || insightsLoading ? 'Loading…' : 'Refresh'}</span>
           </button>
+          </>)}
         </div>
       </header>
 
@@ -709,6 +736,8 @@ export default function HeatmapAdminPage() {
             </form>
             {error && <p className="text-red-600 text-sm mt-3">{error}</p>}
           </div>
+        ) : other ? (
+          <SuiteDashboard app={suiteApp as SuiteAppId} token={token} />
         ) : (
           <>
             <div className="flex flex-wrap items-end justify-between gap-3 mb-6">

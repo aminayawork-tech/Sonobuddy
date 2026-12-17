@@ -1,0 +1,253 @@
+'use client';
+
+/**
+ * Analytics for the other SonoBuddy apps (Registry Prep, SonoBuddy AI),
+ * shown inside the SonoBuddy dashboard. Data comes from /api/suite, which
+ * reads each app's own analytics with a read-only reader account.
+ */
+
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowUpRight, Loader2 } from 'lucide-react';
+
+export type SuiteAppId = 'prep' | 'ai';
+
+const APP: Record<SuiteAppId, { name: string; accent: string; bar: string; heatmap: string }> = {
+  prep: { name: 'SonoBuddy Registry Prep', accent: 'text-emerald-600', bar: 'bg-emerald-500', heatmap: 'https://sonopass.com/admin/heatmap' },
+  ai: { name: 'SonoBuddy AI', accent: 'text-violet-600', bar: 'bg-violet-500', heatmap: 'https://www.sonobuddyai.com/admin/heatmap' },
+};
+const PLATFORMS = [['all', 'All'], ['web', 'Website'], ['ios', 'iPhone'], ['android', 'Android']] as const;
+
+interface Overview {
+  first_day: string | null; sessions_month: number; sessions_prev: number; views_month: number; taps_month: number;
+  views_by_month: { month: string; views: number }[];
+  sessions_by_day: { day: string; sessions: number }[];
+  top_pages: { screen: string; views: number }[];
+  paywall: Record<string, number>;
+  paywall_triggers: { trigger: string; views: number }[];
+  sources: { source: string; sessions: number }[];
+}
+interface Day {
+  sessions: number; views: number; taps: number; paywall: Record<string, number>;
+  activity: { what: string; count: number }[]; journeys: string[][];
+}
+
+export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token: string }) {
+  const meta = APP[app];
+  const [platform, setPlatform] = useState<(typeof PLATFORMS)[number][0]>('all');
+  const [ov, setOv] = useState<Overview | null>(null);
+  const [days, setDays] = useState<string[]>([]);
+  const [day, setDay] = useState<string>('');
+  const [dd, setDd] = useState<Day | null>(null);
+  const [connected, setConnected] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const get = useCallback(async (qs: string) => {
+    const res = await fetch(`/api/suite/?app=${app}&platform=${platform}&${qs}`, { headers: { Authorization: `Bearer ${token}` }, referrerPolicy: 'no-referrer' });
+    const body = await res.json().catch(() => ({}));
+    if (body.connected === false) { setConnected(false); return null; }
+    if (!res.ok || body.error) throw new Error(body.error || `Request failed (${res.status})`);
+    return body;
+  }, [app, platform, token]);
+
+  useEffect(() => {
+    let live = true;
+    setLoading(true); setError(null); setConnected(true); setOv(null); setDd(null);
+    Promise.all([get('kind=overview'), get('kind=days')])
+      .then(([o, d]) => {
+        if (!live) return;
+        if (o) setOv(o.overview);
+        if (d) { setDays(d.days); setDay((cur) => (d.days.includes(cur) ? cur : d.days[0] ?? '')); }
+      })
+      .catch((e) => live && setError(e.message))
+      .finally(() => live && setLoading(false));
+    return () => { live = false; };
+  }, [get]);
+
+  useEffect(() => {
+    if (!day) { setDd(null); return; }
+    let live = true;
+    get(`kind=day&day=${day}`).then((b) => live && b && setDd(b.day)).catch((e) => live && setError(e.message));
+    return () => { live = false; };
+  }, [day, get]);
+
+  if (!connected) {
+    return (
+      <section className="max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 mt-6">
+        <h2 className="text-xl font-black text-slate-900">Connect {meta.name}</h2>
+        <p className="text-sm text-slate-600 mt-2">Add these to the SonoBuddy project in Vercel (Settings → Environment Variables), then redeploy:</p>
+        <ul className="mt-3 text-[13px] font-mono text-slate-700 space-y-1">
+          {['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'ANALYTICS_EMAIL', 'ANALYTICS_PASSWORD'].map((k) => <li key={k}>{app === 'prep' ? 'PREP' : 'AI'}_{k}</li>)}
+        </ul>
+      </section>
+    );
+  }
+
+  const change = ov && ov.sessions_prev ? Math.round(((ov.sessions_month - ov.sessions_prev) / ov.sessions_prev) * 100) : null;
+  const pw = ov?.paywall ?? {};
+  const conv = pw.views ? Math.round(((pw.purchased ?? 0) / pw.views) * 1000) / 10 : null;
+  const maxDay = Math.max(1, ...(ov?.sessions_by_day ?? []).map((d) => d.sessions));
+  const maxMonth = Math.max(1, ...(ov?.views_by_month ?? []).map((d) => d.views));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-[22px] font-black tracking-tight text-slate-900 mr-auto">{meta.name}</h1>
+        <div className="inline-flex rounded-full bg-white border border-slate-200 p-1">
+          {PLATFORMS.map(([id, label]) => (
+            <button key={id} onClick={() => setPlatform(id)}
+              className={`px-3 py-1.5 rounded-full text-[13px] font-semibold ${platform === id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'}`}>{label}</button>
+          ))}
+        </div>
+        <a href={meta.heatmap} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
+          Tap heatmap <ArrowUpRight size={14} />
+        </a>
+      </div>
+
+      {error && <p className="rounded-xl bg-red-50 text-red-700 text-sm px-4 py-3">{error}</p>}
+      {loading && !ov && <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 size={16} className="animate-spin" /> Loading {meta.name}…</p>}
+
+      {ov && (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Kpi label="Sessions this month" value={ov.sessions_month.toLocaleString()} sub={change === null ? 'No data for last month yet' : `${change >= 0 ? '+' : ''}${change}% vs same days last month`} good={change === null ? null : change >= 0} />
+            <Kpi label="Screen views this month" value={ov.views_month.toLocaleString()} />
+            <Kpi label="Taps this month" value={ov.taps_month.toLocaleString()} />
+            <Kpi label="Paywall → purchase" value={conv === null ? '—' : `${conv}%`} sub={`${pw.purchased ?? 0} purchases from ${pw.views ?? 0} paywall views`} />
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-4">
+            <Card title="Sessions per day" sub="Last 30 days" className="lg:col-span-2">
+              <div className="flex items-end gap-[3px] h-36">
+                {ov.sessions_by_day.map((d) => (
+                  <div key={d.day} className="flex-1 flex flex-col justify-end h-full" title={`${d.day}: ${d.sessions}`}>
+                    <div className={`${meta.bar} rounded-t-[3px] min-h-[2px]`} style={{ height: `${(d.sessions / maxDay) * 100}%` }} />
+                  </div>
+                ))}
+              </div>
+              {ov.sessions_by_day.length > 0 && (
+                <p className="mt-1.5 flex justify-between text-[11px] text-slate-400 tabular-nums">
+                  <span>{ov.sessions_by_day[0].day}</span><span>{ov.sessions_by_day[ov.sessions_by_day.length - 1].day}</span>
+                </p>
+              )}
+            </Card>
+            <Card title="Screen views by month">
+              <div className="space-y-1.5">
+                {ov.views_by_month.map((m) => (
+                  <div key={m.month} className="flex items-center gap-2 text-sm">
+                    <span className="w-16 text-slate-500 tabular-nums">{m.month}</span>
+                    <span className="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden"><span className={`block h-full ${meta.bar}`} style={{ width: `${(m.views / maxMonth) * 100}%` }} /></span>
+                    <span className="w-14 text-right tabular-nums font-semibold text-slate-900">{m.views.toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-4">
+            <Card title="Top screens" sub="All time">
+              <Rows rows={ov.top_pages.map((r) => [r.screen, r.views])} />
+            </Card>
+            <Card title="Paywall">
+              <Funnel steps={[['Paywall shown', pw.views ?? 0], ['Unlock tapped', pw.unlock ?? 0], ['Purchased', pw.purchased ?? 0]]} bar={meta.bar} />
+              <p className="text-[12px] text-slate-500 mt-2">Dismissed: {pw.dismissed ?? 0}</p>
+              {ov.paywall_triggers.length > 0 && (
+                <>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mt-4 mb-1">What opened it</p>
+                  <Rows rows={ov.paywall_triggers.map((r) => [r.trigger || '(none)', r.views])} />
+                </>
+              )}
+            </Card>
+            <Card title="Traffic sources" sub="Website, last 30 days">
+              {ov.sources.length ? <Rows rows={ov.sources.map((r) => [r.source, r.sessions])} /> : <p className="text-sm text-slate-500">No referrers recorded.</p>}
+            </Card>
+          </div>
+
+          <Card title="Day" sub={ov.first_day ? `Data since ${ov.first_day}` : undefined}>
+            {days.length === 0 ? <p className="text-sm text-slate-500">No days with data yet.</p> : (
+              <>
+                <select value={day} onChange={(e) => setDay(e.target.value)} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm">
+                  {days.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
+                {dd && (
+                  <div className="mt-4 grid lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-3 lg:grid-cols-1 gap-2">
+                      <Kpi label="Sessions" value={dd.sessions.toLocaleString()} />
+                      <Kpi label="Screen views" value={dd.views.toLocaleString()} />
+                      <Kpi label="Taps" value={dd.taps.toLocaleString()} />
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Finished study sessions</p>
+                      {dd.activity.length ? <Rows rows={dd.activity.map((r) => [r.what || '(other)', r.count])} /> : <p className="text-sm text-slate-500">None that day.</p>}
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Recent journeys</p>
+                      <ol className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                        {dd.journeys.slice(0, 20).map((j, i) => (
+                          <li key={i} className="text-[12px] text-slate-600 leading-snug">{j.join(' → ')}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Card({ title, sub, className = '', children }: { title: string; sub?: string; className?: string; children: React.ReactNode }) {
+  return (
+    <section className={`bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 ${className}`}>
+      <div className="flex items-baseline justify-between gap-2 mb-3">
+        <h2 className="font-bold text-slate-900">{title}</h2>
+        {sub && <span className="text-[12px] text-slate-400">{sub}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Kpi({ label, value, sub, good = null }: { label: string; value: string; sub?: string; good?: boolean | null }) {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 px-4 py-3">
+      <p className="text-[12px] text-slate-500">{label}</p>
+      <p className="text-[26px] font-black tracking-tight tabular-nums text-slate-900 mt-0.5">{value}</p>
+      {sub && <p className={`text-[12px] mt-0.5 ${good === null ? 'text-slate-400' : good ? 'text-emerald-600' : 'text-red-600'}`}>{sub}</p>}
+    </div>
+  );
+}
+
+function Rows({ rows }: { rows: [string, number][] }) {
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  return (
+    <ul className="space-y-1.5">
+      {rows.slice(0, 12).map(([label, n]) => (
+        <li key={label} className="relative flex items-center justify-between gap-2 text-sm px-2 py-1 rounded-lg overflow-hidden">
+          <span className="absolute inset-y-0 left-0 bg-slate-100 rounded-lg" style={{ width: `${(n / max) * 100}%` }} />
+          <span className="relative truncate text-slate-700">{label}</span>
+          <span className="relative tabular-nums font-semibold text-slate-900">{n.toLocaleString()}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Funnel({ steps, bar }: { steps: [string, number][]; bar: string }) {
+  const top = Math.max(1, steps[0][1]);
+  return (
+    <div className="space-y-2">
+      {steps.map(([label, n], i) => (
+        <div key={label}>
+          <div className="flex justify-between text-sm"><span className="text-slate-600">{label}</span>
+            <span className="tabular-nums font-semibold text-slate-900">{n.toLocaleString()}{i > 0 && steps[0][1] ? <span className="text-slate-400 font-normal"> · {Math.round((n / top) * 100)}%</span> : null}</span>
+          </div>
+          <div className="h-2 rounded-full bg-slate-100 mt-1 overflow-hidden"><div className={`h-full ${bar}`} style={{ width: `${(n / top) * 100}%` }} /></div>
+        </div>
+      ))}
+    </div>
+  );
+}
