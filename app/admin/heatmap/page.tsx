@@ -650,7 +650,7 @@ export default function HeatmapAdminPage() {
           <div className="flex items-center gap-2.5 mr-auto min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icons/icon-192.png" alt="" className="w-8 h-8 rounded-[10px] shrink-0" />
-            <p className="text-[17px] font-black tracking-tight whitespace-nowrap">
+            <p className="hidden sm:block text-[17px] font-black tracking-tight whitespace-nowrap">
               <span className="text-slate-900">Sono</span><span className="text-sky-500">Buddy</span>
               <span className="hidden sm:inline text-slate-400 font-semibold"> Analytics</span>
             </p>
@@ -666,47 +666,18 @@ export default function HeatmapAdminPage() {
           <a href="/admin/planner/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
             Planner
           </a>
-          {!other && (<>
-          <div className="hidden lg:inline-flex rounded-full bg-slate-100 p-1">
-            {SURFACES.map((sf) => (
-              <button
-                key={sf.id}
-                onClick={() => { setSurface(sf.id); setRoute(null); }}
-                className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-colors ${surface === sf.id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'}`}
-              >
-                {sf.label}
-              </button>
-            ))}
-          </div>
-          <select
-            value={surface}
-            onChange={(e) => { setSurface(e.target.value); setRoute(null); }}
-            aria-label="App or website"
-            className="lg:hidden shrink-0 bg-slate-100 rounded-full pl-3 pr-2 py-1.5 text-sm font-semibold max-w-[120px]"
-          >
-            {SURFACES.map((sf) => <option key={sf.id} value={sf.id}>{sf.label}</option>)}
-          </select>
-          {token && (
+          {!other && token && (
             <button
               onClick={() => void exportReport()}
               disabled={exporting}
               aria-label="Export report"
               title="Download a Markdown report of all data"
-              className="shrink-0 border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-semibold rounded-full w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 text-sm flex items-center justify-center"
+              className="shrink-0 border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-semibold rounded-full w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-1.5 text-[13px] flex items-center justify-center"
             >
               <span className="sm:hidden text-base leading-none">{exporting ? '…' : '⤓'}</span>
               <span className="hidden sm:inline">{exporting ? 'Exporting…' : 'Export'}</span>
             </button>
           )}
-          <button
-            onClick={() => { void load(); void loadInsights(); }}
-            aria-label="Refresh"
-            className="shrink-0 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-full w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 text-sm flex items-center justify-center"
-          >
-            <span className="sm:hidden text-base leading-none">{loading || insightsLoading ? '…' : '↻'}</span>
-            <span className="hidden sm:inline">{loading || insightsLoading ? 'Loading…' : 'Refresh'}</span>
-          </button>
-          </>)}
         </div>
       </header>
 
@@ -740,9 +711,38 @@ export default function HeatmapAdminPage() {
           <SuiteDashboard app={suiteApp as SuiteAppId} token={token} />
         ) : (
           <>
+            {/* App title with its surfaces (same layout as the other apps' view) */}
+            <div className="flex flex-wrap items-center gap-3 mb-6">
+              <h1 className="text-[22px] font-black tracking-tight text-slate-900 mr-auto">SonoBuddy</h1>
+              <div className="hidden md:inline-flex rounded-full bg-white border border-slate-200 p-1">
+                {SURFACES.map((sf) => (
+                  <button
+                    key={sf.id}
+                    onClick={() => { setSurface(sf.id); setRoute(null); }}
+                    className={`px-3 py-1.5 rounded-full text-[13px] font-semibold transition-colors ${surface === sf.id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'}`}
+                  >
+                    {sf.label}
+                  </button>
+                ))}
+              </div>
+              <select
+                value={surface}
+                onChange={(e) => { setSurface(e.target.value); setRoute(null); }}
+                aria-label="App or website"
+                className="md:hidden shrink-0 rounded-full border border-slate-200 bg-white pl-3 pr-2 py-1.5 text-sm font-semibold"
+              >
+                {SURFACES.map((sf) => <option key={sf.id} value={sf.id}>{sf.label}</option>)}
+              </select>
+              <button
+                onClick={() => { void load(); void loadInsights(); }}
+                className="shrink-0 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-full px-4 py-1.5 text-[13px]"
+              >
+                {loading || insightsLoading ? 'Loading…' : 'Refresh'}
+              </button>
+            </div>
             <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
               <div>
-                <h1 className="text-[28px] font-black tracking-tight text-slate-900">Overview</h1>
+                <h2 className="text-[20px] font-black tracking-tight text-slate-900">Overview</h2>
                 <p className="text-sm text-slate-500">
                   All time for {surfaceLabel(surface)}
                   {insights?.range ? ` · ${insights.range.from} – ${insights.range.to}` : ''}. Click any card for details.
