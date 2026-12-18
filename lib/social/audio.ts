@@ -17,7 +17,19 @@ export interface Track { id: string; name: string; prompt: string; url: string; 
 export interface Voice { id: string; name: string; preview: string | null; labels: Record<string, string> }
 
 export const elevenKey = () => process.env.ELEVENLABS_API_KEY || null;
-export const blobReady = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+/**
+ * The Blob store's read-write token. Vercel names it BLOB_READ_WRITE_TOKEN unless a
+ * custom prefix was chosen when connecting the store, so accept any *_READ_WRITE_TOKEN
+ * holding a Blob token.
+ */
+export function blobToken(): string | undefined {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN;
+  for (const [k, v] of Object.entries(process.env)) if (k.endsWith('READ_WRITE_TOKEN') && v?.startsWith('vercel_blob_rw_')) return v;
+  return undefined;
+}
+export const blobReady = () => !!blobToken();
+/** Names (never values) of variables that look Blob-related, to explain a missing store. */
+export const blobVarNames = () => Object.keys(process.env).filter((k) => /BLOB|READ_WRITE_TOKEN/.test(k)).sort();
 
 /** Starter library: instrumental, social-length, no artist names (ElevenLabs refuses copyrighted prompts). */
 export const STARTER_TRACKS: { name: string; prompt: string }[] = [
@@ -51,7 +63,7 @@ async function eleven(path: string, body: unknown, query = ''): Promise<ArrayBuf
 
 async function store(path: string, data: ArrayBuffer, contentType: string): Promise<string> {
   if (!blobReady()) throw new Error('No file storage yet. In Vercel, open Storage → Create → Blob and connect it to this project.');
-  const { url } = await put(path, Buffer.from(data), { access: 'public', contentType, addRandomSuffix: true });
+  const { url } = await put(path, Buffer.from(data), { access: 'public', contentType, addRandomSuffix: true, token: blobToken() });
   return url;
 }
 

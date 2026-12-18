@@ -16,7 +16,7 @@ import { renderWithSound } from './renderSound';
 
 interface Track { id: string; name: string; prompt: string; url: string; seconds: number }
 interface Voice { id: string; name: string; preview: string | null; labels: Record<string, string> }
-interface AudioInfo { eleven: boolean; blob: boolean; tracks: Track[]; voices: Voice[]; starters: { name: string; prompt: string }[] }
+interface AudioInfo { eleven: boolean; blob: boolean; blobVars?: string[]; tracks: Track[]; voices: Voice[]; starters: { name: string; prompt: string }[] }
 
 let cached: AudioInfo | null = null;
 
@@ -78,6 +78,13 @@ export default function SoundPanel({ token, post, set, locked }: {
       <div className="rounded-xl bg-amber-50 p-3 text-[13px] text-amber-900">
         <p className="font-semibold">To add music and voiceovers, connect:</p>
         <ul className="list-disc pl-5 mt-1 space-y-0.5">{missing.map((m) => <li key={String(m)}>{m}</li>)}</ul>
+        {!info.blob && (
+          <p className="mt-1">
+            {info.blobVars?.length
+              ? <>This deployment has {info.blobVars.join(', ')}, but no Blob read-write token. Reconnect the store to this project (all environments).</>
+              : <>This deployment has no Blob variables at all. Check the store is connected to this project, then redeploy.</>}
+          </p>
+        )}
         <p className="mt-1">Then redeploy and reopen the planner.</p>
       </div>
     );

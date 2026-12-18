@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gate, noStore } from '@/lib/social/gate';
-import { STARTER_TRACKS, blobReady, deleteTrack, elevenKey, listTracks, listVoices, makeTrack, makeVoiceover } from '@/lib/social/audio';
+import { STARTER_TRACKS, blobReady, blobVarNames, deleteTrack, elevenKey, listTracks, listVoices, makeTrack, makeVoiceover } from '@/lib/social/audio';
 
 export const dynamic = 'force-dynamic';
 // Composing music can take a while.
@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   const g = await gate(req);
   if (g.error) return g.error;
   const [tracks, voices] = await Promise.all([listTracks(g.cfg), listVoices().catch(() => [])]);
-  return NextResponse.json({ eleven: !!elevenKey(), blob: blobReady(), tracks, voices, starters: STARTER_TRACKS }, { headers: noStore });
+  return NextResponse.json({ eleven: !!elevenKey(), blob: blobReady(), blobVars: blobReady() ? [] : blobVarNames(), tracks, voices, starters: STARTER_TRACKS }, { headers: noStore });
 }
 
 /** {action:'music', name, prompt, seconds} or {action:'voice', text, voiceId}. */
