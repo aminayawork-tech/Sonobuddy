@@ -1,4 +1,4 @@
-import { GoogleError, googleFailure, googleToken, serviceAccountEmail, serviceAccountMissing } from './googleAuth';
+import { GoogleError, googleFailure, googleIdentity, googleToken, oauthAccount, serviceAccountEmail, serviceAccountMissing } from './googleAuth';
 
 /**
  * Google Analytics 4 (website traffic) through the Data API, read-only, with
@@ -21,7 +21,7 @@ export interface GaSummary {
   devices: GaRow[];
 }
 
-export const gaMissing = () => [...serviceAccountMissing(), ...(process.env.GA_PROPERTY_ID ? [] : ['GA_PROPERTY_ID'])];
+export const gaMissing = async () => [...((await oauthAccount()) ? [] : serviceAccountMissing()), ...(process.env.GA_PROPERTY_ID ? [] : ['GA_PROPERTY_ID'])];
 const propertyId = () => (process.env.GA_PROPERTY_ID ?? '').trim().replace(/^properties\//, '');
 
 type Report = { rows?: { dimensionValues?: { value: string }[]; metricValues?: { value: string }[] }[] };
@@ -40,7 +40,12 @@ async function run(token: string, body: Record<string, unknown>): Promise<Report
   if (!res.ok) {
     const { message, disabled } = googleFailure(out);
     if (disabled) throw new GoogleError('The Google Analytics Data API is turned off in your Google Cloud project. Open APIs & Services → Library, find “Google Analytics Data API” and click Enable, then wait a few minutes.');
-    if (res.status === 403) throw new GoogleError(`The service account can’t read this Analytics property yet. In Google Analytics, open Admin → Property access management → + → Add users, add ${serviceAccountEmail()} as Viewer.${message ? ` Google says: “${message.slice(0, 200)}”` : ''}`);
+    if (res.status === 403) {
+      const who = await googleIdentity();
+      throw new GoogleError(who?.kind === 'oauth'
+        ? `Your Google account (${who.email}) can’t read Analytics property ${propertyId()}. Connect with the account that has access to it.`
+        : `The service account can’t read this Analytics property yet. In Google Analytics, open Admin → Property access management → + → Add users, add ${serviceAccountEmail()} as Viewer, or click “Connect Google” to use your own account.${message ? ` Google says: “${message.slice(0, 200)}”` : ''}`);
+    }
     if (res.status === 400 || res.status === 404) throw new GoogleError(`Google Analytics couldn’t find property ${propertyId()}. GA_PROPERTY_ID should be the number under Admin → Property details (not the G- measurement ID).${message ? ` Google says: “${message.slice(0, 200)}”` : ''}`);
     throw new GoogleError(`Google Analytics error (${message || res.status}).`);
   }

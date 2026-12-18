@@ -11,6 +11,8 @@ import clsx from 'clsx';
 import { ChevronLeft, ChevronRight, Loader2, RefreshCw } from 'lucide-react';
 import type { BlogApp, PublishedPost } from '@/lib/social/blog';
 import type { GscRow, GscSummary, GscTotals } from '@/lib/searchConsole';
+import ArticleEditor from './ArticleEditor';
+import GoogleConnect from '@/components/admin/GoogleConnect';
 
 const TZ = 'America/New_York';
 const APP: Record<BlogApp, { name: string; dot: string }> = {
@@ -30,6 +32,7 @@ type GscState =
   | { status: 'ok'; data: GscSummary & { fetchedAt?: string } };
 
 export default function BlogView({ token, published }: { token: string; published: PublishedPost[] }) {
+  const [editing, setEditing] = useState<PublishedPost | null>(null);
   const [gsc, setGsc] = useState<GscState>({ status: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
 
@@ -61,8 +64,9 @@ export default function BlogView({ token, published }: { token: string; publishe
 
   return (
     <div className="space-y-5">
-      <SearchPanel gsc={gsc} published={published} refreshing={refreshing} onRefresh={() => load(true)} />
-      <Calendar published={published} clicks={clicksBySlug} />
+      <SearchPanel token={token} gsc={gsc} published={published} refreshing={refreshing} onRefresh={() => load(true)} />
+      <Calendar published={published} clicks={clicksBySlug} onOpen={setEditing} />
+      {editing && <ArticleEditor token={token} post={editing} published={published} onClose={() => setEditing(null)} />}
     </div>
   );
 }
@@ -70,7 +74,7 @@ export default function BlogView({ token, published }: { token: string; publishe
 const slugOf = (url: string) => { const m = url.match(/\/blog\/([^/?#]+)/); return m ? decodeURIComponent(m[1]) : null; };
 
 // ── Search Console ───────────────────────────────────────────────────────
-function SearchPanel({ gsc, published, refreshing, onRefresh }: { gsc: GscState; published: PublishedPost[]; refreshing: boolean; onRefresh: () => void }) {
+function SearchPanel({ token, gsc, published, refreshing, onRefresh }: { token: string; gsc: GscState; published: PublishedPost[]; refreshing: boolean; onRefresh: () => void }) {
   const titles = useMemo(() => new Map(published.map((p) => [p.slug, p.title])), [published]);
   return (
     <section className="bg-white rounded-2xl border border-slate-200 p-5">
@@ -88,6 +92,7 @@ function SearchPanel({ gsc, published, refreshing, onRefresh }: { gsc: GscState;
         )}
       </div>
 
+      <div className="mb-4"><GoogleConnect token={token} compact /></div>
       {gsc.status === 'loading' && <p className="flex items-center gap-2 text-[14px] text-slate-500"><Loader2 className="w-4 h-4 animate-spin" />Loading Search Console…</p>}
       {gsc.status === 'setup' && <Setup missing={gsc.missing} site={gsc.site} />}
       {gsc.status === 'error' && <p className="text-[14px] text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{gsc.message}</p>}
@@ -195,7 +200,7 @@ function Setup({ missing, site }: { missing: string[]; site: string }) {
 // ── Calendar ─────────────────────────────────────────────────────────────
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-function Calendar({ published, clicks }: { published: PublishedPost[]; clicks: Map<string, number> }) {
+function Calendar({ published, clicks, onOpen }: { published: PublishedPost[]; clicks: Map<string, number>; onOpen: (p: PublishedPost) => void }) {
   const today = todayET();
   const [month, setMonth] = useState(today.slice(0, 7));
   const byDay = useMemo(() => {
@@ -228,7 +233,7 @@ function Calendar({ published, clicks }: { published: PublishedPost[]; clicks: M
       </div>
       <p className="text-[13px] text-slate-500 mb-4">
         {inMonth.length} article{inMonth.length === 1 ? '' : 's'} this month · {live} live · {inMonth.length - live} scheduled · {published.length} on the site in total.
-        {' '}Future-dated articles publish themselves on their day.
+        {' '}Future-dated articles publish themselves on their day. Click any article to edit it.
       </p>
       <div className="grid grid-cols-7 gap-px bg-slate-200 rounded-xl overflow-hidden border border-slate-200">
         {DOW.map((d) => <div key={d} className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500 px-2 py-1.5">{d}</div>)}
@@ -241,17 +246,16 @@ function Calendar({ published, clicks }: { published: PublishedPost[]; clicks: M
                   {(byDay.get(day) ?? []).map((p) => {
                     const future = p.date > today;
                     const c = clicks.get(p.slug);
-                    // Scheduled articles aren't live yet, so they aren't links.
-                    const Tag = future ? 'div' : 'a';
+                    // Click any article (live or scheduled) to edit it.
                     return (
-                      <Tag key={p.slug} {...(future ? {} : { href: `/blog/${p.slug}/`, target: '_blank', rel: 'noreferrer' })} title={`${p.title}${future ? ' (scheduled)' : ''}`}
-                        className={clsx('block rounded-md px-1.5 py-1 text-[11px] leading-tight', future ? 'border border-dashed border-slate-300 text-slate-500' : 'bg-slate-100 text-slate-800 hover:ring-1 hover:ring-slate-300')}>
+                      <button type="button" key={p.slug} onClick={() => onOpen(p)} title={`Edit: ${p.title}${future ? ' (scheduled)' : ''}`}
+                        className={clsx('block w-full text-left rounded-md px-1.5 py-1 text-[11px] leading-tight hover:ring-1 hover:ring-sky-300', future ? 'border border-dashed border-slate-300 text-slate-500' : 'bg-slate-100 text-slate-800')}>
                         <span className="flex items-start gap-1">
                           <i className={clsx('mt-[3px] w-1.5 h-1.5 rounded-full shrink-0', APP[p.app].dot)} />
                           <span className="line-clamp-2 flex-1">{p.title}</span>
                         </span>
                         {(future || c) && <span className="block mt-0.5 text-[10px] font-semibold text-slate-500">{future ? 'Scheduled' : `${num(c!)} clicks`}</span>}
-                      </Tag>
+                      </button>
                     );
                   })}
                 </div>

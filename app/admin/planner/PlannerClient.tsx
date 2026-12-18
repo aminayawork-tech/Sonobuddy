@@ -100,6 +100,15 @@ export default function PlannerClient({ published }: { published: PublishedPost[
   const [view, setView] = useState<'calendar' | 'library'>('calendar');
   const [area, setArea] = useState<'social' | 'blog'>('social');
   useEffect(() => { try { if (localStorage.getItem('sb_planner_area') === 'blog') setArea('blog'); } catch { /* ignore */ } }, []);
+  // Back from "Connect Google": open the Blog tab and say how it went.
+  useEffect(() => {
+    const g = new URLSearchParams(window.location.search).get('google');
+    if (!g) return;
+    setArea('blog');
+    setToast(g === 'connected' ? 'Google connected. Search Console data is loading.' : 'Google sign-in didn’t finish. Try Connect Google again.');
+    setTimeout(() => setToast(null), 5000);
+    window.history.replaceState(null, '', window.location.pathname);
+  }, []);
   const pickArea = (a: 'social' | 'blog') => { setArea(a); try { localStorage.setItem('sb_planner_area', a); } catch { /* ignore */ } };
   const [editing, setEditing] = useState<PlannedPost | null>(null);
   const [busy, setBusy] = useState<string | null>(null);

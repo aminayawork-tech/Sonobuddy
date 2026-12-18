@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   if (!expected) return NextResponse.json({ error: 'Not configured' }, { status: 503 });
   const check = (pathname: string, clientPayload: string | null) => {
     if (!clientPayload || !same(clientPayload, expected)) throw new Error('Not allowed');
-    if (!pathname.startsWith('social/')) throw new Error('Not allowed');
+    if (!pathname.startsWith('social/') && !pathname.startsWith('blog/')) throw new Error('Not allowed');
   };
   const body = await req.json();
   try {

@@ -11,7 +11,7 @@ const CACHE = 'gsc:summary';
 export async function GET(req: NextRequest) {
   const g = await gate(req);
   if (g.error) return g.error;
-  const missing = gscMissing();
+  const missing = await gscMissing();
   if (missing.length) return NextResponse.json({ configured: false, missing, site: gscSite() }, { headers: noStore });
   if (!req.nextUrl.searchParams.get('refresh')) {
     const cached = (await redisCommand(g.cfg, ['GET', CACHE])) as string | null;

@@ -12,7 +12,7 @@ const CACHE = 'ga:summary';
 export async function GET(req: NextRequest) {
   const g = await gate(req);
   if (g.error) return g.error;
-  const missing = gaMissing();
+  const missing = await gaMissing();
   if (missing.length) return NextResponse.json({ configured: false, missing }, { headers: noStore });
   if (!req.nextUrl.searchParams.get('refresh')) {
     const cached = (await redisCommand(g.cfg, ['GET', CACHE])) as string | null;

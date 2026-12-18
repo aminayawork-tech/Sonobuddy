@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { Loader2, RefreshCw } from 'lucide-react';
 import type { GaRow, GaSummary, GaTotals } from '@/lib/googleAnalytics';
+import GoogleConnect from '@/components/admin/GoogleConnect';
 
 const TOKEN_KEY = 'sb_analytics_token';
 const num = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -78,6 +79,7 @@ export default function WebsitePage() {
           )}
         </div>
 
+        {token && <GoogleConnect token={token} compact />}
         {state.status === 'loading' && <Card><p className="flex items-center gap-2 text-[14px] text-slate-500"><Loader2 className="w-4 h-4 animate-spin" />Loading Google Analytics…</p></Card>}
         {state.status === 'signin' && <Card><p className="text-[14px] text-slate-700">Sign in on the <a href="/admin/heatmap/" className="text-sky-600 font-semibold">analytics dashboard</a> first, then come back.</p></Card>}
         {state.status === 'error' && <Card><p className="text-[14px] text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{state.message}</p></Card>}

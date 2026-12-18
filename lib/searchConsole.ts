@@ -1,4 +1,4 @@
-import { googleToken } from './googleAuth';
+import { googleIdentity, googleToken, oauthAccount } from './googleAuth';
 
 /**
  * Google Search Console, read-only, through a service account (no user sign-in).
@@ -19,7 +19,9 @@ export interface GscSummary {
   queries: GscRow[];
 }
 
-export function gscMissing(): string[] {
+/** Empty when the planner can sign in to Google (your connected account, or the service account). */
+export async function gscMissing(): Promise<string[]> {
+  if (await oauthAccount()) return [];
   return ['GSC_SERVICE_ACCOUNT_EMAIL', 'GSC_PRIVATE_KEY'].filter((k) => !process.env[k]);
 }
 
@@ -44,7 +46,12 @@ async function query(token: string, site: string, body: Record<string, unknown>)
   if (res.status === 403 && /has not been used|is disabled|SERVICE_DISABLED|accessNotConfigured/i.test(google + JSON.stringify(out.error?.details ?? ''))) {
     throw new GscError('The Google Search Console API is turned off in your Google Cloud project. Open APIs & Services → Library, find “Google Search Console API” and click Enable, then wait a few minutes.');
   }
-  if (res.status === 403) throw new GscError(`The service account can’t see ${site} yet. In Search Console, open that property, then Settings → Users and permissions and add ${process.env.GSC_SERVICE_ACCOUNT_EMAIL} (Restricted is enough).${google ? ` Google says: “${google.slice(0, 200)}”` : ''}`);
+  if (res.status === 403) {
+    const who = await googleIdentity();
+    throw new GscError(who?.kind === 'oauth'
+      ? `Your Google account (${who.email}) can’t see ${site} in Search Console. Connect with the Google account that owns the property.`
+      : `The service account can’t see ${site}. Search Console often refuses service accounts, so click “Connect Google” to use your own account instead.${google ? ` Google says: “${google.slice(0, 200)}”` : ''}`);
+  }
   if (res.status === 404) throw new GscError(`Search Console has no property called ${site}. Set GSC_SITE_URL to the property exactly as Search Console shows it (e.g. sc-domain:sonobuddy.com or https://www.sonobuddy.com/).`);
   if (!res.ok) throw new GscError(`Search Console error (${google || res.status}).`);
   return out.rows ?? [];
