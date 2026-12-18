@@ -26,7 +26,17 @@ export async function listPosts(cfg: Cfg): Promise<PlannedPost[]> {
   // New content packs: add their posts once (HSETNX keeps any edits already made).
   for (const pack of PACKS) {
     if ((await redisCommand(cfg, ['SADD', PACKS_KEY, pack.id])) === 1) {
-      for (const p of pack.posts(new Date().toISOString())) await redisCommand(cfg, ['HSETNX', POSTS, p.id, JSON.stringify(p)]);
+      for (const p of pack.posts(new Date().toISOString())) {
+        const oldId = pack.replaces?.[p.id];
+        const old = oldId ? await getPost(cfg, oldId) : null;
+        // Swap in place, keeping the slot, while the old post hasn't gone to Buffer yet.
+        if (old && oldId && (old.status === 'idea' || old.status === 'ready')) {
+          await redisCommand(cfg, ['HSET', POSTS, p.id, JSON.stringify({ ...p, dueAt: old.dueAt, channels: old.channels, status: old.status })]);
+          await redisCommand(cfg, ['HDEL', POSTS, oldId]);
+        } else {
+          await redisCommand(cfg, ['HSETNX', POSTS, p.id, JSON.stringify(p)]);
+        }
+      }
     }
   }
   const flat = (await redisCommand(cfg, ['HGETALL', POSTS])) as string[] | null;
