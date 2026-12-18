@@ -1,4 +1,5 @@
 import type { PlannedPost } from '../types';
+import { decJanPosts } from './decJan';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -6,4 +7,6 @@ import type { PlannedPost } from '../types';
  * opens after it ships; deleting its posts later doesn't bring them back.
  */
 export interface Pack { id: string; posts: (now: string) => PlannedPost[] }
-export const PACKS: Pack[] = [];
+export const PACKS: Pack[] = [
+  { id: 'pack-dec-jan', posts: decJanPosts },
+];
