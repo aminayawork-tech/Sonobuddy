@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import clsx from 'clsx';
 import { useEffect, useState } from 'react';
-import { Clock, Zap, ChevronDown, Copy, Check } from 'lucide-react';
+import { Clock, Zap, ChevronDown, Copy, Check, Play } from 'lucide-react';
 import ImageLightbox from '@/components/ImageLightbox';
 import ImageGuideSheet, { GuideCanvas, guideFor, hasPicture } from '@/components/imageGuide/ImageGuideSheet';
 import SourceList from '@/components/SourceList';
@@ -14,6 +14,8 @@ import { noteMoment } from '@/lib/review';
 import PaywallModal from '@/components/PaywallModal';
 import ProUpsellCard from '@/components/ProUpsellCard';
 import { usePremium, FREE_PROTOCOL_IDS } from '@/hooks/usePremium';
+import StepPractice from '@/components/practice/StepPractice';
+import { practicedSteps } from '@/lib/practice';
 
 export default function ProtocolDetailClient({ id }: { id: string }) {
   const protocol = protocols.find((p) => p.id === id);
@@ -23,6 +25,9 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<KeyImage | null>(null);
   const [guideIndex, setGuideIndex] = useState<number | null>(null);
+  const [practiceIndex, setPracticeIndex] = useState<number | null>(null);
+  const [practiced, setPracticed] = useState<number[]>([]);
+  useEffect(() => { setPracticed(practicedSteps(id)); }, [id]);
   // Images/report items ticked off during this exam. Kept for the browsing
   // session (survives switching tabs or screens mid-scan), cleared on Reset.
   const doneKey = `sb_protocol_done_${id}`;
@@ -76,7 +81,7 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
 
   const TABS = [
     { id: 'images' as const, label: `Images (${protocol.keyImages.length})` },
-    { id: 'steps' as const, label: `Steps (${protocol.steps.length})` },
+    { id: 'steps' as const, label: `Steps & Practice` },
     { id: 'report' as const, label: `Report (${protocol.reportChecklist.length})` },
   ];
 
@@ -113,6 +118,16 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
           onToggle={(i) => toggleDone(`img-${i}`)}
           onIndex={(i) => setGuideIndex(Math.max(0, Math.min(protocol.keyImages.length - 1, i)))}
           onClose={() => setGuideIndex(null)}
+        />
+      )}
+
+      {practiceIndex !== null && (
+        <StepPractice
+          protocol={protocol}
+          stepIndex={practiceIndex}
+          onStep={(i) => setPracticeIndex(Math.max(0, Math.min(protocol.steps.length - 1, i)))}
+          onClose={() => setPracticeIndex(null)}
+          onPracticed={setPracticed}
         />
       )}
 
@@ -177,13 +192,30 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
 
       <div key={activeTab} className="stagger px-4 py-4 space-y-3 pb-6">
         {/* Steps Tab */}
-        {activeTab === 'steps' && protocol.steps.map((step) => (
+        {activeTab === 'steps' && (
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-sono-muted">
+              {practiced.length > 0 ? `${practiced.length} of ${protocol.steps.length} steps practiced` : 'Tap Practice on any step to try it hands-on.'}
+            </p>
+            <button type="button" onClick={() => setPracticeIndex(Math.max(0, protocol.steps.findIndex((s) => !practiced.includes(s.step))))}
+              className="shrink-0 text-xs font-semibold text-sono-blue active:opacity-60">
+              {practiced.length > 0 && practiced.length < protocol.steps.length ? 'Continue' : 'Start from step 1'}
+            </button>
+          </div>
+        )}
+        {activeTab === 'steps' && protocol.steps.map((step, si) => (
           <div key={step.step} className="bg-sono-card border border-sono-border rounded-2xl overflow-hidden">
             <div className="flex items-center gap-3 px-4 py-3 border-b border-sono-border/50">
-              <div className="w-6 h-6 rounded-full bg-sono-blue/20 border border-sono-blue/50 flex items-center justify-center shrink-0">
-                <span className="text-xs font-bold text-sono-blue">{step.step}</span>
-              </div>
-              <h3 className="font-semibold text-slate-900 text-sm">{step.title}</h3>
+              {practiced.includes(step.step) ? <CheckCircle checked /> : (
+                <div className="w-6 h-6 rounded-full bg-sono-blue/20 border border-sono-blue/50 flex items-center justify-center shrink-0">
+                  <span className="text-xs font-bold text-sono-blue">{step.step}</span>
+                </div>
+              )}
+              <h3 className="font-semibold text-slate-900 text-sm flex-1">{step.title}</h3>
+              <button type="button" onClick={() => setPracticeIndex(si)} aria-label={`Practice step ${step.step}: ${step.title}`}
+                className="shrink-0 flex items-center gap-1 rounded-full bg-sono-blue text-white text-[12px] font-semibold pl-2.5 pr-3 py-1.5 active:scale-95 transition-transform">
+                <Play className="w-3 h-3 fill-current" />{practiced.includes(step.step) ? 'Again' : 'Practice'}
+              </button>
             </div>
             <div className="px-4 py-3 space-y-3">
               <p className="text-[14px] text-slate-700 leading-relaxed">{step.description}</p>
