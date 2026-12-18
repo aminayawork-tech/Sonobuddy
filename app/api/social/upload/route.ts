@@ -1,6 +1,7 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { createHash, timingSafeEqual } from 'crypto';
+import { blobToken } from '@/lib/social/audio';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest) {
     const result = await handleUpload({
       body,
       request: req,
+      token: blobToken(),
       onBeforeGenerateToken: async (pathname, clientPayload) => {
         if (!clientPayload || !same(clientPayload, expected)) throw new Error('Not allowed');
         if (!pathname.startsWith('social/')) throw new Error('Not allowed');
