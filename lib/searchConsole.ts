@@ -61,9 +61,13 @@ async function query(token: string, site: string, body: Record<string, unknown>)
     cache: 'no-store',
   });
   const out = await res.json().catch(() => ({}));
-  if (res.status === 403) throw new GscError(`The service account can’t see ${site} yet. In Search Console, open Settings → Users and permissions and add ${process.env.GSC_SERVICE_ACCOUNT_EMAIL} (Restricted is enough).`);
+  const google = typeof out.error?.message === 'string' ? out.error.message : '';
+  if (res.status === 403 && /has not been used|is disabled|SERVICE_DISABLED|accessNotConfigured/i.test(google + JSON.stringify(out.error?.details ?? ''))) {
+    throw new GscError('The Google Search Console API is turned off in your Google Cloud project. Open APIs & Services → Library, find “Google Search Console API” and click Enable, then wait a few minutes.');
+  }
+  if (res.status === 403) throw new GscError(`The service account can’t see ${site} yet. In Search Console, open that property, then Settings → Users and permissions and add ${process.env.GSC_SERVICE_ACCOUNT_EMAIL} (Restricted is enough).${google ? ` Google says: “${google.slice(0, 200)}”` : ''}`);
   if (res.status === 404) throw new GscError(`Search Console has no property called ${site}. Set GSC_SITE_URL to the property exactly as Search Console shows it (e.g. sc-domain:sonobuddy.com or https://www.sonobuddy.com/).`);
-  if (!res.ok) throw new GscError(`Search Console error (${out.error?.message || res.status}).`);
+  if (!res.ok) throw new GscError(`Search Console error (${google || res.status}).`);
   return out.rows ?? [];
 }
 
