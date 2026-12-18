@@ -1,8 +1,9 @@
 'use client';
 
 /**
- * Makes a social video with sound in the browser: draws the post's image (with
- * a slow push-in) or plays its video onto a 1080×1920 canvas, mixes the music
+ * Makes a social video with sound in the browser: draws the post's images as a
+ * slideshow (each with a slow push-in and a short crossfade) or plays its video
+ * onto a 1080×1920 canvas, mixes the music
  * track and voiceover with Web Audio (music dips under the voice), and records
  * both with MediaRecorder. Recording runs in real time, so a 20-second post
  * takes about 20 seconds, and the tab needs to stay in front while it runs.
@@ -65,14 +66,18 @@ function drawCover(g: CanvasRenderingContext2D, src: CanvasImageSource, sw: numb
 }
 
 export interface RenderInput {
-  media: PlannedMedia;
+  /** One video, or one or more images shown in order (e.g. question → answer). */
+  media: PlannedMedia | PlannedMedia[];
   audio: PostAudio;
   /** For images: how long the video should be (defaults to the track or voice length, 6–60 s). */
   seconds?: number;
   onProgress?: (fraction: number) => void;
 }
 
-export async function renderWithSound({ media, audio, seconds, onProgress }: RenderInput): Promise<{ blob: Blob; ext: 'mp4' | 'webm'; seconds: number }> {
+export async function renderWithSound({ media: input, audio, seconds, onProgress }: RenderInput): Promise<{ blob: Blob; ext: 'mp4' | 'webm'; seconds: number }> {
+  const list = Array.isArray(input) ? input : [input];
+  const media = list.find((m) => m.type === 'video') ?? list[0];
+  if (!media) throw new Error('This post has no image or video');
   const fmt = recordingFormat();
   if (!fmt) throw new Error('This browser can’t record video. Use Chrome or Safari on a computer.');
   if (!audio.trackUrl && !audio.voiceUrl) throw new Error('Pick a music track or make a voiceover first');
@@ -97,11 +102,32 @@ export async function renderWithSound({ media, audio, seconds, onProgress }: Ren
     duration = video.duration;
     draw = () => drawCover(g, video!, video!.videoWidth, video!.videoHeight);
   } else {
-    const img = await loadImage(media.url);
-    const natural = voice ? voice.duration + 1.5 : music ? music.duration : 15;
+    const imgs = await Promise.all(list.filter((m) => m.type === 'image').map((m) => loadImage(m.url)));
+    const n = imgs.length;
+    const natural = voice ? voice.duration + 1.5 : music ? music.duration : 5 + 4 * n;
     duration = Math.max(6, Math.min(60, seconds ?? natural));
+    // Slides share the time; the last one (usually the answer) gets a double share.
+    const unit = duration / (n + 1);
+    const startOf = (i: number) => i * unit;
+    const lengthOf = (i: number) => (i === n - 1 ? 2 * unit : unit);
+    const FADE = Math.min(0.35, unit / 4);
     // Slow push-in so a still card feels alive.
-    draw = (t) => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); drawCover(g, img, img.naturalWidth, img.naturalHeight, 1 + 0.04 * (t / duration)); };
+    const slide = (i: number, t: number, alpha: number) => {
+      const img = imgs[i];
+      g.globalAlpha = alpha;
+      drawCover(g, img, img.naturalWidth, img.naturalHeight, 1 + 0.04 * Math.min(1, (t - startOf(i)) / lengthOf(i)));
+      g.globalAlpha = 1;
+    };
+    draw = (t) => {
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      const i = Math.min(n - 1, Math.floor(t / unit));
+      slide(i, t, 1);
+      const next = i + 1;
+      if (next < n) {
+        const into = t - (startOf(next) - FADE);
+        if (into > 0) slide(next, t, Math.min(1, into / FADE));
+      }
+    };
   }
   if (!isFinite(duration) || duration <= 0) throw new Error('Couldn’t read the video length');
 
