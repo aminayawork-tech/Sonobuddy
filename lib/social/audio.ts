@@ -27,7 +27,12 @@ export function blobToken(): string | undefined {
   for (const [k, v] of Object.entries(process.env)) if (k.endsWith('READ_WRITE_TOKEN') && v?.startsWith('vercel_blob_rw_')) return v;
   return undefined;
 }
-export const blobReady = () => !!blobToken();
+/**
+ * How this deployment reaches its Blob store: a read-write token (older stores), or
+ * Vercel's built-in sign-in (OIDC) with BLOB_STORE_ID, which newer stores use instead.
+ */
+export const blobMode = (): 'token' | 'oidc' | null => (blobToken() ? 'token' : process.env.BLOB_STORE_ID ? 'oidc' : null);
+export const blobReady = () => blobMode() !== null;
 /** Names (never values) of variables that look Blob-related, to explain a missing store. */
 export const blobVarNames = () => Object.keys(process.env).filter((k) => /BLOB|READ_WRITE_TOKEN/.test(k)).sort();
 
@@ -63,7 +68,7 @@ async function eleven(path: string, body: unknown, query = ''): Promise<ArrayBuf
 
 async function store(path: string, data: ArrayBuffer, contentType: string): Promise<string> {
   if (!blobReady()) throw new Error('No file storage yet. In Vercel, open Storage → Create → Blob and connect it to this project.');
-  const { url } = await put(path, Buffer.from(data), { access: 'public', contentType, addRandomSuffix: true, token: blobToken() });
+  const { url } = await put(path, Buffer.from(data), { access: 'public', contentType, addRandomSuffix: true, ...(blobToken() ? { token: blobToken() } : {}) });
   return url;
 }
 

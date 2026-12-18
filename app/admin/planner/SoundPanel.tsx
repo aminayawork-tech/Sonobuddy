@@ -9,14 +9,14 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { upload } from '@vercel/blob/client';
+import { upload, uploadPresigned } from '@vercel/blob/client';
 import { Loader2, Mic, Music2, Pause, Play, RotateCcw, Sparkles, Wand2 } from 'lucide-react';
 import type { PlannedPost, PostAudio } from '@/lib/social/types';
 import { renderWithSound } from './renderSound';
 
 interface Track { id: string; name: string; prompt: string; url: string; seconds: number }
 interface Voice { id: string; name: string; preview: string | null; labels: Record<string, string> }
-interface AudioInfo { eleven: boolean; blob: boolean; blobVars?: string[]; tracks: Track[]; voices: Voice[]; starters: { name: string; prompt: string }[] }
+interface AudioInfo { eleven: boolean; blob: boolean; blobMode?: 'token' | 'oidc' | null; blobVars?: string[]; tracks: Track[]; voices: Voice[]; starters: { name: string; prompt: string }[] }
 
 let cached: AudioInfo | null = null;
 
@@ -178,7 +178,7 @@ export default function SoundPanel({ token, post, set, locked }: {
             <button disabled={!!busy || !hasSound} onClick={() => run('render', async () => {
               const { blob, ext } = await renderWithSound({ media: post.sourceMedia ?? post.media, audio, onProgress: setProgress });
               setBusy('upload');
-              const res = await upload(`social/rendered/${(post.id || 'post')}.${ext}`, blob, {
+              const res = await (info.blobMode === 'oidc' ? uploadPresigned : upload)(`social/rendered/${(post.id || 'post')}-${Date.now().toString(36)}.${ext}`, blob, {
                 access: 'public', handleUploadUrl: '/api/social/upload/', clientPayload: token, multipart: blob.size > 4_000_000,
               });
               const stamped = { ...audio, renderedAt: new Date().toISOString() };
