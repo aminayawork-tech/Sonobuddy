@@ -16,6 +16,7 @@ import type { BufferChannel, PlannedPost, PlannerSettings, PostStatus } from '@/
 import type { PublishedPost } from '@/lib/social/blog';
 import BlogView from './BlogView';
 import SoundPanel from './SoundPanel';
+import WeekSound from './WeekSound';
 import { APPS, FORMATS, GRID, SLOTS, type AppId, type Slot } from '@/lib/social/strategy';
 
 const TOKEN_KEY = 'sb_analytics_token';
@@ -387,6 +388,7 @@ export default function PlannerClient({ published }: { published: PublishedPost[
               </button>
             </div>
             <Counts posts={posts} />
+            <WeekSound token={token} posts={posts} savePost={savePost} flash={flash} />
             {buffer?.connected && (
               <div className="mt-4 border-t border-slate-100 pt-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-2">Post to these accounts by default</p>
