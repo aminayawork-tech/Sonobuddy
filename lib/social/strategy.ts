@@ -27,7 +27,7 @@ export const APPS: Record<AppId, { name: string; dot: string; chip: string; cta:
 export const FORMATS: Record<string, { label: string; app: AppId; brief: string }> = {
   notes: { label: 'Notes card', app: 'reference', brief: 'iPhone-Notes style list a sonographer relates to.' },
   chat: { label: 'Group chat', app: 'reference', brief: 'A clinical question answered in a group chat; values match the app.' },
-  values: { label: 'Normal-values card', app: 'reference', brief: 'One clean reference table people save: a measurement, its normal range and cutoffs.' },
+  values: { label: 'Guess the normal', app: 'reference', brief: 'A quiz on one normal value; the answer on slide 2, the full ranges kept in the app.' },
   checklist: { label: 'Image checklist', app: 'reference', brief: 'The 5 to 8 images to save for one protocol.' },
   redflag: { label: 'Red-flag card', app: 'reference', brief: 'Findings to tell the radiologist about right away; no diagnosis.' },
   jobs: { label: 'Job spotlight', app: 'reference', brief: 'Real sonographer openings in one city this week, pay where listed.' },
