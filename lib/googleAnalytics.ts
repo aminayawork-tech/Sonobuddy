@@ -26,11 +26,14 @@ const propertyId = () => (process.env.GA_PROPERTY_ID ?? '').trim().replace(/^pro
 
 type Report = { rows?: { dimensionValues?: { value: string }[]; metricValues?: { value: string }[] }[] };
 
+// The property can also hold app streams (Firebase); this page is the website only.
+const WEB_ONLY = { filter: { fieldName: 'platform', stringFilter: { value: 'web', matchType: 'EXACT', caseSensitive: false } } };
+
 async function run(token: string, body: Record<string, unknown>): Promise<Report> {
   const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId())}:runReport`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ dimensionFilter: WEB_ONLY, ...body }),
     cache: 'no-store',
   });
   const out = await res.json().catch(() => ({}));
