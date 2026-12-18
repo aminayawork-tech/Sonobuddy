@@ -1,4 +1,4 @@
-import { createSign } from 'crypto';
+import { googleToken } from './googleAuth';
 
 /**
  * Google Search Console, read-only, through a service account (no user sign-in).
@@ -25,30 +25,9 @@ export function gscMissing(): string[] {
 
 export const gscSite = () => process.env.GSC_SITE_URL?.trim() || 'sc-domain:sonobuddy.com';
 
-const b64url = (s: string | Buffer) => Buffer.from(s).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-
 async function accessToken(): Promise<string> {
-  const email = process.env.GSC_SERVICE_ACCOUNT_EMAIL!.trim();
-  // Vercel stores the key's line breaks as "\n" text when pasted from the JSON file.
-  const key = process.env.GSC_PRIVATE_KEY!.replace(/\\n/g, '\n').replace(/^"|"$/g, '');
-  const now = Math.floor(Date.now() / 1000);
-  const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claim = b64url(JSON.stringify({
-    iss: email, scope: 'https://www.googleapis.com/auth/webmasters.readonly',
-    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600,
-  }));
-  let sig: string;
-  try { sig = b64url(createSign('RSA-SHA256').update(`${head}.${claim}`).sign(key)); }
-  catch { throw new GscError('The private key couldn’t be read. Paste the whole "private_key" value from the JSON file, including the BEGIN and END lines.'); }
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${head}.${claim}.${sig}` }),
-    cache: 'no-store',
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok || !body.access_token) throw new GscError(`Google sign-in failed (${body.error_description || body.error || res.status}). Check the service account email and key.`);
-  return body.access_token as string;
+  try { return await googleToken('https://www.googleapis.com/auth/webmasters.readonly'); }
+  catch (e) { throw new GscError(e instanceof Error ? e.message : 'Google sign-in failed.'); }
 }
 
 export class GscError extends Error {}

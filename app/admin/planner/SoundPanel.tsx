@@ -60,8 +60,9 @@ export default function SoundPanel({ token, post, set, locked }: {
 
   const makeTrack = async (name: string, prompt: string) => {
     const { track } = await call({ method: 'POST', body: JSON.stringify({ action: 'music', name, prompt, seconds: 20 }) });
-    const next = { ...info!, tracks: [...info!.tracks, track] };
-    cached = next; setInfo(next);
+    // Functional update: when several tracks are composed in a row, each one is added to
+    // the latest list rather than replacing the previous track.
+    setInfo((cur) => { const next = { ...cur!, tracks: [...cur!.tracks.filter((x) => x.id !== track.id), track] }; cached = next; return next; });
     return track as Track;
   };
 
@@ -115,6 +116,17 @@ export default function SoundPanel({ token, post, set, locked }: {
             ))}
           </div>
         )}
+        {!locked && info.tracks.length > 0 && (() => {
+          const have = new Set(info.tracks.map((t) => t.name));
+          const missing = info.starters.filter((st) => !have.has(st.name));
+          return missing.length > 0 && (
+            <button disabled={!!busy} onClick={() => run('starters', async () => { for (const st of missing) await makeTrack(st.name, st.prompt); })}
+              className="mt-2 mr-3 text-[13px] font-semibold text-sky-700 disabled:opacity-50 inline-flex items-center gap-1.5">
+              {busy === 'starters' ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
+              {busy === 'starters' ? 'Composing… (about a minute)' : `Add the other ${missing.length} starter track${missing.length === 1 ? '' : 's'}`}
+            </button>
+          );
+        })()}
         {!locked && info.tracks.length > 0 && (
           <details className="mt-2">
             <summary className="text-[13px] font-semibold text-sky-700 cursor-pointer">Compose a new track</summary>
@@ -219,17 +231,27 @@ function TrackRow({ name, sub, url, selected, onPick }: { name: string; sub?: st
 let playing: HTMLAudioElement | null = null;
 function PlayButton({ url, label }: { url: string; label: string }) {
   const [on, setOn] = useState(false);
+  const [t, setT] = useState(0);
   const ref = useRef<HTMLAudioElement | null>(null);
   useEffect(() => () => { ref.current?.pause(); }, []);
+  const fmt = (x: number) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
   return (
-    <button type="button" aria-label={on ? 'Pause' : label} onClick={() => {
-      if (!ref.current) { ref.current = new Audio(url); ref.current.onended = () => setOn(false); }
-      if (on) { ref.current.pause(); setOn(false); return; }
-      if (playing && playing !== ref.current) playing.pause();
-      playing = ref.current; ref.current.currentTime = 0; void ref.current.play(); setOn(true);
-      ref.current.onpause = () => setOn(false);
-    }} className="shrink-0 w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50">
-      {on ? <Pause size={14} /> : <Play size={14} />}
-    </button>
+    <span className="shrink-0 flex items-center gap-1.5">
+      {on && <span className="text-[11px] tabular-nums text-slate-500">{fmt(t)}{ref.current && isFinite(ref.current.duration) ? ` / ${fmt(ref.current.duration)}` : ''}</span>}
+      <button type="button" aria-label={on ? 'Pause' : label} onClick={() => {
+        if (!ref.current) {
+          const a = new Audio(url);
+          a.onended = () => { setOn(false); setT(0); };
+          a.onpause = () => setOn(false);
+          a.ontimeupdate = () => setT(a.currentTime);
+          ref.current = a;
+        }
+        if (on) { ref.current.pause(); return; }
+        if (playing && playing !== ref.current) playing.pause();
+        playing = ref.current; ref.current.currentTime = 0; void ref.current.play(); setOn(true);
+      }} className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50">
+        {on ? <Pause size={14} /> : <Play size={14} />}
+      </button>
+    </span>
   );
 }
