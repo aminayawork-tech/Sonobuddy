@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { BufferChannel, PlannedPost, PlannerSettings, PostStatus } from '@/lib/social/types';
 import type { PublishedPost } from '@/lib/social/blog';
-import BlogPlanner from './BlogPlanner';
+import BlogView from './BlogView';
 import SoundPanel from './SoundPanel';
 import { APPS, FORMATS, GRID, SLOTS, type AppId, type Slot } from '@/lib/social/strategy';
 
@@ -358,7 +358,7 @@ export default function PlannerClient({ published }: { published: PublishedPost[
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-5 py-6 space-y-6">
-        {area === 'blog' ? <BlogPlanner token={token} published={published} /> : (<>
+        {area === 'blog' ? <BlogView token={token} published={published} /> : (<>
         {error && <p className="rounded-xl bg-red-50 text-red-700 text-sm px-4 py-3">{error}</p>}
         {buffer && !buffer.connected && <ConnectBuffer error={buffer.error} />}
 
