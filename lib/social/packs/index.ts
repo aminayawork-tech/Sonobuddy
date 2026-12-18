@@ -1,5 +1,6 @@
 import type { PlannedPost } from '../types';
 import { decJanPosts } from './decJan';
+import { sonobuddyMorePosts } from './sonobuddyMore';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -9,4 +10,5 @@ import { decJanPosts } from './decJan';
 export interface Pack { id: string; posts: (now: string) => PlannedPost[] }
 export const PACKS: Pack[] = [
   { id: 'pack-dec-jan', posts: decJanPosts },
+  { id: 'pack-dec-jan-sonobuddy', posts: sonobuddyMorePosts },
 ];
