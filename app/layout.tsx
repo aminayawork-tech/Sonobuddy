@@ -3,6 +3,7 @@ import './globals.css';
 import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar';
 import TapTracker from '@/components/TapTracker';
 import { Analytics } from '@vercel/analytics/next';
+import GoogleTagManager from '@/components/GoogleTagManager';
 
 export const metadata: Metadata = {
   title: {
@@ -184,6 +185,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ServiceWorkerRegistrar />
         {children}
         <Analytics />
+        <GoogleTagManager />
       </body>
     </html>
   );

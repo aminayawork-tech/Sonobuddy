@@ -663,6 +663,9 @@ export default function HeatmapAdminPage() {
           >
             {SUITE.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
           </select>
+          <a href="/admin/website/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
+            Website
+          </a>
           <a href="/admin/planner/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
             Planner
           </a>
