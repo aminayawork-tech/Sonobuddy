@@ -169,7 +169,7 @@ export default function SoundPanel({ token, post, set, locked }: {
           {post.audio?.renderedAt && !stale && <p className="text-[13px] text-emerald-700">This post’s video has its sound. The preview on the left plays it.</p>}
           <div className="flex flex-wrap gap-2">
             <button disabled={!!busy || !hasSound} onClick={() => run('render', async () => {
-              const { blob, ext } = await renderWithSound({ media: source, audio, onProgress: setProgress });
+              const { blob, ext } = await renderWithSound({ media: post.sourceMedia ?? post.media, audio, onProgress: setProgress });
               setBusy('upload');
               const res = await upload(`social/rendered/${(post.id || 'post')}.${ext}`, blob, {
                 access: 'public', handleUploadUrl: '/api/social/upload/', clientPayload: token, multipart: blob.size > 4_000_000,
