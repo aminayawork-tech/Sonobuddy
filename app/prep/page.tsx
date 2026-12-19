@@ -5,6 +5,9 @@ import { ArrowRight } from 'lucide-react';
 import { appById } from '@/lib/apps';
 import { getAllPosts } from '@/lib/blog';
 
+// Rebuilt at most hourly, so future-dated articles appear in lists and the sitemap on their day.
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: { absolute: 'SonoBuddy Registry Prep: ARDMS Registry Exam Prep' },
   description: 'Practice questions with explanations, timed mock exams and study guides for all 9 ARDMS registries, including SPI, Abdomen, OB/GYN and Vascular. Formerly SonoPass.',

@@ -2,6 +2,9 @@ import { PROMOTE_SONOBUDDY_AI } from '@/lib/sonobuddy-ai';
 import { MetadataRoute } from 'next';
 import { getAllPosts } from '@/lib/blog';
 
+// Rebuilt at most hourly, so future-dated articles appear in lists and the sitemap on their day.
+export const revalidate = 3600;
+
 // Blog posts sorted newest-first; highest-priority posts get 0.8, others 0.7
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts();

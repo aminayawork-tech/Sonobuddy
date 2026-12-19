@@ -3,6 +3,9 @@ import { getAllPosts } from '@/lib/blog';
 import { SiteFooter, SiteHeader } from '@/components/site/SiteChrome';
 import BlogListClient from '@/components/BlogListClient';
 
+// Rebuilt at most hourly, so future-dated articles appear in lists and the sitemap on their day.
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: 'Blog',
   description: 'Sonography tips, registry exam prep, protocol guides, clinical reference articles, and updates from the SonoBuddy team.',
