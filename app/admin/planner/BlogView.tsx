@@ -233,7 +233,7 @@ function Calendar({ published, clicks, onOpen }: { published: PublishedPost[]; c
       </div>
       <p className="text-[13px] text-slate-500 mb-4">
         {inMonth.length} article{inMonth.length === 1 ? '' : 's'} this month · {live} live · {inMonth.length - live} scheduled · {published.length} on the site in total.
-        {' '}Future-dated articles publish themselves on their day. Click any article to edit it.
+        {' '}Future-dated articles publish themselves on their day. Click any article to read or edit it.
       </p>
       <div className="grid grid-cols-7 gap-px bg-slate-200 rounded-xl overflow-hidden border border-slate-200">
         {DOW.map((d) => <div key={d} className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500 px-2 py-1.5">{d}</div>)}
@@ -246,9 +246,9 @@ function Calendar({ published, clicks, onOpen }: { published: PublishedPost[]; c
                   {(byDay.get(day) ?? []).map((p) => {
                     const future = p.date > today;
                     const c = clicks.get(p.slug);
-                    // Click any article (live or scheduled) to edit it.
+                    // Click any article (live or scheduled) to open it; editing needs the Edit button.
                     return (
-                      <button type="button" key={p.slug} onClick={() => onOpen(p)} title={`Edit: ${p.title}${future ? ' (scheduled)' : ''}`}
+                      <button type="button" key={p.slug} onClick={() => onOpen(p)} title={`Open: ${p.title}${future ? ' (scheduled)' : ''}`}
                         className={clsx('block w-full text-left rounded-md px-1.5 py-1 text-[11px] leading-tight hover:ring-1 hover:ring-sky-300', future ? 'border border-dashed border-slate-300 text-slate-500' : 'bg-slate-100 text-slate-800')}>
                         <span className="flex items-start gap-1">
                           <i className={clsx('mt-[3px] w-1.5 h-1.5 rounded-full shrink-0', APP[p.app].dot)} />
