@@ -12,7 +12,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { upload, uploadPresigned } from '@vercel/blob/client';
 import clsx from 'clsx';
-import { Bold, ExternalLink, Heading2, ImagePlus, Link2, List, Loader2, X } from 'lucide-react';
+import { Bold, ExternalLink, Heading2, ImagePlus, Link2, List, Loader2, Pencil, X } from 'lucide-react';
 import type { PublishedPost } from '@/lib/social/blog';
 
 /** Split "---\nfront matter\n---\nbody" without a YAML library (the server validates on save). */
@@ -42,6 +42,8 @@ export default function ArticleEditor({ token, post, published, onClose }: {
   const [body, setBody] = useState('');
   const [original, setOriginal] = useState('');
   const [tab, setTab] = useState<'write' | 'preview'>('write');
+  // Opens read-only; nothing can change until you press Edit.
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState<null | 'save' | 'image'>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
@@ -120,11 +122,18 @@ export default function ArticleEditor({ token, post, published, onClose }: {
       if (!r.ok) throw new Error(b.error || `Save failed (${r.status})`);
       setSha(b.sha); setOriginal(markdown);
       setSaved('Saved. The site updates in about 2 minutes.');
+      setEditing(false);
     } catch (e) { alert(e instanceof Error ? e.message : 'Save failed'); }
     finally { setBusy(null); }
   };
 
   const close = () => { if (!dirty || confirm('Close without saving your changes?')) onClose(); };
+  const startEdit = () => { setSaved(null); setTab('write'); setEditing(true); };
+  const cancelEdit = () => {
+    if (dirty && !confirm('Discard your changes?')) return;
+    const s0 = split(original);
+    setFront(s0.front); setBody(s0.body); setEditing(false);
+  };
   const title = getField(front, 'title'), excerpt = getField(front, 'excerpt');
 
   return (
@@ -132,7 +141,7 @@ export default function ArticleEditor({ token, post, published, onClose }: {
       <div className="w-full max-w-4xl h-full bg-white flex flex-col shadow-2xl">
         <div className="flex items-center gap-3 px-5 py-3 border-b border-slate-200">
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Edit article</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{editing ? 'Editing article' : 'Article'}</p>
             <p className="text-[15px] font-bold text-slate-900 truncate">{post.title}</p>
           </div>
           <a href={`/blog/${post.slug}/`} target="_blank" rel="noreferrer" className="text-[13px] font-semibold text-slate-600 inline-flex items-center gap-1 hover:text-slate-900">View live <ExternalLink size={13} /></a>
@@ -154,6 +163,7 @@ export default function ArticleEditor({ token, post, published, onClose }: {
 
         {state === 'ready' && (
           <>
+            {editing ? (<>
             <div className="px-5 pt-4 grid gap-3">
               {title !== null && (
                 <label className="block"><span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Title</span>
@@ -186,9 +196,12 @@ export default function ArticleEditor({ token, post, published, onClose }: {
                 </>
               )}
             </div>
+            </>) : (
+              excerpt && <p className="px-5 pt-4 text-[13px] text-slate-500"><span className="font-semibold text-slate-600">Description:</span> {excerpt}</p>
+            )}
 
             <div className="flex-1 min-h-0 px-5 py-3">
-              {tab === 'write' ? (
+              {editing && tab === 'write' ? (
                 <textarea ref={area} value={body} onChange={(e) => setBody(e.target.value)} spellCheck
                   className="w-full h-full rounded-xl border border-slate-200 px-4 py-3 font-mono text-[13px] leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-sky-200" />
               ) : (
@@ -202,11 +215,23 @@ export default function ArticleEditor({ token, post, published, onClose }: {
             </div>
 
             <div className="border-t border-slate-200 px-5 py-3 flex items-center gap-3">
-              <p className="flex-1 text-[13px] text-slate-500">{saved ?? (dirty ? 'Unsaved changes.' : 'No changes yet.')}</p>
-              <button onClick={close} className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">Close</button>
-              <button onClick={save} disabled={!dirty || busy !== null} className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-5 py-2 text-sm font-semibold disabled:opacity-40">
-                {busy === 'save' && <Loader2 size={14} className="animate-spin" />} Save and publish
-              </button>
+              {editing ? (
+                <>
+                  <p className="flex-1 text-[13px] text-slate-500">{dirty ? 'Unsaved changes.' : 'No changes yet.'}</p>
+                  <button onClick={cancelEdit} className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">Cancel</button>
+                  <button onClick={save} disabled={!dirty || busy !== null} className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-5 py-2 text-sm font-semibold disabled:opacity-40">
+                    {busy === 'save' && <Loader2 size={14} className="animate-spin" />} Save and publish
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="flex-1 text-[13px] text-slate-500">{saved ?? 'Read-only. Press Edit to make changes.'}</p>
+                  <button onClick={close} className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">Close</button>
+                  <button onClick={startEdit} className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-5 py-2 text-sm font-semibold">
+                    <Pencil size={14} /> Edit
+                  </button>
+                </>
+              )}
             </div>
           </>
         )}
