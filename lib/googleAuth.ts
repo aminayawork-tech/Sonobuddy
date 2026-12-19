@@ -20,13 +20,14 @@ export const serviceAccountEmail = () => process.env.GSC_SERVICE_ACCOUNT_EMAIL?.
 export const OAUTH_SCOPES = ['openid', 'email', 'https://www.googleapis.com/auth/webmasters.readonly', 'https://www.googleapis.com/auth/analytics.readonly'];
 const OAUTH_KEY = 'google:oauth';
 export const oauthConfigured = () => !!(process.env.GOOGLE_OAUTH_CLIENT_ID && process.env.GOOGLE_OAUTH_CLIENT_SECRET);
-export async function oauthAccount(): Promise<{ refreshToken: string; email: string } | null> {
+export interface OauthAccount { refreshToken: string; email: string; scopes?: string[] }
+export async function oauthAccount(): Promise<OauthAccount | null> {
   const cfg = redisConfig();
   if (!cfg || !oauthConfigured()) return null;
   const raw = (await redisCommand(cfg, ['GET', OAUTH_KEY])) as string | null;
   try { return raw ? JSON.parse(raw) : null; } catch { return null; }
 }
-export async function saveOauthAccount(a: { refreshToken: string; email: string } | null) {
+export async function saveOauthAccount(a: OauthAccount | null) {
   const cfg = redisConfig();
   if (!cfg) return;
   cache.clear();

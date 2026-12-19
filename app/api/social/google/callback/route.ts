@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   if (!res.ok || !body.refresh_token) return back('failed');
   let email = 'your Google account';
   try { email = JSON.parse(Buffer.from(String(body.id_token).split('.')[1], 'base64url').toString()).email || email; } catch { /* keep default */ }
-  await saveOauthAccount({ refreshToken: body.refresh_token, email });
+  await saveOauthAccount({ refreshToken: body.refresh_token, email, scopes: String(body.scope ?? '').split(' ').filter(Boolean) });
   for (const k of ['gsc:summary', 'ga:summary']) await redisCommand(cfg, ['DEL', k]);
   return back('connected');
 }
