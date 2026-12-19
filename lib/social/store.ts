@@ -1,6 +1,7 @@
 import { redisCommand } from '@/lib/redis';
 import { seedPosts } from './seed';
 import { PACKS } from './packs';
+import { CAPTIONS, CAPTIONS_VERSION } from './captions';
 import type { PlannedPost, PlannerSettings } from './types';
 
 type Cfg = { url: string; token: string };
@@ -11,6 +12,7 @@ const POSTS = 'social:posts';
 const SEEDED = 'social:seeded';
 const SETTINGS = 'social:settings';
 const PACKS_KEY = 'social:packs';
+const CAPTIONS_KEY = 'social:captions-version';
 
 const DEFAULT_SETTINGS: PlannerSettings = { defaultChannels: [], fallbackTime: '19:00' };
 
@@ -39,12 +41,35 @@ export async function listPosts(cfg: Cfg): Promise<PlannedPost[]> {
       }
     }
   }
+  await refreshCaptions(cfg);
   const flat = (await redisCommand(cfg, ['HGETALL', POSTS])) as string[] | null;
   const out: PlannedPost[] = [];
   for (let i = 1; flat && i < flat.length; i += 2) {
     try { out.push(JSON.parse(flat[i])); } catch { /* skip a corrupt entry */ }
   }
   return out;
+}
+
+/**
+ * New caption set: replace a ready-made post's caption only if it's still the
+ * original generated one (so your own edits stay) and it hasn't gone to Buffer.
+ */
+async function refreshCaptions(cfg: Cfg) {
+  if ((await redisCommand(cfg, ['GET', CAPTIONS_KEY])) === CAPTIONS_VERSION) return;
+  const now = new Date().toISOString();
+  const original = new Map<string, string>();
+  for (const p of seedPosts(now)) original.set(p.id, p.caption);
+  for (const pack of PACKS) for (const p of pack.posts(now)) original.set(p.id, p.caption);
+  for (const [id, caption] of Object.entries(CAPTIONS)) {
+    const raw = (await redisCommand(cfg, ['HGET', POSTS, id])) as string | null;
+    if (!raw) continue;
+    let post: PlannedPost;
+    try { post = JSON.parse(raw); } catch { continue; }
+    if (post.status === 'scheduled' || post.status === 'posted') continue;
+    if (post.caption !== original.get(id)) continue;
+    await redisCommand(cfg, ['HSET', POSTS, id, JSON.stringify({ ...post, caption })]);
+  }
+  await redisCommand(cfg, ['SET', CAPTIONS_KEY, CAPTIONS_VERSION]);
 }
 
 export async function getPost(cfg: Cfg, id: string): Promise<PlannedPost | null> {
