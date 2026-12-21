@@ -81,11 +81,11 @@ function metadataFor(service: string, media: PlannedMedia[], title: string, text
   const video = media.some((m) => m.type === 'video');
   if (service === 'instagram') return { instagram: { type: video ? 'reel' : 'post', shouldShareToFeed: true } };
   if (service === 'tiktok' && !video && media.length) return { tiktok: { title: title.slice(0, 90) } };
-  // YouTube needs a title and category. Planner videos are vertical, so they go up as Shorts.
+  // YouTube needs a title and category. Vertical videos go up as Shorts, wide ones as regular videos.
   if (service === 'youtube') {
     // The video title viewers see: the caption's first line without hashtags, else the post name.
     const first = text.split('\n')[0].replace(/#\S+/g, '').replace(/\s+/g, ' ').trim();
-    return { youtube: { title: (first || title || 'SonoBuddy').slice(0, 100), categoryId: '27', type: 'short', privacy: 'public', madeForKids: false, notifySubscribers: true } };
+    return { youtube: { title: (first || title || 'SonoBuddy').slice(0, 100), categoryId: '27', type: media.some((m) => m.wide) ? 'regularVideo' : 'short', privacy: 'public', madeForKids: false, notifySubscribers: true } };
   }
   return undefined;
 }
