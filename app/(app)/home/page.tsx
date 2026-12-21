@@ -156,16 +156,18 @@ export default function HomePage() {
 
       {/* Menu (full screen) */}
       {menuOpen && !privacyOpen && (
+        // Links in the menu navigate without closing it first: closing first
+        // flashed the home screen for a moment before the next page appeared.
         <HomeMenu
           isPremium={isPremium}
           onClose={() => setMenuOpen(false)}
-          onWorkspace={(mode) => { setMenuOpen(false); setSettings(mode); }}
+          onWorkspace={(mode) => { setSettings(mode); }}
           onUnlock={() => { setMenuOpen(false); openPaywall('menu'); }}
           onRestore={() => { setMenuOpen(false); requestRestore(); }}
-          onArticles={() => { setMenuOpen(false); router.push('/articles'); }}
-          onJobs={() => { setMenuOpen(false); router.push('/jobs'); }}
-          onSources={() => { setMenuOpen(false); router.push('/sources'); }}
-          onFeedback={() => { setMenuOpen(false); setFeedbackOpen(true); }}
+          onArticles={() => { router.push('/articles'); }}
+          onJobs={() => { router.push('/jobs'); }}
+          onSources={() => { router.push('/sources'); }}
+          onFeedback={() => { setFeedbackOpen(true); }}
           onPrivacy={() => setPrivacyOpen(true)}
           onSonoPass={() => { setMenuOpen(false); openSonoPass('menu'); }}
           onSonoBuddyAI={() => { setMenuOpen(false); openSonoBuddyAI('menu'); }}
@@ -276,7 +278,7 @@ export default function HomePage() {
         onPickSpecialty={() => setSettings('specialties')}
       />
 
-      {settings && <WorkspaceSettings mode={settings} onClose={() => setSettings(null)} />}
+      {settings && <WorkspaceSettings mode={settings} onClose={() => { setSettings(null); setMenuOpen(false); }} />}
 
       {/* Notification opt-in */}
       <div className="px-5 mb-4">
