@@ -28,6 +28,48 @@ export function GuideCanvas({ guide, labels, className, onCallouts, hiRes = true
   );
 }
 
+/* Thumbnails: each simulated image takes a moment to draw, so a list of them
+   drew all at once froze the Images tab. They are now drawn one per frame,
+   after the list is on screen, and kept for the rest of the visit. */
+const thumbCache = new Map<ImageGuide, string>();
+const thumbQueue: { guide: ImageGuide; done: (url: string) => void }[] = [];
+let thumbBusy = false;
+
+function drawNextThumb() {
+  const job = thumbQueue.shift();
+  if (!job) { thumbBusy = false; return; }
+  let url = thumbCache.get(job.guide);
+  if (!url) {
+    const c = document.createElement('canvas');
+    c.width = GUIDE_CANVAS.W; c.height = GUIDE_CANVAS.H;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      if (job.guide.scene) renderScene(ctx, job.guide.scene, { labels: false });
+      else if (job.guide.sim) renderVascular(ctx, job.guide.sim, { labels: false });
+    }
+    url = c.toDataURL('image/jpeg', 0.8);
+    thumbCache.set(job.guide, url);
+  }
+  job.done(url);
+  requestAnimationFrame(() => setTimeout(drawNextThumb, 0));
+}
+
+export function GuideThumb({ guide, className }: { guide: ImageGuide; className?: string }) {
+  const [url, setUrl] = useState(() => thumbCache.get(guide));
+  useEffect(() => {
+    if (url) return;
+    let live = true;
+    const job = { guide, done: (u: string) => { if (live) setUrl(u); } };
+    thumbQueue.push(job);
+    if (!thumbBusy) { thumbBusy = true; requestAnimationFrame(() => setTimeout(drawNextThumb, 0)); }
+    return () => { live = false; const k = thumbQueue.indexOf(job); if (k >= 0) thumbQueue.splice(k, 1); };
+  }, [guide, url]);
+  return url
+    // eslint-disable-next-line @next/next/no-img-element
+    ? <img src={url} alt="" className={clsx('block bg-black object-cover', className)} />
+    : <div className={clsx('bg-slate-900 animate-pulse', className)} />;
+}
+
 export const hasPicture = (g?: ImageGuide) => !!(g?.scene || g?.sim);
 
 export const guideFor = (img: KeyImage) => (img.guide ? IMAGE_GUIDES[img.guide] : undefined);

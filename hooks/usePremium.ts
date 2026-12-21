@@ -25,7 +25,9 @@ const isAndroid = () => Capacitor.getPlatform() === 'android';
 // only needs flipping in one place instead of drifting between two
 // hardcoded copies. Ran a 2-week test at $9.99 (vs the usual $6.99
 // flash-sale price); resuming the $6.99 sale to compare conversion.
-export const FLASH_SALE_ACTIVE = true;
+// Off: the main price is $9.99 again, and $6.99 is offered only when
+// someone leaves the pricing screen (components/ExitOffer.tsx).
+export const FLASH_SALE_ACTIVE = false;
 
 // Free items per tab — anything not in these sets requires premium
 // 1 free item per modality so every sonographer gets a taste
