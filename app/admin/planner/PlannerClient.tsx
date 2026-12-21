@@ -446,17 +446,7 @@ export default function PlannerClient({ published }: { published: PublishedPost[
                 Collecting app activity by hour. Until there’s enough, posts are planned for {fmtHour(fallbackHour)} ET.
               </p>
             )}
-            <div className="mt-3 grid gap-[2px]" style={{ gridTemplateColumns: 'auto repeat(16, minmax(0, 1fr))' }} aria-label="Activity by weekday and hour, 7 AM to 10 PM">
-              {[0, 1, 2, 3, 4, 5, 6].map((d) => (
-                <div key={d} className="contents">
-                  <span className="text-[10px] text-slate-400 pr-1 leading-[14px]">{DAYS[d][0]}</span>
-                  {Array.from({ length: 16 }, (_, i) => i + 7).map((h) => {
-                    const n = hours[`${d}-${h}`] ?? 0;
-                    return <span key={h} title={`${DAYS[d]} ${fmtHour(h)}: ${n}`} className="h-[14px] rounded-[3px]" style={{ background: n ? `rgba(14,165,233,${0.15 + 0.85 * (n / maxCell)})` : '#F1F5F9' }} />;
-                  })}
-                </div>
-              ))}
-            </div>
+            <TimeGrid hours={hours} maxCell={maxCell} onPlan={(dueAt) => setEditing({ ...newPost(), dueAt })} />
             <p className="mt-1.5 flex justify-between text-[10px] text-slate-400 pl-3"><span>7 AM</span><span>3 PM</span><span>10 PM</span></p>
           </section>
         </div>
@@ -794,8 +784,15 @@ function Library({ posts, onOpen }: { posts: PlannedPost[]; onOpen: (p: PlannedP
 
 function ChannelPicker({ channels, value, onChange }: { channels: BufferChannel[]; value: string[]; onChange: (v: string[]) => void }) {
   if (!channels.length) return <p className="text-sm text-slate-500">No accounts connected in Buffer yet.</p>;
+  const hasYouTube = channels.some((c) => c.service === 'youtube');
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 items-center">
+      {!hasYouTube && (
+        <a href="https://publish.buffer.com/channels/connect" target="_blank" rel="noopener noreferrer"
+          className="order-last inline-flex items-center gap-1.5 rounded-full border border-dashed border-red-300 text-red-600 px-3 py-1.5 text-[12px] font-semibold hover:bg-red-50">
+          + Connect YouTube in Buffer
+        </a>
+      )}
       {channels.map((c) => {
         const on = value.includes(c.id);
         return (
@@ -1041,6 +1038,65 @@ function PostYourself({ post, onPosted }: { post: PlannedPost; onPosted: () => v
         )}
       </div>
       {msg && <p className="text-[12px] text-slate-600">{msg}</p>}
+    </div>
+  );
+}
+
+/** Next time it is weekday `dow` at `h`:00 in Eastern time (at least an hour from now). */
+function nextSlot(dow: number, h: number): string {
+  const now = inET(new Date());
+  for (let add = 0; add < 8; add++) {
+    const base = new Date(Date.UTC(now.y, now.m - 1, now.d + add, 12));
+    const p = inET(base);
+    if (p.dow !== dow) continue;
+    const at = fromET(p.y, p.m, p.d, h);
+    if (at.getTime() > Date.now() + 60 * 60 * 1000) return at.toISOString();
+  }
+  const p = inET(new Date(Date.now() + 7 * 86400000));
+  return fromET(p.y, p.m, p.d, h).toISOString();
+}
+
+/** Weekday × hour activity grid: hover or tap a cell for its count, then plan a post there. */
+function TimeGrid({ hours, maxCell, onPlan }: { hours: Record<string, number>; maxCell: number; onPlan: (dueAt: string) => void }) {
+  const [sel, setSel] = useState<{ d: number; h: number; pinned: boolean } | null>(null);
+  const total = Object.values(hours).reduce((a, n) => a + n, 0);
+  const n = sel ? hours[`${sel.d}-${sel.h}`] ?? 0 : 0;
+  return (
+    <div className="mt-3">
+      <div className="min-h-[40px] mb-1.5 flex items-center justify-between gap-2">
+        {sel ? (
+          <>
+            <p className="text-[13px] text-slate-700">
+              <span className="font-semibold text-slate-900">{DAYS[sel.d]} {fmtHour(sel.h)}</span> · {n.toLocaleString()} activity
+              {total > 0 && <span className="text-slate-400"> ({Math.round((n / total) * 1000) / 10}% of the week)</span>}
+            </p>
+            <button onClick={() => onPlan(nextSlot(sel.d, sel.h))} className="shrink-0 inline-flex items-center gap-1 rounded-full bg-slate-900 text-white text-[12px] font-semibold px-3 py-1.5">
+              <Plus size={13} /> Post then
+            </button>
+          </>
+        ) : (
+          <p className="text-[12px] text-slate-400">Hover or tap a square to see its activity and plan a post at that time.</p>
+        )}
+      </div>
+      <div className="grid gap-[2px]" style={{ gridTemplateColumns: 'auto repeat(16, minmax(0, 1fr))' }} aria-label="Activity by weekday and hour, 7 AM to 10 PM"
+        onMouseLeave={() => setSel((x) => (x?.pinned ? x : null))}>
+        {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+          <div key={d} className="contents">
+            <span className="text-[10px] text-slate-400 pr-1 leading-[14px]">{DAYS[d][0]}</span>
+            {Array.from({ length: 16 }, (_, i) => i + 7).map((h) => {
+              const v = hours[`${d}-${h}`] ?? 0;
+              const on = sel?.d === d && sel?.h === h;
+              return (
+                <button key={h} type="button" aria-label={`${DAYS[d]} ${fmtHour(h)}: ${v}`}
+                  onMouseEnter={() => setSel((x) => (x?.pinned ? x : { d, h, pinned: false }))}
+                  onClick={() => setSel(on && sel?.pinned ? null : { d, h, pinned: true })}
+                  className={`h-[14px] rounded-[3px] ${on ? 'ring-2 ring-slate-900 ring-offset-1' : ''}`}
+                  style={{ background: v ? `rgba(14,165,233,${0.15 + 0.85 * (v / maxCell)})` : '#F1F5F9' }} />
+              );
+            })}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
+import { getTopics, syncTopics } from '@/lib/notify';
 
 /**
  * Daily-tip push notifications for the Android app (Firebase Cloud
@@ -20,6 +21,13 @@ const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.sonobuddy.ap
 
 function onboarded(): boolean {
   try { return !!localStorage.getItem(ONBOARDED_KEY); } catch { return false; }
+}
+
+// Ready to register once onboarding is done, unless they chose "Not now" for
+// notifications there. (Installs from before topics existed have no choice
+// saved and register as before.)
+function ready(): boolean {
+  return onboarded() && getTopics() !== 'off';
 }
 
 function post(body: object) {
@@ -51,7 +59,7 @@ export default function AndroidPushRegistrar() {
 
     // Listeners first, so a tap that launched the app is delivered.
     const subs = [
-      PushNotifications.addListener('registration', ({ value }) => { void post({ token: value }); }),
+      PushNotifications.addListener('registration', ({ value }) => { void post({ token: value }); syncTopics('android', value); }),
       PushNotifications.addListener('registrationError', ({ error }) => { void report('register-error', String(error)); }),
       PushNotifications.addListener('pushNotificationActionPerformed', ({ notification }) => {
         open((notification.data as { url?: string } | undefined)?.url);
@@ -84,21 +92,25 @@ export default function AndroidPushRegistrar() {
       }
     }
 
-    if (onboarded()) {
+    if (ready()) {
       void register();
     } else {
-      // Wait for onboarding to finish rather than prompting over it.
+      // Wait for onboarding (and its notification choice) rather than prompting over it.
       timer = setInterval(() => {
-        if (onboarded()) {
+        if (ready()) {
           if (timer) clearInterval(timer);
           timer = null;
           void register();
         }
       }, 3000);
     }
+    // Topics changed in the menu: register (or re-send the topics with the token).
+    const onTopics = () => { if (ready()) void register(); };
+    window.addEventListener('sb:notify-topics', onTopics);
 
     return () => {
       cancelled = true;
+      window.removeEventListener('sb:notify-topics', onTopics);
       if (timer) clearInterval(timer);
       subs.forEach((s) => { void s.then((h) => h.remove()); });
     };

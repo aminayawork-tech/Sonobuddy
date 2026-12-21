@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { sonoBuddyAIAvailable } from '@/lib/sonobuddy-ai';
 import {
   X, ChevronRight, ArrowUpRight, Newspaper, Briefcase, BookOpen,
-  MessageSquare, Share2, ShieldCheck, Sparkles, RotateCcw, Check, Gift,
+  MessageSquare, Share2, ShieldCheck, Sparkles, RotateCcw, Check, Gift, Bell, Stethoscope,
 } from 'lucide-react';
 
 /**
@@ -26,6 +26,8 @@ interface Props {
   onSonoBuddyAI: () => void;
   /** Pro perk row (SonoBuddy AI free month); shown to Pro members when set. */
   onGift?: () => void;
+  /** My specialties / Notifications settings. */
+  onWorkspace?: (mode: 'specialties' | 'notifications') => void;
 }
 
 export default function HomeMenu(p: Props) {
@@ -88,6 +90,13 @@ export default function HomeMenu(p: Props) {
             </>
           )}
         </Section>
+
+        {p.onWorkspace && (
+          <Section label="Your workspace">
+            <Row tile={<Tile><Stethoscope size={19} /></Tile>} title="My specialties" onClick={() => p.onWorkspace?.('specialties')} />
+            <Row tile={<Tile><Bell size={19} /></Tile>} title="Notifications" onClick={() => p.onWorkspace?.('notifications')} />
+          </Section>
+        )}
 
         <Section label="Explore">
           <Row tile={<Tile><Newspaper size={19} /></Tile>} title="Blog & Articles" onClick={p.onArticles} />

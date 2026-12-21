@@ -2,6 +2,8 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { Ruler } from 'lucide-react';
+import PinButton from '@/components/PinButton';
+import { addRecent, itemFor } from '@/lib/workspace';
 import ProBadge from '@/components/ProBadge';
 import { measurements, searchMeasurements, CATEGORY_LABELS, CATEGORY_COLORS, type MeasurementCategory } from '@/data/measurements';
 import { usePremium, readPremium, FREE_MEASUREMENT_IDS } from '@/hooks/usePremium';
@@ -22,6 +24,7 @@ export default function MeasurementsPage() {
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<MeasurementCategory | 'all'>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  useEffect(() => { if (expandedId) addRecent(itemFor('measurement', expandedId)); }, [expandedId]);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -181,6 +184,7 @@ export default function MeasurementsPage() {
                     </div>
                   )}
                   <SourceList kind="measurement" id={m.id} category={m.category} name={m.name} />
+                  <PinButton type="measurement" id={m.id} label />
                 </div>
               )}
             </div>

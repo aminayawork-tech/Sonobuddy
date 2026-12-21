@@ -16,6 +16,8 @@ import ProUpsellCard from '@/components/ProUpsellCard';
 import { usePremium, FREE_PROTOCOL_IDS } from '@/hooks/usePremium';
 import StepPractice from '@/components/practice/StepPractice';
 import { practicedSteps } from '@/lib/practice';
+import PinButton from '@/components/PinButton';
+import { addRecent, itemFor } from '@/lib/workspace';
 
 export default function ProtocolDetailClient({ id }: { id: string }) {
   const protocol = protocols.find((p) => p.id === id);
@@ -28,6 +30,7 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
   const [practiceIndex, setPracticeIndex] = useState<number | null>(null);
   const [practiced, setPracticed] = useState<number[]>([]);
   useEffect(() => { setPracticed(practicedSteps(id)); }, [id]);
+  useEffect(() => { addRecent(itemFor('protocol', id)); }, [id]);
   // Images/report items ticked off during this exam. Kept for the browsing
   // session (survives switching tabs or screens mid-scan), cleared on Reset.
   const doneKey = `sb_protocol_done_${id}`;
@@ -136,7 +139,10 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
         <Link href="/protocols" className="inline-flex items-center gap-1 text-sono-blue text-sm mb-3 hover:underline">
           ← Protocols
         </Link>
-        <h1 className="text-xl font-bold text-slate-900 mb-2">{protocol.name}</h1>
+        <div className="flex items-start justify-between gap-2 mb-2">
+          <h1 className="text-xl font-bold text-slate-900">{protocol.name}</h1>
+          <PinButton type="protocol" id={protocol.id} className="-mt-1.5 -mr-2 shrink-0" />
+        </div>
         <div className="flex items-center gap-2 flex-wrap text-xs text-sono-muted">
           <span className={clsx('px-2 py-0.5 rounded border font-medium', DIFFICULTY_COLORS[protocol.difficulty])}>
             {protocol.difficulty}

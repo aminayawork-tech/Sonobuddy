@@ -15,6 +15,7 @@ import localFont from 'next/font/local';
 import { useGiftAvailable } from '@/lib/proGift';
 import { FLASH_SALE_ACTIVE, getPurchasing, usePurchasing } from '@/hooks/usePremium';
 import ExitOffer from '@/components/ExitOffer';
+import { useWorksOffline } from '@/lib/offline';
 
 // Bundled rather than loaded from Google Fonts so the founder note renders
 // in handwriting offline and inside the iOS app's local web bundle.
@@ -140,7 +141,7 @@ export default function Onboarding({
 }
 
 /* ── Shared dark pill CTA ──────────────────────────────────────────────────── */
-function CtaButton({
+export function CtaButton({
   label,
   stepLabel,
   onClick,
@@ -419,7 +420,7 @@ function Screen4({ onNext }: { onNext: () => void }) {
 }
 
 /* ── Screen 5 — The Offer ──────────────────────────────────────────────────── */
-function Screen5({
+export function Screen5({
   onPurchase, onDiscountPurchase, purchaseError, onClearError, onSkip,
 }: {
   onPurchase: () => void;
@@ -429,6 +430,7 @@ function Screen5({
   onSkip: () => void;
 }) {
   const sale = useSale();
+  const offline = useWorksOffline();
   const [exitOffer, setExitOffer] = useState(false);
   const stack = [
     { Icon: Ruler,         label: 'Full Measurement Library',      value: 49, tile: TILE.measurements },
@@ -476,7 +478,7 @@ function Screen5({
         Never blank<br />on a scan <span className="text-sky-500">again.</span>
       </h1>
       <p className="text-[14px] text-slate-500 leading-relaxed mb-6">
-        Unlock everything right now — no subscription, no login, works offline, forever.
+        Unlock everything right now — no subscription, no login{offline ? ', works offline' : ''}, forever.
       </p>
 
       <div className="flex-1">
@@ -560,7 +562,7 @@ function Screen5({
           Try limited features today
         </button>
         <p className="text-center text-slate-300 text-[11px] pt-1">
-          One-time purchase · No subscription · Offline access
+          One-time purchase · No subscription{offline ? ' · Offline access' : ''}
         </p>
       </div>
     </div>

@@ -9,13 +9,30 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         Self.purgeStaleWebViewCacheOnce()
 
+        // Permission is asked from the web layer (onboarding's "Turn on
+        // updates", or the menu) via the "enablePush" message, not at launch.
+        // Already-allowed devices register every launch so the token stays fresh.
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
+            DispatchQueue.main.async {
+                UIApplication.shared.registerForRemoteNotifications()
+            }
+        }
+        return true
+    }
+
+    /// The latest APNs token, handed to the web layer so it can save the
+    /// person's notification topics against it.
+    static var lastToken: String?
+
+    /// Ask for notification permission, then register for pushes.
+    static func requestPush() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, _ in
             guard granted else { return }
             DispatchQueue.main.async {
                 UIApplication.shared.registerForRemoteNotifications()
             }
         }
-        return true
     }
 
     /// Older builds cached HTTP responses for the app's custom URL schemes
@@ -38,6 +55,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
+        Self.lastToken = token
+        NotificationCenter.default.post(name: .sbPushToken, object: token)
         Task { await Self.saveToken(token) }
     }
 
@@ -49,6 +68,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["token": token])
         _ = try? await URLSession.shared.data(for: req)
     }
+}
+
+extension Notification.Name {
+    static let sbPushToken = Notification.Name("sbPushToken")
 }
 
 @main
