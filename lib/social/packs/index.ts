@@ -2,6 +2,7 @@ import type { PlannedPost } from '../types';
 import { decJanPosts } from './decJan';
 import { sonobuddyMorePosts } from './sonobuddyMore';
 import { guessNormalPosts, GUESS_REPLACES } from './guessNormal';
+import { explainerPosts } from './explainers';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -21,4 +22,5 @@ export const PACKS: Pack[] = [
   { id: 'pack-dec-jan', posts: decJanPosts },
   { id: 'pack-dec-jan-sonobuddy', posts: sonobuddyMorePosts },
   { id: 'pack-guess-the-normal', posts: guessNormalPosts, replaces: GUESS_REPLACES },
+  { id: 'pack-explainers', posts: explainerPosts },
 ];
