@@ -31,6 +31,12 @@ on:
         description: 'Link opened on tap (optional): an app page like /articles/... or the Play Store page'
         required: false
         default: ''
+      topic:
+        description: 'Topic: only people who chose it get this (everyone = all who allow notifications)'
+        required: false
+        default: 'everyone'
+        type: choice
+        options: [everyone, updates, specialty, tools, tips, jobs]
       platform:
         description: 'Who receives it (pick android or ios to test one platform)'
         required: false
@@ -48,6 +54,8 @@ jobs:
           BODY="${{ github.event.inputs.body }}"
           PLATFORM="${{ github.event.inputs.platform }}"
           URL="${{ github.event.inputs.url }}"
+          TOPIC="${{ github.event.inputs.topic }}"
+          if [ "$TOPIC" = "everyone" ]; then TOPIC=""; fi
           ONLY=""
           if [ -n "$PLATFORM" ] && [ "$PLATFORM" != "all" ]; then ONLY="$PLATFORM"; fi
 
@@ -58,6 +66,7 @@ jobs:
               --data-urlencode "body=$BODY" \
               --data-urlencode "only=$ONLY" \
               --data-urlencode "url=$URL" \
+              --data-urlencode "topic=$TOPIC" \
               -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}")
           else
             echo "Sending daily tip notification..."

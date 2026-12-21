@@ -13,6 +13,7 @@ import type { PushTopic } from '@/lib/pushTopics';
 
 const KEY = 'sb_notify_topics';
 const JOB_LOC_KEY = 'sb_job_location';
+const TOKEN_KEY = 'sb_push_token';
 
 /** City or ZIP for job openings near the person (home card, Jobs search, job alerts). */
 export function getJobLocation(): string {
@@ -59,6 +60,7 @@ export function syncTopics(p: Platform, token: string) {
   const t = getTopics();
   const topics = t === 'off' ? [] : t;
   if (topics === null) return; // never chose: server keeps sending everything
+  try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ p, token })); } catch { /* ignore */ }
   void fetch(API, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
@@ -71,6 +73,15 @@ export async function chooseTopics(topics: PushTopic[] | 'off'): Promise<void> {
   saveTopics(topics);
   if (topics === 'off' || topics.length === 0) {
     try { localStorage.setItem('sonobuddy-notif-dismissed', '1'); } catch { /* ignore */ }
+    // Tell the server too, so this device is skipped from now on.
+    try {
+      const saved = JSON.parse(localStorage.getItem(TOKEN_KEY) ?? 'null') as { p: Platform; token: string } | null;
+      if (saved?.token) syncTopics(saved.p, saved.token);
+      else if (platform() === 'web' && 'serviceWorker' in navigator) {
+        const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+        if (sub) syncTopics('web', sub.endpoint);
+      }
+    } catch { /* offline: synced again next launch */ }
     return;
   }
   const p = platform();

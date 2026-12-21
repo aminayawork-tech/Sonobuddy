@@ -217,8 +217,10 @@ export async function GET(req: NextRequest) {
     };
     let skippedByTopic = 0;
     const allowed = (platform: 'web' | 'ios' | 'android', token: string) => {
-      if (!topic) return true;
       const chosen = topicMap.get(topicKey(platform, createHash('sha256').update(token).digest('hex').slice(0, 32)));
+      // Turned every topic off: nothing at all, not even "everyone" sends.
+      if (chosen && chosen.length === 0) { skippedByTopic++; return false; }
+      if (!topic) return true;
       if (!chosen || chosen.includes(topic)) return true;
       skippedByTopic++;
       return false;
