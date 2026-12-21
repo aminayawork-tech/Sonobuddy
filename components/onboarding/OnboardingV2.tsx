@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import {
   Activity, Baby, Bell, BellOff, Bone, Calculator, Check, CircleDot, ClipboardList, Clock, GraduationCap,
-  Heart, History, Microscope, Ruler, Scan, Sparkles, Star, Stethoscope,
+  Heart, History, MapPin, Microscope, Ruler, Scan, Sparkles, Star, Stethoscope,
 } from 'lucide-react';
 import { measurements } from '@/data/measurements';
 import { protocols } from '@/data/protocols';
@@ -14,6 +14,7 @@ import RangeBar from '@/components/RangeBar';
 import { GuideThumb, guideFor, hasPicture } from '@/components/imageGuide/ImageGuideSheet';
 import { CtaButton, ScreenKnobology } from '@/components/Onboarding';
 import { recordEvent } from '@/lib/tap-tracking';
+import { getJobLocation, setJobLocation } from '@/lib/notify';
 import { defaultList, SPECIALTY_CONTENT, type Specialty, type WorkspaceItem } from '@/lib/workspace';
 
 /**
@@ -293,6 +294,26 @@ export function TopicList({ picked, on, toggle }: { picked: Specialty[]; on: str
             </span>
           </button>
         ))}
+        {on.includes('jobs') && <JobLocationField />}
       </div>
+  );
+}
+
+/** City or ZIP for job openings: shown when job alerts are on. Saved on the phone as it's typed. */
+export function JobLocationField() {
+  const [loc, setLoc] = useState(() => getJobLocation());
+  return (
+    <label className="block px-4 py-3 bg-sky-50/60">
+      <span className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-700"><MapPin size={13} className="text-sono-blue" /> Where do you want to work?</span>
+      <input
+        value={loc}
+        onChange={(e) => { setLoc(e.target.value); setJobLocation(e.target.value); }}
+        placeholder="City or ZIP, e.g. Dallas, TX"
+        autoComplete="postal-code"
+        enterKeyHint="done"
+        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-sono-blue"
+      />
+      <span className="block mt-1 text-[11px] text-slate-500">Your home screen and job alerts will show openings near here.</span>
+    </label>
   );
 }

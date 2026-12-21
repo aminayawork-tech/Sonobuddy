@@ -8,7 +8,7 @@ import { RecentlyViewed } from '@/components/home/WorkspaceSections';
 import WorkspaceSettings, { type WorkspaceSettingsMode } from '@/components/WorkspaceSettings';
 import { resetList, setSpecialties, type WorkspaceItem } from '@/lib/workspace';
 import MyList from '@/components/home/MyList';
-import { chooseTopics } from '@/lib/notify';
+import { chooseTopics, getJobLocation, getTopics } from '@/lib/notify';
 import type { PushTopic } from '@/lib/pushTopics';
 import PaywallModal from '@/components/PaywallModal';
 import SearchBar from '@/components/SearchBar';
@@ -69,17 +69,32 @@ export default function HomePage() {
   const [dayKind, setDayKind] = useState<'article' | 'job' | null>(null);
   const [hook, setHook] = useState<DailyHook | null>(null);
   const [featuredJob, setFeaturedJob] = useState<Job | null>(null);
+  // Openings near the city/ZIP the person gave for job alerts (empty = nationwide).
+  const [jobLoc, setJobLoc] = useState('');
+  const [nearbyCount, setNearbyCount] = useState(0);
   const [tipDate, setTipDate] = useState('');
 
   useEffect(() => {
     setTipDate(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
 
-    if (isJobDay()) {
+    // Someone who turned on job alerts with a location sees openings near
+    // them every day; everyone else gets a nationwide job on job days.
+    const loc = getJobLocation();
+    const t = getTopics();
+    const wantsJobs = !!loc && Array.isArray(t) && t.includes('jobs');
+    if (isJobDay() || wantsJobs) {
       setDayKind('job');
-      fetch('https://www.sonobuddy.com/api/jobs/')
+      const nationwide = () => fetch('https://www.sonobuddy.com/api/jobs/')
         .then((r) => (r.ok ? r.json() : null))
-        .then((jobs: Job[] | null) => { if (jobs && jobs[0]) setFeaturedJob(jobs[0]); })
-        .catch(() => { /* card just stays on its skeleton */ });
+        .then((jobs: Job[] | null) => { if (jobs && jobs[0]) setFeaturedJob(jobs[0]); });
+      if (!loc) { nationwide().catch(() => { /* card stays on its skeleton */ }); return; }
+      fetch(`https://www.sonobuddy.com/api/jobs/?location=${encodeURIComponent(loc)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((jobs: Job[] | null) => {
+          if (jobs && jobs.length) { setJobLoc(loc); setNearbyCount(jobs.length); setFeaturedJob(jobs[0]); }
+          else return nationwide();
+        })
+        .catch(() => nationwide().catch(() => {}));
       return;
     }
 
@@ -292,7 +307,7 @@ export default function HomePage() {
           {/* Header row */}
           <div className="flex items-center justify-between px-5 pt-5 mb-3">
             <span className="text-[11px] font-bold text-[#0EA5E9] uppercase tracking-widest">
-              {dayKind === 'job' ? "Today's Opening" : "Today's Insight"}
+              {dayKind === 'job' ? (jobLoc ? `Openings near ${jobLoc}` : "Today's Opening") : "Today's Insight"}
             </span>
             <span className="text-[11px] text-slate-400 font-medium">{tipDate}</span>
           </div>
@@ -315,13 +330,23 @@ export default function HomePage() {
                 <p className="px-5 mt-2 text-[13px] text-slate-400 leading-relaxed line-clamp-2">
                   {featuredJob.description}
                 </p>
-                <button
-                  onClick={() => router.push(`/jobs?id=${encodeURIComponent(featuredJob.id)}`)}
-                  className="mx-5 mt-4 mb-5 flex items-center gap-1.5 text-[13px] font-semibold text-[#0EA5E9] active:opacity-70 transition-opacity"
-                >
-                  View job details
-                  <span className="text-[16px] leading-none">→</span>
-                </button>
+                <div className="mx-5 mt-4 mb-5 flex items-center justify-between gap-3">
+                  <button
+                    onClick={() => router.push(`/jobs?id=${encodeURIComponent(featuredJob.id)}${jobLoc ? `&q=${encodeURIComponent(jobLoc)}` : ''}`)}
+                    className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0EA5E9] active:opacity-70 transition-opacity"
+                  >
+                    View job details
+                    <span className="text-[16px] leading-none">→</span>
+                  </button>
+                  {jobLoc && nearbyCount > 1 && (
+                    <button
+                      onClick={() => router.push(`/jobs?q=${encodeURIComponent(jobLoc)}`)}
+                      className="text-[13px] font-semibold text-slate-300 active:opacity-70"
+                    >
+                      See all {nearbyCount}
+                    </button>
+                  )}
+                </div>
               </>
             )
           ) : !hook ? (
