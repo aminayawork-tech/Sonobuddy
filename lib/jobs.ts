@@ -259,6 +259,9 @@ async function jsearchRequest(key: string, params: URLSearchParams): Promise<{ r
     const res = await fetch(`https://jsearch.p.rapidapi.com${path}?${params}`, {
       headers: { 'X-RapidAPI-Key': key, 'X-RapidAPI-Host': 'jsearch.p.rapidapi.com' },
       cache: 'no-store',
+      // Some ZIP-code searches took ~50s, past the server's time limit, so the
+      // whole request failed and the app fell back to a nationwide job.
+      signal: AbortSignal.timeout(9000),
     });
     last = { res, path };
     if (res.status !== 404) break;

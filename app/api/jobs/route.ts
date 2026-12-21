@@ -4,6 +4,9 @@ import { getJobs, probeJSearch, withFeaturedFirst } from '@/lib/jobs';
 // Reads from Redis cache / calls a live third-party API depending on cache
 // age — must never be frozen at build time.
 export const dynamic = 'force-dynamic';
+// Uncached city/ZIP lookups can take several seconds; each provider call is
+// capped at 9s (lib/jobs.ts), so this leaves room for both.
+export const maxDuration = 30;
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);

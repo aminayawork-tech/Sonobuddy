@@ -72,6 +72,8 @@ export default function HomePage() {
   // Openings near the city/ZIP the person gave for job alerts (empty = nationwide).
   const [jobLoc, setJobLoc] = useState('');
   const [nearbyCount, setNearbyCount] = useState(0);
+  // Nothing found near their place: say so, and show a nationwide job instead.
+  const [noneNear, setNoneNear] = useState(false);
   const [tipDate, setTipDate] = useState('');
 
   useEffect(() => {
@@ -88,13 +90,17 @@ export default function HomePage() {
         .then((r) => (r.ok ? r.json() : null))
         .then((jobs: Job[] | null) => { if (jobs && jobs[0]) setFeaturedJob(jobs[0]); });
       if (!loc) { nationwide().catch(() => { /* card stays on its skeleton */ }); return; }
-      fetch(`https://www.sonobuddy.com/api/jobs/?location=${encodeURIComponent(loc)}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((jobs: Job[] | null) => {
-          if (jobs && jobs.length) { setJobLoc(loc); setNearbyCount(jobs.length); setFeaturedJob(jobs[0]); }
-          else return nationwide();
+      // Show the place right away; a first-time lookup can take a few seconds.
+      setJobLoc(loc);
+      const near = () => fetch(`https://www.sonobuddy.com/api/jobs/?location=${encodeURIComponent(loc)}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+      // One retry: the first try warms the server's cache for this place.
+      near().catch(() => new Promise((res) => setTimeout(res, 1500)).then(near))
+        .then((jobs: Job[]) => {
+          if (Array.isArray(jobs) && jobs.length) { setNearbyCount(jobs.length); setFeaturedJob(jobs[0]); }
+          else { setNoneNear(true); return nationwide(); }
         })
-        .catch(() => nationwide().catch(() => {}));
+        .catch(() => { setNoneNear(true); return nationwide().catch(() => {}); });
       return;
     }
 
@@ -307,7 +313,7 @@ export default function HomePage() {
           {/* Header row */}
           <div className="flex items-center justify-between px-5 pt-5 mb-3">
             <span className="text-[11px] font-bold text-[#0EA5E9] uppercase tracking-widest">
-              {dayKind === 'job' ? (jobLoc ? `Openings near ${jobLoc}` : "Today's Opening") : "Today's Insight"}
+              {dayKind === 'job' ? (jobLoc && !noneNear ? `Openings near ${jobLoc}` : "Today's Opening") : "Today's Insight"}
             </span>
             <span className="text-[11px] text-slate-400 font-medium">{tipDate}</span>
           </div>
@@ -321,6 +327,9 @@ export default function HomePage() {
               </div>
             ) : (
               <>
+                {noneNear && jobLoc && (
+                  <p className="px-5 -mt-1 mb-2 text-[12px] text-slate-400">No new openings near {jobLoc} right now. Here&apos;s one nationwide.</p>
+                )}
                 <h2 className="px-5 text-[17px] font-black text-white leading-snug tracking-tight mb-2">
                   {featuredJob.title}
                 </h2>
@@ -332,7 +341,7 @@ export default function HomePage() {
                 </p>
                 <div className="mx-5 mt-4 mb-5 flex items-center justify-between gap-3">
                   <button
-                    onClick={() => router.push(`/jobs?id=${encodeURIComponent(featuredJob.id)}${jobLoc ? `&q=${encodeURIComponent(jobLoc)}` : ''}`)}
+                    onClick={() => router.push(`/jobs?id=${encodeURIComponent(featuredJob.id)}${jobLoc && !noneNear ? `&q=${encodeURIComponent(jobLoc)}` : ''}`)}
                     className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0EA5E9] active:opacity-70 transition-opacity"
                   >
                     View job details
