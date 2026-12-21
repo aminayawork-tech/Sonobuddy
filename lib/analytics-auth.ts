@@ -36,9 +36,10 @@ export async function authorize(
   expected: string
 ): Promise<AuthResult> {
   const failKey = `authfail:${clientIp(req)}`;
+  let failures = 0;
 
   try {
-    const failures = Number(await redisCommand(cfg, ['GET', failKey])) || 0;
+    failures = Number(await redisCommand(cfg, ['GET', failKey])) || 0;
     if (failures >= MAX_FAILURES) {
       return { ok: false, status: 429, error: 'Too many attempts. Try again later.' };
     }
@@ -61,6 +62,9 @@ export async function authorize(
     return { ok: false, status: 401, error: 'Unauthorized' };
   }
 
-  try { await redisCommand(cfg, ['DEL', failKey]); } catch { /* best effort */ }
+  // Only clear the counter when there is one: saves a command on every dashboard load.
+  if (failures > 0) {
+    try { await redisCommand(cfg, ['DEL', failKey]); } catch { /* best effort */ }
+  }
   return { ok: true };
 }
