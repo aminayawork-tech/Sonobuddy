@@ -6,6 +6,8 @@ export interface PlannedMedia {
   /** Site path (e.g. /social/chat-01.png) or absolute URL Buffer can download. */
   url: string;
   type: 'image' | 'video';
+  /** A wide (16:9) video: posts to YouTube only, as a regular video instead of a Short. */
+  wide?: boolean;
 }
 
 /** Result of sending this post to one Buffer channel. */

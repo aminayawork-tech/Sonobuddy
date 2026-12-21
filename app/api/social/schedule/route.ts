@@ -29,12 +29,18 @@ export async function POST(req: NextRequest) {
 
   const settings = await getSettings(g.cfg);
   const wanted = post.channels.length ? post.channels : settings.defaultChannels;
-  if (!wanted.length) return NextResponse.json({ error: 'Choose at least one account to post to' }, { status: 400, headers: noStore });
+  // Wide (16:9) videos are YouTube videos: they go to YouTube only, whatever the defaults are.
+  const wide = post.media.some((m) => m.wide);
+  if (!wanted.length && !wide) return NextResponse.json({ error: 'Choose at least one account to post to' }, { status: 400, headers: noStore });
 
   const results = { ...(post.buffer ?? {}) };
   try {
     const org = await getOrganizationId();
-    const channels = (await getChannels(org)).filter((c) => wanted.includes(c.id));
+    const all = await getChannels(org);
+    const channels = wide
+      ? all.filter((c) => c.service === 'youtube' && (!post.channels.length || post.channels.includes(c.id)))
+      : all.filter((c) => wanted.includes(c.id));
+    if (!channels.length) return NextResponse.json({ error: wide ? 'Connect a YouTube channel in Buffer to post this video' : 'Choose at least one account to post to' }, { status: 400, headers: noStore });
     // Skip accounts this exact post is already scheduled on, so a retry never double-posts.
     const todo = channels.filter((c) => !(results[c.id]?.ok));
     if (todo.length) {
