@@ -27,6 +27,7 @@ const RECENT_MAX = 12;
 const SPECIALTY_KEY = 'sb_specialties';
 const LIST_KEY = 'sb_my_list';
 const REMOVED_KEY = 'sb_my_list_removed';
+const ADDED_KEY = 'sb_my_list_added';
 
 /* ── Item lookup ─────────────────────────────────────────────────────────── */
 
@@ -56,7 +57,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => {
   listeners.add(l);
-  const onStorage = (e: StorageEvent) => { if (!e.key || [QUICK_KEY, RECENT_KEY, SPECIALTY_KEY, 'sb_home_expanded', LIST_KEY, REMOVED_KEY].includes(e.key)) l(); };
+  const onStorage = (e: StorageEvent) => { if (!e.key || [QUICK_KEY, RECENT_KEY, SPECIALTY_KEY, 'sb_home_expanded', LIST_KEY, REMOVED_KEY, ADDED_KEY].includes(e.key)) l(); };
   window.addEventListener('storage', onStorage);
   return () => { listeners.delete(l); window.removeEventListener('storage', onStorage); };
 };
@@ -204,16 +205,26 @@ export function defaultList(picked: Specialty[]): WorkspaceItem[] {
 /** The old Quick Access defaults: not a real choice, so not carried over. */
 const OLD_DEFAULT_QUICK = ['carotid-duplex', 'dvt-lower', 'ue-arterial', 'echo-tte', 'pelvic-us', 'thyroid-ultrasound', 'calc-abi', 'calc-carotid-stenosis'];
 
-function initialList(): WorkspaceItem[] {
-  const picked = getSpecialties();
+/** Old Quick Access picks someone chose themselves (not the untouched defaults). */
+function carriedQuick(): WorkspaceItem[] {
   const quick = (getQuick() ?? []).filter((q) => q && q.id && q.href);
-  const custom = quick.length && !(quick.length === OLD_DEFAULT_QUICK.length && quick.every((q, i) => q.id === OLD_DEFAULT_QUICK[i]));
-  const base = defaultList(picked);
-  const carried = custom ? quick : [];
+  const untouched = quick.length === OLD_DEFAULT_QUICK.length && quick.every((q, i) => q.id === OLD_DEFAULT_QUICK[i]);
+  return untouched ? [] : quick;
+}
+
+function initialList(): WorkspaceItem[] {
+  const carried = carriedQuick();
+  const base = defaultList(getSpecialties());
   return [...carried, ...base.filter((b) => !carried.some((c) => c.id === b.id))];
 }
 
 const removedIds = () => read<string[]>(REMOVED_KEY, EMPTY);
+/** Items the person added themselves (Add, the star, or old Quick Access picks): kept when specialties change. */
+const addedIds = (): string[] => {
+  const stored = read<string[] | null>(ADDED_KEY, null);
+  return stored ?? carriedQuick().map((q) => q.id);
+};
+const setAdded = (ids: string[]) => write(ADDED_KEY, Array.from(new Set(ids)));
 
 export function getMyList(): WorkspaceItem[] {
   const stored = read<WorkspaceItem[] | null>(LIST_KEY, null);
@@ -231,12 +242,16 @@ function listSnapshot(): WorkspaceItem[] {
 export const useMyList = () => useSyncExternalStore(subscribe, listSnapshot, () => EMPTY as WorkspaceItem[]);
 
 export function removeFromList(id: string) {
+  const added = addedIds();
   setMyList(getMyList().filter((i) => i.id !== id));
+  setAdded(added.filter((x) => x !== id));
   write(REMOVED_KEY, Array.from(new Set([...removedIds(), id])));
 }
 export function addToList(item: WorkspaceItem, where: 'top' | 'bottom' = 'top') {
+  const added = addedIds();
   const list = getMyList().filter((i) => i.id !== item.id);
   setMyList(where === 'top' ? [item, ...list] : [...list, item]);
+  setAdded([...added, item.id]);
   write(REMOVED_KEY, removedIds().filter((x) => x !== item.id));
 }
 export function moveInList(id: string, dir: -1 | 1) {
@@ -247,16 +262,33 @@ export function moveInList(id: string, dir: -1 | 1) {
   [list[i], list[j]] = [list[j], list[i]];
   setMyList(list);
 }
+/** Back to the default list for the chosen specialties (drops additions and removals). */
 export function resetList() {
   write(REMOVED_KEY, []);
+  setAdded([]);
   setMyList(defaultList(getSpecialties()));
 }
-/** After specialties change: add the new ones' items at the bottom, keeping the person's order and removals. */
+/** Empty the list. Specialty items stay hidden until Reset or a specialty change adds new ones. */
+export function clearList() {
+  write(REMOVED_KEY, Array.from(new Set([...removedIds(), ...getMyList().map((i) => i.id)])));
+  setAdded([]);
+  setMyList([]);
+}
+/**
+ * After specialties change: keep the person's own additions and their order,
+ * drop items that only came from a specialty they deselected, and add the new
+ * specialty's items at the bottom (minus anything they removed before).
+ */
 export function syncListWithSpecialties() {
   const list = getMyList();
+  const added = new Set(addedIds());
   const removed = new Set(removedIds());
-  const extra = defaultList(getSpecialties()).filter((d) => !removed.has(d.id) && !list.some((l) => l.id === d.id));
-  setMyList([...list, ...extra]);
+  const defaults = defaultList(getSpecialties()).filter((d) => !removed.has(d.id));
+  const inDefaults = new Set(defaults.map((d) => d.id));
+  const kept = list.filter((i) => added.has(i.id) || inDefaults.has(i.id));
+  const extra = defaults.filter((d) => !kept.some((k) => k.id === d.id));
+  setAdded(Array.from(added));
+  setMyList([...kept, ...extra]);
 }
 
 export const isPinned = (id: string) => getMyList().some((i) => i.id === id);

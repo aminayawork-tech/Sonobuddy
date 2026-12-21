@@ -3,9 +3,9 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
-import { ArrowDown, ArrowUp, Calculator, Check, ClipboardList, Lock, Microscope, Minus, Pencil, Plus, RotateCcw, Ruler, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calculator, Check, ClipboardList, Lock, Microscope, Minus, Pencil, Plus, RotateCcw, Ruler, Search, Trash2, X } from 'lucide-react';
 import {
-  addToList, allItems, moveInList, removeFromList, resetList, useExpanded, useMyList, useSpecialties, type WorkspaceItem,
+  addToList, allItems, clearList, moveInList, removeFromList, resetList, useExpanded, useMyList, useSpecialties, type WorkspaceItem,
 } from '@/lib/workspace';
 import { SPECIALTIES } from '@/components/onboarding/OnboardingV2';
 import { recordEvent } from '@/lib/tap-tracking';
@@ -36,6 +36,7 @@ export default function MyList({ isLocked, onLocked, onPickSpecialty }: {
   const [open, setOpen] = useExpanded('specialty');
   const [edit, setEdit] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [confirming, setConfirming] = useState<'reset' | 'clear' | null>(null);
   const names = SPECIALTIES.filter((s) => picked.includes(s.id)).map((s) => s.label).join(' · ');
   const shown = edit || open ? list : list.slice(0, VISIBLE);
 
@@ -47,7 +48,7 @@ export default function MyList({ isLocked, onLocked, onPickSpecialty }: {
           {edit && (
             <button onClick={() => { recordEvent('home:list-add'); setAdding(true); }} className="flex items-center gap-1 text-[12px] font-semibold text-sono-blue"><Plus size={14} /> Add</button>
           )}
-          <button onClick={() => { if (!edit) recordEvent('home:list-edit'); setEdit(!edit); }} className="flex items-center gap-1 text-[12px] font-semibold text-sono-blue">
+          <button onClick={() => { if (!edit) recordEvent('home:list-edit'); setEdit(!edit); setConfirming(null); }} className="flex items-center gap-1 text-[12px] font-semibold text-sono-blue">
             {edit ? <><Check size={14} /> Done</> : <><Pencil size={13} /> Edit</>}
           </button>
         </div>
@@ -60,7 +61,7 @@ export default function MyList({ isLocked, onLocked, onPickSpecialty }: {
         </div>
 
         {list.length === 0 ? (
-          <p className="py-4 text-[13px] text-slate-500">Your list is empty. Tap Edit, then Add, or star any page to pin it here.</p>
+          <p className="py-4 text-[13px] text-slate-500">Your list is empty. Tap Edit, then Add, star any page to add it here, or Reset to bring back your specialty&apos;s items.</p>
         ) : (
           <div className="divide-y divide-slate-100">
             {shown.map((item, i) => {
@@ -107,8 +108,20 @@ export default function MyList({ isLocked, onLocked, onPickSpecialty }: {
         {edit ? (
           <div className="flex items-center justify-between border-t border-slate-100 py-2.5">
             <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-sono-blue"><Plus size={14} /> Add anything</button>
-            <button onClick={() => { if (confirm('Reset your list to the default for your specialty?')) resetList(); }}
-              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400"><RotateCcw size={13} /> Reset</button>
+            {/* In-app confirm: the iPhone app's web view doesn't show browser confirm() dialogs. */}
+            {confirming ? (
+              <span className="inline-flex items-center gap-2">
+                <span className="text-[12px] text-slate-500">{confirming === 'reset' ? 'Reset to default?' : 'Clear the list?'}</span>
+                <button onClick={() => { if (confirming === 'reset') resetList(); else clearList(); recordEvent(`home:list-${confirming}`); setConfirming(null); }}
+                  className="rounded-full bg-red-500 text-white text-[12px] font-semibold px-3 py-1">Yes</button>
+                <button onClick={() => setConfirming(null)} className="text-[12px] font-semibold text-slate-500 px-1">No</button>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-4">
+                <button onClick={() => setConfirming('clear')} className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400"><Trash2 size={13} /> Clear</button>
+                <button onClick={() => setConfirming('reset')} className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400"><RotateCcw size={13} /> Reset</button>
+              </span>
+            )}
           </div>
         ) : list.length > VISIBLE && (
           <button onClick={() => { if (!open) recordEvent('home:list-show-all'); setOpen(!open); }}
