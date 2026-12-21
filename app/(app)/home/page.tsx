@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback } from 'react';
 import { Screen5 } from '@/components/Onboarding';
 import OnboardingV2 from '@/components/onboarding/OnboardingV2';
-import WorkspaceSections from '@/components/home/WorkspaceSections';
+import { MySpecialty, RecentlyViewed } from '@/components/home/WorkspaceSections';
 import WorkspaceSettings, { type WorkspaceSettingsMode } from '@/components/WorkspaceSettings';
-import { setQuick, setSpecialties } from '@/lib/workspace';
+import { setQuick, setSpecialties, useExpanded } from '@/lib/workspace';
 import { chooseTopics } from '@/lib/notify';
 import type { PushTopic } from '@/lib/pushTopics';
 import PaywallModal from '@/components/PaywallModal';
@@ -121,7 +121,9 @@ const DEFAULT_QUICK_ITEMS: QuickAccessItem[] = [
 ];
 
 const LS_KEY = 'sonobuddy-quick-access';
-const MAX_ITEMS = 8;
+// No practical cap: people add as many as they like; the home screen shows the first row.
+const MAX_ITEMS = 30;
+const QUICK_VISIBLE = 3;
 
 // ── Picker data ───────────────────────────────────────────────────────────────
 
@@ -144,17 +146,6 @@ const ALL_PICKER_ENTRIES: PickerEntry[] = [
     type: 'calculator' as const,
     category: c.category,
   })),
-];
-
-// ── Category tiles ────────────────────────────────────────────────────────────
-
-type CategoryTile = { label: string; href: string; Icon: LucideIcon; desc: string; iconBg: string };
-
-const CATEGORY_TILES: CategoryTile[] = [
-  { label: 'Measurements', href: '/measurements', Icon: Ruler,         desc: '20+ normal value tables — vascular, OB, thyroid, cardiac', iconBg: 'from-sky-400 to-blue-600 shadow-blue-500/30'      },
-  { label: 'Protocols',    href: '/protocols',    Icon: ClipboardList, desc: 'Step-by-step exam guides with key images & checklists',    iconBg: 'from-emerald-400 to-green-600 shadow-green-500/30' },
-  { label: 'Calculators',  href: '/calculators',  Icon: Calculator,    desc: 'ABI, RI, gestational age, EDD, thyroid volume & more',      iconBg: 'from-violet-400 to-purple-600 shadow-purple-500/30' },
-  { label: 'Pathologies',  href: '/pathologies',  Icon: Microscope,    desc: '50+ conditions with red flags & reporting tips',            iconBg: 'from-rose-400 to-red-600 shadow-red-500/30'        },
 ];
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -217,6 +208,7 @@ export default function HomePage() {
   // Quick Access state
   const [quickItems, setQuickItems] = useState<QuickAccessItem[]>(DEFAULT_QUICK_ITEMS);
   const [editMode, setEditMode] = useState(false);
+  const [showAllQuick, setShowAllQuick] = useExpanded('quick');
   const [showPicker, setShowPicker] = useState(false);
   const [pickerQuery, setPickerQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -432,33 +424,22 @@ export default function HomePage() {
         </button>
       </div>
 
-      {/* Category Tiles */}
-      <div className="px-5 mb-7">
-        <p className="text-[11px] font-bold text-sono-muted uppercase tracking-widest mb-3">Browse</p>
-        <div className="flex flex-col gap-2.5">
-          {CATEGORY_TILES.map((tile) => (
-            <button
-              key={tile.href}
-              onClick={() => router.push(tile.href)}
-              className="card card-press px-4 py-3.5 flex items-center gap-4 text-left"
-            >
-              <div className={`bg-gradient-to-br ${tile.iconBg} w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-md ring-1 ring-inset ring-white/20`}>
-                <tile.Icon size={17} className="text-white" strokeWidth={2} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[14px] font-bold text-slate-900">{tile.label}</p>
-                <p className="text-[11px] text-slate-400 leading-snug">{tile.desc}</p>
-              </div>
-              <ChevronRight size={16} className="text-slate-300 shrink-0" strokeWidth={2} />
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* My specialty (replaces the old Browse list: the bottom bar links to each section) */}
+      <MySpecialty onEdit={() => setSettings('specialties')} />
 
       {/* Quick Access */}
       <div className="px-5 mb-7">
         <div className="flex items-center justify-between mb-3">
           <p className="text-[11px] font-bold text-sono-muted uppercase tracking-widest">Quick Access</p>
+          <div className="flex items-center gap-4">
+          {!editMode && (
+            <button
+              onClick={() => { recordEvent('home:qa-add'); setShowPicker(true); }}
+              className="flex items-center gap-1 text-[11px] font-semibold text-sono-blue"
+            >
+              <Plus size={13} /><span>Add</span>
+            </button>
+          )}
           <button
             onClick={() => setEditMode((v) => !v)}
             className="flex items-center gap-1 text-[11px] font-semibold text-sono-blue"
@@ -469,10 +450,11 @@ export default function HomePage() {
               <><Pencil size={13} /><span>Edit</span></>
             )}
           </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-3 lg:grid-cols-5 gap-2">
-          {quickItems.map((item) => {
+          {(showAllQuick || editMode ? quickItems : quickItems.slice(0, QUICK_VISIBLE)).map((item) => {
             const { Icon, iconBg, iconColor } = getStyle(item);
             const locked = !isPremium && !isItemFree(item);
             return (
@@ -481,6 +463,7 @@ export default function HomePage() {
                   onClick={() => {
                     if (editMode) return;
                     if (locked) { openPaywall('quick-access'); return; }
+                    recordEvent('home:qa-tap');
                     router.push(item.href);
                   }}
                   className="w-full card card-press rounded-2xl py-3 px-2 text-center"
@@ -507,26 +490,29 @@ export default function HomePage() {
             );
           })}
 
-          <button
-            onClick={() => {
-              if (!isPremium) { openPaywall('quick-access-edit'); return; }
-              if (!isFull) setShowPicker(true);
-              setEditMode(true);
-            }}
-            className="bg-white/50 border-2 border-dashed border-slate-300/70 rounded-2xl py-3 px-2 text-center card-press flex flex-col items-center justify-center gap-1"
-          >
-            <div className="bg-slate-100 w-9 h-9 rounded-xl flex items-center justify-center">
-              {isPremium
-                ? <Plus size={18} className="text-slate-400" strokeWidth={2} />
-                : <Lock size={16} className="text-slate-400" strokeWidth={2} />
-              }
-            </div>
-            <div className="text-[10px] text-slate-400 font-semibold leading-tight">{isFull ? 'Edit' : 'Add'}</div>
-          </button>
+          {(quickItems.length === 0 || editMode) && !isFull && (
+            <button
+              onClick={() => { recordEvent('home:qa-add'); setShowPicker(true); }}
+              className="bg-white/50 border-2 border-dashed border-slate-300/70 rounded-2xl py-3 px-2 text-center card-press flex flex-col items-center justify-center gap-1"
+            >
+              <div className="bg-slate-100 w-9 h-9 rounded-xl flex items-center justify-center">
+                <Plus size={18} className="text-slate-400" strokeWidth={2} />
+              </div>
+              <div className="text-[10px] text-slate-400 font-semibold leading-tight">Add</div>
+            </button>
+          )}
         </div>
+        {!editMode && quickItems.length > QUICK_VISIBLE && (
+          <button
+            onClick={() => { if (!showAllQuick) recordEvent('home:qa-show-all'); setShowAllQuick(!showAllQuick); }}
+            className="mt-2.5 w-full text-center text-[13px] font-semibold text-sono-blue py-1.5"
+          >
+            {showAllQuick ? 'Show less' : `Show all ${quickItems.length}`}
+          </button>
+        )}
       </div>
 
-      <WorkspaceSections onEdit={() => setSettings('specialties')} />
+      <RecentlyViewed />
 
       {settings && <WorkspaceSettings mode={settings} onClose={() => setSettings(null)} />}
 

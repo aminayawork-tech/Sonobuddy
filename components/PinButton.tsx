@@ -22,7 +22,7 @@ export default function PinButton({ type, id, className, label }: { type: ItemTy
     e.stopPropagation();
     const r = togglePin(item!, []);
     recordEvent(`pin:${r}:${type}`);
-    setMsg(r === 'pinned' ? 'Pinned to Quick Access' : r === 'unpinned' ? 'Removed from Quick Access' : 'Quick Access is full (8). Remove one on the home screen.');
+    setMsg(r === 'pinned' ? 'Pinned to Quick Access' : r === 'unpinned' ? 'Removed from Quick Access' : 'Quick Access is full. Remove one on the home screen.');
     force((n) => n + 1);
   }
 

@@ -21,7 +21,7 @@ export interface WorkspaceItem {
 }
 
 export const QUICK_KEY = 'sonobuddy-quick-access';
-export const QUICK_MAX = 8;
+export const QUICK_MAX = 30;
 const RECENT_KEY = 'sb_recent';
 const RECENT_MAX = 12;
 const SPECIALTY_KEY = 'sb_specialties';
@@ -54,7 +54,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => {
   listeners.add(l);
-  const onStorage = (e: StorageEvent) => { if (!e.key || [QUICK_KEY, RECENT_KEY, SPECIALTY_KEY].includes(e.key)) l(); };
+  const onStorage = (e: StorageEvent) => { if (!e.key || [QUICK_KEY, RECENT_KEY, SPECIALTY_KEY, 'sb_home_expanded'].includes(e.key)) l(); };
   window.addEventListener('storage', onStorage);
   return () => { listeners.delete(l); window.removeEventListener('storage', onStorage); };
 };
@@ -110,6 +110,17 @@ export function addRecent(item: WorkspaceItem | null) {
 export const clearRecent = () => write(RECENT_KEY, []);
 export const useRecent = () => useSyncExternalStore(subscribe, () => read<WorkspaceItem[]>(RECENT_KEY, EMPTY), () => EMPTY);
 
+/* ── Remembered expand/collapse choices on the home screen ──────────────── */
+
+const EXPAND_KEY = 'sb_home_expanded';
+const getExpanded = () => read<Record<string, boolean>>(EXPAND_KEY, {} as Record<string, boolean>);
+const NO_EXPAND: Record<string, boolean> = {};
+/** Whether a home section is expanded; the choice is kept on this device. */
+export function useExpanded(section: string): [boolean, (v: boolean) => void] {
+  const all = useSyncExternalStore(subscribe, getExpanded, () => NO_EXPAND);
+  return [!!all[section], (v: boolean) => write(EXPAND_KEY, { ...getExpanded(), [section]: v })];
+}
+
 /* ── Specialties ─────────────────────────────────────────────────────────── */
 
 export type Specialty = 'vascular' | 'echo' | 'ob' | 'abdomen' | 'thyroid' | 'msk' | 'smallparts' | 'student';
@@ -147,11 +158,14 @@ export function quickItemsFor(picked: Specialty[]): WorkspaceItem[] {
 export function specialtyItems(picked: Specialty[]): WorkspaceItem[] {
   const out: WorkspaceItem[] = [];
   const add = (i: WorkspaceItem | null) => { if (i && !out.some((o) => o.id === i.id)) out.push(i); };
-  for (const s of picked) {
+  // Round-robin across specialties so the first few rows cover each one.
+  const lists = picked.map((s) => {
     const c = SPECIALTY_CONTENT[s];
-    c.measurements.slice(0, 2).forEach((id) => add(itemFor('measurement', id)));
-    c.protocols.slice(0, 1).forEach((id) => add(itemFor('protocol', id)));
-    c.pathologies.slice(0, 2).forEach((id) => add(itemFor('pathology', id)));
-  }
-  return out.slice(0, 10);
+    return [
+      itemFor('measurement', c.measurements[0]), itemFor('protocol', c.protocols[0]), itemFor('pathology', c.pathologies[0]),
+      itemFor('measurement', c.measurements[1]), itemFor('pathology', c.pathologies[1]),
+    ];
+  });
+  for (let i = 0; i < 5; i++) lists.forEach((l) => add(l[i] ?? null));
+  return out.slice(0, 12);
 }
