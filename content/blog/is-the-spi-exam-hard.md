@@ -98,7 +98,7 @@ The fastest way to make the SPI feel easier is to see its question style so ofte
 - **Study Mode** by category for Doppler and image optimization drills, and **Quick 10** (about 5 minutes) for spare moments.
 - **Progress per registry**: accuracy, streak and weak categories, which maps straight onto the readiness check above.
 
-Start with **one free Quick 10 a day**. Pro Lifetime is $49.99 one-time and covers all 9 registries, including the specialty exam you'll pair with the SPI. Use it on iPhone, Android or the web.
+Start with **one free Quick 10 a day**. Pro is $39.99 a year, or $79.99 one-time for Pro Lifetime, and covers all 9 registries, including the specialty exam you'll pair with the SPI. Use it on iPhone, Android or the web.
 
 **[Start free](/prep)** and find out where you stand today.
 

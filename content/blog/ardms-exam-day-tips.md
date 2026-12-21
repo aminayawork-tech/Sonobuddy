@@ -106,7 +106,7 @@ The best way to make exam day feel familiar is to rehearse it. Registry Prep inc
 
 Every question comes with a **detailed explanation and a hint**, and your progress screen tracks accuracy, streaks and weak categories across all **9 registries**: SPI, Vascular (RVT), Abdomen, OB/GYN, Adult Echo, Breast, Pediatric, Fetal Echo and MSK. That makes it easy to build your final-week review around what you actually need, on iPhone, Android or the web.
 
-**[Start free](/prep)** with one Quick 10 a day, or unlock every mock exam with **Registry Prep Pro**: **$49.99 one-time** for Pro Lifetime.
+**[Start free](/prep)** with one Quick 10 a day, or unlock every mock exam with **Registry Prep Pro**: **$39.99 a year**, or **$79.99 one-time** for Pro Lifetime.
 
 Still in the early stages? Start with our guide on [how to pass the ARDMS SPI exam on your first try](/blog/how-to-pass-ardms-spi-exam-first-try).
 

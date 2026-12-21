@@ -136,7 +136,7 @@ Registry Prep has **340 OB/GYN practice questions**, each with a **detailed expl
 - The **OB/GYN flashcard study guide** helps with fast recall of values and anatomy.
 - **Progress tracking** shows accuracy, streak and weak categories, and the **exam-date countdown** keeps the 8 weeks on schedule.
 
-**Pro includes every registry**, all 9 in one plan. That means your OB/GYN prep and your **370+ SPI questions** with **3 full-length SPI mocks** come together, plus Abdomen if you're also working toward that specialty (see our [ARDMS abdomen exam content breakdown](/blog/ardms-abdomen-exam-content-breakdown)). Pro Lifetime is $49.99 one-time. Study on iPhone, Android or the web, with progress synced to your account.
+**Pro includes every registry**, all 9 in one plan. That means your OB/GYN prep and your **370+ SPI questions** with **3 full-length SPI mocks** come together, plus Abdomen if you're also working toward that specialty (see our [ARDMS abdomen exam content breakdown](/blog/ardms-abdomen-exam-content-breakdown)). Pro is $39.99 a year, or $79.99 one-time for Pro Lifetime. Study on iPhone, Android or the web, with progress synced to your account.
 
 **[Download SonoBuddy Registry Prep](/prep)** and start with a free Quick 10 today.
 

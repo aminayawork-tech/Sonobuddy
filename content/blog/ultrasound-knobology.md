@@ -158,7 +158,7 @@ The SPI describes an image and offers four knobs that all do something. Practice
 
 Registry Prep has **370+ SPI practice questions**, each with a **detailed explanation and a hint**. Use **Study Mode** to drill image optimization by category, and the **24-question SPI Artifact Drill** to connect knobs to the artifacts they cause or remove. When you're ready, take one of the **3 full-length SPI mocks** (110 questions, 2 hours).
 
-Try one free **Quick 10** a day, or go Pro for all 9 registries for $49.99 one-time with Pro Lifetime. **[Download SonoBuddy Registry Prep](/prep)** and test your knobology today.
+Try one free **Quick 10** a day, or go Pro for all 9 registries: $39.99 a year, or $79.99 one-time for Pro Lifetime. **[Download SonoBuddy Registry Prep](/prep)** and test your knobology today.
 
 Want to check yourself first? Try our [12 free SPI practice questions](/blog/free-spi-practice-questions). For the physics behind these controls, see [SPI exam formulas](/blog/spi-exam-formulas) and [ultrasound artifacts on the SPI exam](/blog/ultrasound-artifacts-spi-exam).
 
