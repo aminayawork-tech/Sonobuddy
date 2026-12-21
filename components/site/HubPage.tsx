@@ -108,10 +108,10 @@ export default function HubPage({ posts }: { posts: HubPost[] }) {
             <p className="text-sky-500 text-sm font-semibold uppercase tracking-widest mb-3">New in SonoBuddy</p>
             <h2 className="text-3xl sm:text-4xl font-black tracking-tight mb-4">See how every image should look.</h2>
             <p className="text-gray-500 leading-relaxed mb-4">
-              Every key image in 20 exam protocols now has a labeled guide: what must be on screen, the settings, where to measure and the mistakes to avoid.
+              Every key image in every exam protocol now has a labeled guide: what must be on screen, the settings, where to measure and the mistakes to avoid.
             </p>
             <p className="text-gray-500 leading-relaxed mb-8">
-              And the Knobology Trainer lets you practice depth, gain, TGC, spectral and color Doppler, calipers and more on a simulated machine: 14 hands-on lessons.
+              And the Knobology Trainer lets you practice depth, gain, TGC, spectral and color Doppler, calipers and more in hands-on lessons on a simulated machine.
             </p>
             <StoreBadges app={reference} />
           </div>

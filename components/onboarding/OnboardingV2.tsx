@@ -309,6 +309,8 @@ export function JobLocationField() {
         value={loc}
         onChange={(e) => { setLoc(e.target.value); setJobLocation(e.target.value); }}
         placeholder="City or ZIP, e.g. Dallas, TX"
+        // Ask the server once typing stops, so the home card is instant later.
+        onBlur={(e) => { const v = e.target.value.trim(); if (v) void fetch(`https://www.sonobuddy.com/api/jobs/?location=${encodeURIComponent(v)}`).catch(() => {}); }}
         autoComplete="postal-code"
         enterKeyHint="done"
         className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-sono-blue"

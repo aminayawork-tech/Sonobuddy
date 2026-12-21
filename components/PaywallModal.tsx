@@ -25,11 +25,11 @@ interface Props {
 }
 
 const FEATURES = [
-  { label: 'All measurement reference tables', sub: '60+ tables: vascular, OB, thyroid, cardiac, abdominal & more', value: 49, Icon: Ruler, tile: TILE.measurements },
+  { label: 'All measurement reference tables', sub: 'Vascular, OB, thyroid, cardiac, abdominal & more', value: 49, Icon: Ruler, tile: TILE.measurements },
   { label: 'All exam protocols',               sub: 'Step-by-step guides with key images & checklists', value: 39, Icon: ClipboardList, tile: TILE.protocols },
-  { label: 'Knobology Trainer: 14 lessons',    sub: 'Practice depth, gain, TGC, calipers & Doppler on a simulated machine', value: 29, Icon: SlidersHorizontal, tile: TILE.protocols },
+  { label: 'Knobology Trainer',                sub: 'Hands-on lessons: depth, gain, TGC, calipers & Doppler on a simulated machine', value: 29, Icon: SlidersHorizontal, tile: TILE.protocols },
   { label: 'All clinical calculators',         sub: 'ABI, RI, gestational age, EDD, thyroid volume & more', value: 29, Icon: Calculator, tile: TILE.calculators },
-  { label: 'Full pathology library',           sub: '50+ conditions with red flags & reporting tips', value: 39, Icon: Microscope, tile: TILE.pathologies },
+  { label: 'Full pathology library',           sub: 'Conditions with red flags & reporting tips', value: 39, Icon: Microscope, tile: TILE.pathologies },
   { label: 'Full sonography job board',        sub: 'Apply to openings updated regularly, any location', value: 19, Icon: Briefcase, tile: TILE.jobs },
 ];
 
