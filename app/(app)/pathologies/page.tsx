@@ -2,6 +2,8 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { Microscope } from 'lucide-react';
+import PinButton from '@/components/PinButton';
+import { addRecent, itemFor } from '@/lib/workspace';
 import ProBadge from '@/components/ProBadge';
 import Image from 'next/image';
 import { pathologies, searchPathologies, type PathologyCategory, type PathologyImage } from '@/data/pathologies';
@@ -43,6 +45,7 @@ export default function PathologiesPage() {
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<Category>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  useEffect(() => { if (expandedId) addRecent(itemFor('pathology', expandedId)); }, [expandedId]);
   const [lightbox, setLightbox] = useState<PathologyImage | null>(null);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const headerRef = useRef<HTMLDivElement>(null);
@@ -233,6 +236,7 @@ export default function PathologiesPage() {
                   {/* Sources */}
                   <div className="px-4 py-3 border-t border-slate-100">
                     <SourceList kind="pathology" id={p.id} category={p.category} name={p.name} />
+                    <PinButton type="pathology" id={p.id} label className="mt-3" />
                   </div>
 
                   {/* Images */}

@@ -11,6 +11,7 @@ import { TILE, TILE_BASE } from '@/lib/tiles';
 import { useGiftAvailable } from '@/lib/proGift';
 import { FLASH_SALE_ACTIVE, getPurchasing, usePurchasing } from '@/hooks/usePremium';
 import ExitOffer from '@/components/ExitOffer';
+import { useWorksOffline } from '@/lib/offline';
 
 interface Props {
   onClose: () => void;
@@ -57,6 +58,7 @@ export default function PaywallModal({
 }: Props) {
   const [screen, setScreen] = useState<Screen>('main');
   const sale = useSale();
+  const offline = useWorksOffline();
   // Pro perk line (1 month of SonoBuddy AI Pro), only in the apps while codes remain.
   const giftOffered = useGiftAvailable();
   // Whether THIS visit is allowed to show the offer — decided once at mount
@@ -236,7 +238,7 @@ export default function PaywallModal({
               {purchasing === 'purchase' ? <><Spinner /> Opening {storeName}…</> : 'Unlock Full Access'}
             </button>
             <p className="text-center text-slate-400 text-[11px] mt-2 mb-1">
-              One-time purchase · No subscription · Offline access
+              One-time purchase · No subscription{offline ? ' · Offline access' : ''}
             </p>
             <button
               onClick={handleRestore}
@@ -321,7 +323,7 @@ export default function PaywallModal({
               {purchasing === 'purchase' ? <><Spinner /> Opening {storeName}…</> : <>Unlock Full Access · {sale.price}</>}
             </button>
             <p className="text-center text-slate-400 text-[11px] mt-2 mb-1">
-              One-time purchase · No subscription · Offline access
+              One-time purchase · No subscription{offline ? ' · Offline access' : ''}
             </p>
             <button
               onClick={() => reallyClose('discount')}

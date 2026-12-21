@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Bell, BellOff, X } from 'lucide-react';
+import { getTopics } from '@/lib/notify';
 
 const LS_DISMISSED = 'sonobuddy-notif-dismissed';
 const LS_SUBSCRIBED = 'sonobuddy-notif-subscribed';
@@ -17,6 +18,8 @@ export default function NotificationPrompt() {
     if (navigator.userAgent.includes('SonoBuddyApp/iOS') || navigator.userAgent.includes('SonoBuddyApp/Android')) return;
     if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
     if (localStorage.getItem(LS_DISMISSED)) return;
+    // Chose notification topics in onboarding or the menu: no extra prompt.
+    if (getTopics() !== null && Notification.permission !== 'granted') return;
     if (localStorage.getItem(LS_SUBSCRIBED)) {
       setSubscribed(true);
       return;

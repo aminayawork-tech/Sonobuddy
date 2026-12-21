@@ -4,6 +4,8 @@ import CountUp from '@/components/CountUp';
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Calculator } from 'lucide-react';
+import PinButton from '@/components/PinButton';
+import { addRecent, itemFor } from '@/lib/workspace';
 import ProBadge from '@/components/ProBadge';
 import { usePremium, readPremium, FREE_CALCULATOR_IDS } from '@/hooks/usePremium';
 import PaywallModal from '@/components/PaywallModal';
@@ -35,6 +37,7 @@ function CalculatorContent() {
 
   const [query, setQuery] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
+  useEffect(() => { if (activeId) addRecent(itemFor('calculator', activeId)); }, [activeId]);
 
   // Search links here as ?id=<calculator>. Opening it unconditionally let a
   // free user reach any locked calculator straight from Home search, so the
@@ -172,7 +175,10 @@ function CalculatorContent() {
       {activeCalc && (
         <div className="px-4 py-4">
           <div className="card p-4 mb-4">
-            <h2 className="font-black text-slate-900 text-lg tracking-tight mb-1">{activeCalc.name}</h2>
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="font-black text-slate-900 text-lg tracking-tight mb-1">{activeCalc.name}</h2>
+              <PinButton type="calculator" id={activeCalc.id} className="-mt-1.5 -mr-2 shrink-0" />
+            </div>
             <p className="text-[13px] text-slate-500 mb-3 leading-relaxed">{activeCalc.description}</p>
             <code className="text-[11px] text-sono-blue font-mono bg-sono-blue/10 px-2 py-1 rounded block">{activeCalc.formula}</code>
             <SourceList kind="calculator" id={activeCalc.id} category={activeCalc.category} name={activeCalc.name} className="mt-3" />

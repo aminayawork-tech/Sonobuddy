@@ -2,11 +2,17 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback } from 'react';
-import Onboarding from '@/components/Onboarding';
+import { Screen5 } from '@/components/Onboarding';
+import OnboardingV2 from '@/components/onboarding/OnboardingV2';
+import WorkspaceSections from '@/components/home/WorkspaceSections';
+import WorkspaceSettings, { type WorkspaceSettingsMode } from '@/components/WorkspaceSettings';
+import { setQuick, setSpecialties } from '@/lib/workspace';
+import { chooseTopics } from '@/lib/notify';
+import type { PushTopic } from '@/lib/pushTopics';
 import PaywallModal from '@/components/PaywallModal';
 import SearchBar from '@/components/SearchBar';
 import { type SearchResult } from '@/lib/search';
-import { usePremium, FREE_PROTOCOL_IDS, FREE_CALCULATOR_IDS } from '@/hooks/usePremium';
+import { usePremium, FREE_PROTOCOL_IDS, FREE_CALCULATOR_IDS, FREE_MEASUREMENT_IDS, FREE_PATHOLOGY_IDS } from '@/hooks/usePremium';
 import HomeMenu from '@/components/HomeMenu';
 import { openGiftSheet, useGiftAvailable } from '@/lib/proGift';
 import { previewMode } from '@/lib/preview';
@@ -36,7 +42,7 @@ type QuickAccessItem = {
   id: string;
   label: string;
   href: string;
-  type: 'protocol' | 'calculator';
+  type: 'protocol' | 'calculator' | 'measurement' | 'pathology';
   category: string;
 };
 
@@ -52,6 +58,8 @@ const CATEGORY_STYLE: Record<string, { iconBg: string; iconColor: string; Icon: 
   'calc-abdomen': { iconBg: 'bg-amber-100',  iconColor: 'text-amber-600',  Icon: Calculator   },
   'calc-ob':      { iconBg: 'bg-pink-100',   iconColor: 'text-pink-600',   Icon: Calculator   },
   'calc-general': { iconBg: 'bg-teal-100',   iconColor: 'text-teal-600',   Icon: Gauge        },
+  meas:           { iconBg: 'bg-blue-100',   iconColor: 'text-blue-600',   Icon: Ruler        },
+  path:           { iconBg: 'bg-red-100',    iconColor: 'text-red-600',    Icon: Microscope   },
 };
 
 // Purpose-built icons for every specific exam/calculator — the broad
@@ -97,7 +105,7 @@ const ITEM_ICON_OVERRIDES: Record<string, { iconBg: string; iconColor: string; I
 
 function getStyle(item: QuickAccessItem) {
   if (ITEM_ICON_OVERRIDES[item.id]) return ITEM_ICON_OVERRIDES[item.id];
-  const key = item.type === 'calculator' ? `calc-${item.category}` : item.category;
+  const key = item.type === 'calculator' ? `calc-${item.category}` : item.type === 'measurement' ? 'meas' : item.type === 'pathology' ? 'path' : item.category;
   return CATEGORY_STYLE[key] ?? { iconBg: 'bg-slate-100', iconColor: 'text-slate-500', Icon: ClipboardList };
 }
 
@@ -153,6 +161,8 @@ const CATEGORY_TILES: CategoryTile[] = [
 
 function isItemFree(item: QuickAccessItem): boolean {
   if (item.type === 'protocol') return FREE_PROTOCOL_IDS.has(item.id);
+  if (item.type === 'measurement') return FREE_MEASUREMENT_IDS.has(item.id.replace(/^meas-/, ''));
+  if (item.type === 'pathology') return FREE_PATHOLOGY_IDS.has(item.id.replace(/^path-/, ''));
   // Quick access calculator ids are prefixed 'calc-'
   return FREE_CALCULATOR_IDS.has(item.id.replace(/^calc-/, ''));
 }
@@ -210,6 +220,7 @@ export default function HomePage() {
   const [showPicker, setShowPicker] = useState(false);
   const [pickerQuery, setPickerQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settings, setSettings] = useState<WorkspaceSettingsMode | null>(null);
   const giftAvailable = useGiftAvailable();
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -268,13 +279,24 @@ export default function HomePage() {
 
   if (showOnboarding) {
     return (
-      <Onboarding
-        onComplete={completeOnboarding}
+      <OnboardingV2
         isPremium={isPremium}
-        requestPurchase={requestPurchase}
-        requestDiscountPurchase={requestDiscountPurchase}
-        purchaseError={purchaseError}
-        clearPurchaseError={clearPurchaseError}
+        offer={(onSkip) => (
+          <Screen5
+            onPurchase={requestPurchase}
+            onDiscountPurchase={requestDiscountPurchase}
+            purchaseError={purchaseError}
+            onClearError={clearPurchaseError}
+            onSkip={onSkip}
+          />
+        )}
+        onDone={({ specialties, notify, quick }) => {
+          setSpecialties(specialties);
+          setQuick(quick);
+          setQuickItems(quick);
+          void chooseTopics(notify ? (notify as PushTopic[]) : 'off');
+          completeOnboarding();
+        }}
       />
     );
   }
@@ -301,6 +323,7 @@ export default function HomePage() {
         <HomeMenu
           isPremium={isPremium}
           onClose={() => setMenuOpen(false)}
+          onWorkspace={(mode) => { setMenuOpen(false); setSettings(mode); }}
           onUnlock={() => { setMenuOpen(false); openPaywall('menu'); }}
           onRestore={() => { setMenuOpen(false); requestRestore(); }}
           onArticles={() => { setMenuOpen(false); router.push('/articles'); }}
@@ -502,6 +525,10 @@ export default function HomePage() {
           </button>
         </div>
       </div>
+
+      <WorkspaceSections onEdit={() => setSettings('specialties')} />
+
+      {settings && <WorkspaceSettings mode={settings} onClose={() => setSettings(null)} />}
 
       {/* Notification opt-in */}
       <div className="px-5 mb-4">

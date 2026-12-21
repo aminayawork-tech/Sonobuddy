@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import {
   Activity, Baby, Bell, BellOff, Bone, Calculator, Check, CircleDot, ClipboardList, Clock, GraduationCap,
@@ -14,14 +14,13 @@ import RangeBar from '@/components/RangeBar';
 import { GuideThumb, guideFor, hasPicture } from '@/components/imageGuide/ImageGuideSheet';
 import { CtaButton } from '@/components/Onboarding';
 import { recordEvent } from '@/lib/tap-tracking';
+import { quickItemsFor, SPECIALTY_CONTENT, type Specialty, type WorkspaceItem } from '@/lib/workspace';
 
 /**
  * Onboarding v2: "Personal Workspace" (see the Reference retention strategy).
  * 1 What do you scan → 2 Your workspace → 3 See what's inside (live demo)
  * → 4 Updates you choose → then the existing offer screen.
  */
-
-export type Specialty = 'vascular' | 'echo' | 'ob' | 'abdomen' | 'thyroid' | 'msk' | 'smallparts' | 'student';
 
 export const SPECIALTIES: { id: Specialty; label: string; Icon: typeof Activity; tint: string }[] = [
   { id: 'vascular', label: 'Vascular', Icon: Activity, tint: 'bg-sky-100 text-sky-600' },
@@ -34,56 +33,33 @@ export const SPECIALTIES: { id: Specialty; label: string; Icon: typeof Activity;
   { id: 'student', label: 'Student / new grad', Icon: GraduationCap, tint: 'bg-slate-200 text-slate-700' },
 ];
 
-/** What each specialty puts in Quick Access and shows in the demo. */
-const PICKS: Record<Specialty, { items: string[]; measurement: string; protocol: string; pathology: string }> = {
-  vascular: { items: ['p:carotid-duplex', 'p:dvt-lower', 'c:carotid-stenosis', 'c:abi'], measurement: 'carotid-psv', protocol: 'carotid-duplex', pathology: 'dvt-acute' },
-  abdomen: { items: ['p:ruo', 'p:aorta-screening', 'p:renal-duplex', 'c:resistive-index'], measurement: 'common-bile-duct', protocol: 'ruo', pathology: 'cholecystitis-acute' },
-  ob: { items: ['p:ob-first-trimester', 'p:pelvic-us', 'c:gestational-age-crl', 'c:edd-lmp'], measurement: 'ob-crl', protocol: 'ob-first-trimester', pathology: 'ectopic-pregnancy' },
-  echo: { items: ['p:echo-tte'], measurement: 'lv-ef', protocol: 'echo-tte', pathology: 'pericardial-effusion' },
-  thyroid: { items: ['p:thyroid-ultrasound', 'c:thyroid-volume'], measurement: 'thyroid-nodule', protocol: 'thyroid-ultrasound', pathology: 'thyroid-cancer-papillary' },
-  msk: { items: ['p:msk-shoulder'], measurement: 'supraspinatus-thickness', protocol: 'msk-shoulder', pathology: 'rotator-cuff-tear' },
-  smallparts: { items: ['p:breast-ultrasound', 'p:male-pelvis', 'p:hernia-abdominal-wall'], measurement: 'lymph-node-size', protocol: 'breast-ultrasound', pathology: 'testicular-torsion' },
-  student: { items: ['p:ruo', 'p:carotid-duplex', 'p:ob-first-trimester', 'c:resistive-index'], measurement: 'common-bile-duct', protocol: 'ruo', pathology: 'cholecystitis-acute' },
-};
-
-const CALC_LABELS: Record<string, string> = {
-  abi: 'ABI', 'carotid-stenosis': 'Carotid Stenosis', 'resistive-index': 'Resistive Index', 'gestational-age-crl': 'GA from CRL',
-  'edd-lmp': 'EDD from LMP', 'thyroid-volume': 'Thyroid Volume',
-};
-
-export interface QuickItem { id: string; label: string; href: string; type: 'protocol' | 'calculator'; category: string }
-
-/** Quick Access items for the chosen specialties (up to 8, in order picked). */
-export function quickItemsFor(picked: Specialty[]): QuickItem[] {
-  const out: QuickItem[] = [];
-  for (const s of picked.length ? picked : (['student'] as Specialty[])) {
-    for (const key of PICKS[s].items) {
-      const [t, id] = key.split(':');
-      if (out.some((o) => o.id === (t === 'c' ? `calc-${id}` : id))) continue;
-      if (t === 'p') {
-        const p = protocols.find((x) => x.id === id);
-        if (p) out.push({ id, label: p.shortName ?? p.name, href: `/protocols/${id}`, type: 'protocol', category: p.category });
-      } else {
-        out.push({ id: `calc-${id}`, label: CALC_LABELS[id] ?? id, href: `/calculators?id=${id}`, type: 'calculator', category: s === 'ob' ? 'ob' : s === 'abdomen' ? 'abdomen' : 'vascular' });
-      }
-    }
-  }
-  return out.slice(0, 8);
-}
-
 const TOTAL_V2 = 5;
 
-export default function OnboardingV2({ offer, onDone }: {
+export default function OnboardingV2({ offer, onDone, isPremium = false }: {
   /** The existing offer screen, shown last. */
   offer: (onSkip: () => void) => React.ReactNode;
-  onDone: (result: { specialties: Specialty[]; notify: string[] | null; quick: QuickItem[] }) => void;
+  onDone: (result: { specialties: Specialty[]; notify: string[] | null; quick: WorkspaceItem[] }) => void;
+  /** Flips true when a purchase on the offer screen completes. */
+  isPremium?: boolean;
 }) {
   const [screen, setScreen] = useState(0);
   const [picked, setPicked] = useState<Specialty[]>([]);
   const [notify, setNotify] = useState<string[] | null>(null);
   const quick = useMemo(() => quickItemsFor(picked), [picked]);
   const go = (n: number) => { setScreen(n); recordEvent(`onboarding2:screen-${n + 1}`); };
-  const finish = () => onDone({ specialties: picked, notify, quick });
+  const done = useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    recordEvent('onboarding2:completed');
+    onDone({ specialties: picked, notify, quick });
+  };
+  useEffect(() => { recordEvent('onboarding2:screen-1'); }, []);
+  // Bought on the offer screen: the native purchase flips isPremium, which ends onboarding.
+  useEffect(() => {
+    if (isPremium && screen === TOTAL_V2 - 1) finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPremium]);
 
   return (
     <div className="fixed inset-0 z-50 bg-sono-dark flex flex-col overflow-hidden">
@@ -100,10 +76,10 @@ export default function OnboardingV2({ offer, onDone }: {
       </div>
 
       <div key={screen} className="onb-enter relative flex-1 flex flex-col overflow-hidden">
-        {screen === 0 && <ScreenSpecialty picked={picked} setPicked={setPicked} onNext={() => go(1)} />}
+        {screen === 0 && <ScreenSpecialty picked={picked} setPicked={setPicked} onNext={() => { picked.forEach((sp) => recordEvent(`onboarding2:specialty:${sp}`)); go(1); }} />}
         {screen === 1 && <ScreenWorkspace quick={quick} onNext={() => go(2)} />}
         {screen === 2 && <ScreenDemo picked={picked} onNext={() => go(3)} />}
-        {screen === 3 && <ScreenUpdates picked={picked} onDone={(n) => { setNotify(n); go(4); }} />}
+        {screen === 3 && <ScreenUpdates picked={picked} onDone={(n) => { recordEvent(n ? 'onboarding2:updates-on' : 'onboarding2:updates-off'); setNotify(n); go(4); }} />}
         {screen === 4 && offer(finish)}
       </div>
     </div>
@@ -131,27 +107,15 @@ function ScreenSpecialty({ picked, setPicked, onNext }: { picked: Specialty[]; s
         <p className="text-center text-[12px] text-slate-400">You can change this any time in the menu.</p>
       </>}>
       <p className="text-[14px] text-slate-500 -mt-2 mb-4">Pick all that apply. Your home screen puts these first.</p>
-      <div className="grid grid-cols-2 gap-2.5">
-        {SPECIALTIES.map(({ id, label, Icon, tint }) => {
-          const on = picked.includes(id);
-          return (
-            <button key={id} onClick={() => toggle(id)} aria-pressed={on}
-              className={clsx('relative card flex flex-col items-start gap-2.5 px-3.5 py-3.5 text-left transition-all active:scale-[0.98]', on && 'ring-2 ring-sono-blue')}>
-              <span className={clsx('w-9 h-9 rounded-xl flex items-center justify-center', tint)}><Icon size={18} /></span>
-              <span className="text-[14px] font-bold text-slate-900 leading-tight">{label}</span>
-              {on && <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-sono-blue flex items-center justify-center"><Check size={12} className="text-white" strokeWidth={3} /></span>}
-            </button>
-          );
-        })}
-      </div>
+      <SpecialtyGrid picked={picked} toggle={toggle} />
     </Shell>
   );
 }
 
 /* ── 2. Your workspace ────────────────────────────────────────────────────── */
-function ScreenWorkspace({ quick, onNext }: { quick: QuickItem[]; onNext: () => void }) {
+function ScreenWorkspace({ quick, onNext }: { quick: WorkspaceItem[]; onNext: () => void }) {
   return (
-    <Shell eyebrow="Your workspace" title={<>Your go-to's,<br /><span className="text-sky-500">one tap away.</span></>}
+    <Shell eyebrow="Your workspace" title={<>Your go-to&apos;s,<br /><span className="text-sky-500">one tap away.</span></>}
       cta={<CtaButton label="See what's inside" stepLabel="02 →" onClick={onNext} />}>
       <div className="card p-4 space-y-4">
         <div>
@@ -186,10 +150,10 @@ function Tip({ Icon, text }: { Icon: typeof Star; text: string }) {
 
 /* ── 3. See what's inside (live demo) ─────────────────────────────────────── */
 function ScreenDemo({ picked, onNext }: { picked: Specialty[]; onNext: () => void }) {
-  const pick = PICKS[picked[0] ?? 'student'];
-  const m = measurements.find((x) => x.id === pick.measurement) ?? measurements[0];
-  const p = protocols.find((x) => x.id === pick.protocol) ?? protocols[0];
-  const path = pathologies.find((x) => x.id === pick.pathology) ?? pathologies[0];
+  const pick = SPECIALTY_CONTENT[picked[0] ?? 'student'];
+  const m = measurements.find((x) => x.id === pick.measurements[0]) ?? measurements[0];
+  const p = protocols.find((x) => x.id === pick.protocols[0]) ?? protocols[0];
+  const path = pathologies.find((x) => x.id === pick.pathologies[0]) ?? pathologies[0];
   const img = p.keyImages.find((k) => hasPicture(guideFor(k)));
   const [tab, setTab] = useState<'measure' | 'protocol' | 'calc' | 'path'>('measure');
   const [psv, setPsv] = useState('60');
@@ -267,14 +231,7 @@ function ScreenDemo({ picked, onNext }: { picked: Specialty[]; onNext: () => voi
 
 /* ── 4. Updates you choose ────────────────────────────────────────────────── */
 function ScreenUpdates({ picked, onDone }: { picked: Specialty[]; onDone: (n: string[] | null) => void }) {
-  const spec = SPECIALTIES.filter((s) => picked.includes(s.id)).map((s) => s.label).join(', ') || 'your specialty';
-  const OPTIONS = [
-    { id: 'updates', title: 'Protocol & measurement updates', sub: 'When a reference you use is revised' },
-    { id: 'specialty', title: `New in ${spec}`, sub: 'New protocols, pathologies and images' },
-    { id: 'tools', title: 'New calculators & tools', sub: 'A few times a month at most' },
-    { id: 'jobs', title: 'Job openings', sub: 'New sonography jobs, weekly' },
-  ];
-  const [on, setOn] = useState<string[]>(['updates', 'specialty']);
+  const [on, setOn] = useState<string[]>(DEFAULT_TOPICS);
   const toggle = (id: string) => setOn(on.includes(id) ? on.filter((x) => x !== id) : [...on, id]);
   return (
     <Shell eyebrow="Stay current" title={<>Updates, <span className="text-sky-500">not spam.</span></>}
@@ -282,7 +239,44 @@ function ScreenUpdates({ picked, onDone }: { picked: Specialty[]; onDone: (n: st
         <CtaButton label="Turn on updates" stepLabel={`${on.length} on`} onClick={() => onDone(on)} />
         <button onClick={() => onDone(null)} className="w-full py-2.5 text-[13px] font-medium text-slate-400 text-center inline-flex items-center justify-center gap-1.5"><BellOff size={14} /> Not now</button>
       </>}>
-      <p className="text-[14px] text-slate-500 -mt-2 mb-4">Pick what&apos;s worth a notification. Never during scan hours (8am–5pm) unless you choose.</p>
+      <p className="text-[14px] text-slate-500 -mt-2 mb-4">Pick what&apos;s worth a notification. Never more than one a day, and you can change this any time in the menu.</p>
+      <TopicList picked={picked} on={on} toggle={toggle} />
+    </Shell>
+  );
+}
+
+/* ── Shared with the menu's workspace settings ────────────────────────────── */
+
+export const DEFAULT_TOPICS = ['updates', 'specialty', 'tips'];
+
+export function SpecialtyGrid({ picked, toggle }: { picked: Specialty[]; toggle: (s: Specialty) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-2.5">
+        {SPECIALTIES.map(({ id, label, Icon, tint }) => {
+          const on = picked.includes(id);
+          return (
+            <button key={id} onClick={() => toggle(id)} aria-pressed={on}
+              className={clsx('relative card flex flex-col items-start gap-2.5 px-3.5 py-3.5 text-left transition-all active:scale-[0.98]', on && 'ring-2 ring-sono-blue')}>
+              <span className={clsx('w-9 h-9 rounded-xl flex items-center justify-center', tint)}><Icon size={18} /></span>
+              <span className="text-[14px] font-bold text-slate-900 leading-tight">{label}</span>
+              {on && <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-sono-blue flex items-center justify-center"><Check size={12} className="text-white" strokeWidth={3} /></span>}
+            </button>
+          );
+        })}
+      </div>
+  );
+}
+
+export function TopicList({ picked, on, toggle }: { picked: Specialty[]; on: string[]; toggle: (id: string) => void }) {
+  const spec = SPECIALTIES.filter((s) => picked.includes(s.id)).map((s) => s.label).join(', ') || 'your specialty';
+  const OPTIONS = [
+    { id: 'updates', title: 'Protocol & measurement updates', sub: 'When a reference you use is revised' },
+    { id: 'specialty', title: `New in ${spec}`, sub: 'New protocols, pathologies and images' },
+    { id: 'tools', title: 'New calculators & tools', sub: 'When something new is added' },
+    { id: 'tips', title: 'Morning tip', sub: 'One short sonography read, mornings' },
+    { id: 'jobs', title: 'Job openings', sub: 'New sonography jobs' },
+  ];
+  return (
       <div className="card divide-y divide-slate-100">
         {OPTIONS.map((o) => (
           <button key={o.id} onClick={() => toggle(o.id)} className="w-full flex items-center gap-3 px-4 py-3 text-left">
@@ -297,6 +291,5 @@ function ScreenUpdates({ picked, onDone }: { picked: Specialty[]; onDone: (n: st
           </button>
         ))}
       </div>
-    </Shell>
   );
 }

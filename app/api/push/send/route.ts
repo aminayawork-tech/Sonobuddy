@@ -1,6 +1,8 @@
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
+import { createHash } from 'crypto';
+import { PUSH_TOPICS, topicKey } from '@/lib/pushTopics';
 import { NextRequest, NextResponse } from 'next/server';
 import http2 from 'http2';
 import crypto from 'crypto';
@@ -152,6 +154,37 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    // ── Topics ──────────────────────────────────────────────────────────────
+    // Devices that chose notification topics (onboarding or the menu) only
+    // get sends for those topics. Devices that never chose keep getting
+    // everything. The daily send is 'jobs' on job days and 'tips' otherwise;
+    // a custom send can name its topic with ?topic=.
+    const topicParam = searchParams.get('topic');
+    const topic: string | null = topicParam && (PUSH_TOPICS as readonly string[]).includes(topicParam)
+      ? topicParam
+      : (customTitle || customBody) ? null : notifUrl === '/jobs' ? 'jobs' : 'tips';
+    const topicMap = new Map<string, string[]>();
+    let tCursor = 0;
+    do {
+      const [next, keys] = await redis.scan(tCursor, { match: 'ptopics:*', count: 200 });
+      tCursor = Number(next);
+      if (keys.length) {
+        const vals = await redis.mget<(string | string[] | null)[]>(...keys);
+        keys.forEach((k, i) => {
+          const v = vals[i];
+          try { const arr = typeof v === 'string' ? JSON.parse(v) : v; if (Array.isArray(arr)) topicMap.set(k, arr); } catch { /* skip */ }
+        });
+      }
+    } while (tCursor !== 0);
+    let skippedByTopic = 0;
+    const allowed = (platform: 'web' | 'ios' | 'android', token: string) => {
+      if (!topic) return true;
+      const chosen = topicMap.get(topicKey(platform, createHash('sha256').update(token).digest('hex').slice(0, 32)));
+      if (!chosen || chosen.includes(topic)) return true;
+      skippedByTopic++;
+      return false;
+    };
+
     // ── 1. Web Push (browser subscribers) ───────────────────────────────────
     let webSent = 0;
     let webFailed = 0;
@@ -168,6 +201,7 @@ export async function GET(req: NextRequest) {
         try {
           subscription = typeof raw === 'string' ? JSON.parse(raw) : raw;
         } catch { continue; }
+        if (!allowed('web', subscription.endpoint)) continue;
 
         try {
           await webpush.sendNotification(
@@ -221,6 +255,7 @@ export async function GET(req: NextRequest) {
         for (const key of keys) {
           const token = await redis.get<string>(key);
           if (!token) continue;
+          if (!allowed('ios', token)) continue;
 
           const res = await sendOneApns(token, apnsPayload, jwt, 'app.sonobuddy', true);
           console.log(`APNs token ${token.slice(0, 8)}… → status=${res.status} reason=${res.reason}`);
@@ -255,7 +290,7 @@ export async function GET(req: NextRequest) {
         fcmCursor = Number(nextCursor);
         for (const key of keys) {
           const token = await redis.get<string>(key);
-          if (token) tokens.push({ key, token });
+          if (token && allowed('android', token)) tokens.push({ key, token });
         }
       } while (fcmCursor !== 0);
 
@@ -297,6 +332,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       webPush: { sent: webSent, failed: webFailed },
+      topic, skippedByTopic,
       apns: { sent: apnsSent, failed: apnsFailed, reasons: apnsReasons, configured: apnsConfigured, teamId: process.env.APNS_TEAM_ID ?? null },
       fcm: {
         sent: fcmSent, failed: fcmFailed, reasons: fcmReasons, configured: !!sa,

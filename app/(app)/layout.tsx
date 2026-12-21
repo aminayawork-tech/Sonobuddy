@@ -3,6 +3,7 @@ import DesktopSidebar from '@/components/DesktopSidebar';
 import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar';
 import WebAccessGate from '@/components/WebAccessGate';
 import AndroidPushRegistrar from '@/components/AndroidPushRegistrar';
+import PushTopicsBridge from '@/components/PushTopicsBridge';
 import UnlockCelebration from '@/components/UnlockCelebration';
 import ReviewTracker from '@/components/ReviewTracker';
 import GiftController from '@/components/GiftController';
@@ -12,6 +13,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <WebAccessGate>
       <ServiceWorkerRegistrar />
       <AndroidPushRegistrar />
+      <PushTopicsBridge />
       <UnlockCelebration />
       <ReviewTracker />
       <GiftController />

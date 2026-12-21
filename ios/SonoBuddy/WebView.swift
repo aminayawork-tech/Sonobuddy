@@ -78,6 +78,7 @@ struct WebView: UIViewRepresentable {
         config.userContentController.add(context.coordinator, name: "sonobuddy")
 
         let webView = WKWebView(frame: .zero, configuration: config)
+        context.coordinator.webView = webView
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = false
@@ -122,6 +123,33 @@ struct WebView: UIViewRepresentable {
         }
 
         var didNotifyPremium = false
+        weak var webView: WKWebView?
+        private var tokenObserver: NSObjectProtocol?
+
+        override init() {
+            super.init()
+            // Hand each new APNs token to the web layer (it saves the topics).
+            tokenObserver = NotificationCenter.default.addObserver(forName: .sbPushToken, object: nil, queue: .main) { [weak self] note in
+                guard let token = note.object as? String else { return }
+                self?.deliverToken(token)
+            }
+        }
+
+        deinit {
+            if let tokenObserver { NotificationCenter.default.removeObserver(tokenObserver) }
+        }
+
+        private func deliverToken(_ token: String) {
+            // Tokens are hex, so they are safe inside the JS string.
+            guard token.allSatisfy({ $0.isHexDigit }) else { return }
+            webView?.evaluateJavaScript("window.__onPushToken?.('\(token)')") { _, _ in }
+        }
+
+        // After each page load, re-send the current token so topic changes
+        // made in this session are saved against it.
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            if let token = AppDelegate.lastToken { deliverToken(token) }
+        }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             guard message.name == "sonobuddy",
@@ -131,6 +159,17 @@ struct WebView: UIViewRepresentable {
 
             if action == "share" {
                 presentShareSheet(webView: webView)
+                return
+            }
+
+            // Turn on notifications: asked only when the person chooses topics.
+            if action == "getPushToken" {
+                if let token = AppDelegate.lastToken { deliverToken(token) }
+                return
+            }
+            if action == "enablePush" {
+                AppDelegate.requestPush()
+                if let token = AppDelegate.lastToken { deliverToken(token) }
                 return
             }
 
