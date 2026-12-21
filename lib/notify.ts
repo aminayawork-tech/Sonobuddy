@@ -12,6 +12,16 @@
 import type { PushTopic } from '@/lib/pushTopics';
 
 const KEY = 'sb_notify_topics';
+const JOB_LOC_KEY = 'sb_job_location';
+
+/** City or ZIP for job openings near the person (home card, Jobs search, job alerts). */
+export function getJobLocation(): string {
+  try { return localStorage.getItem(JOB_LOC_KEY)?.trim() ?? ''; } catch { return ''; }
+}
+export function setJobLocation(loc: string) {
+  try { const v = loc.trim().slice(0, 60); if (v) localStorage.setItem(JOB_LOC_KEY, v); else localStorage.removeItem(JOB_LOC_KEY); } catch { /* ignore */ }
+  window.dispatchEvent(new Event('sb:job-location'));
+}
 const API = 'https://www.sonobuddy.com/api/push/topics/';
 
 declare global {
@@ -52,7 +62,7 @@ export function syncTopics(p: Platform, token: string) {
   void fetch(API, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ platform: p, token, topics }),
+    body: JSON.stringify({ platform: p, token, topics, location: getJobLocation() }),
   }).catch(() => { /* offline: synced again next launch */ });
 }
 

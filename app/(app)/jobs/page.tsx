@@ -9,6 +9,7 @@ import type { Job } from '@/lib/jobs';
 import { usePremium } from '@/hooks/usePremium';
 import PaywallModal from '@/components/PaywallModal';
 import { isJobDay } from '@/lib/tips';
+import { getJobLocation } from '@/lib/notify';
 
 const API_BASE = 'https://www.sonobuddy.com';
 
@@ -107,12 +108,18 @@ function JobList() {
   const [error, setError] = useState(false);
   // Initialized from the URL so the search survives navigating into a job's
   // detail view and back — otherwise every "back" tap silently cleared it.
+  // Starts from ?q=, else the city/ZIP saved for job alerts, so people see
+  // openings near them first.
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
+  useEffect(() => {
+    if (searchParams.get('q') === null) { const loc = getJobLocation(); if (loc) setQuery(loc); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [debouncedQuery, setDebouncedQuery] = useState(query.trim());
-  // Extra results from a location-scoped Adzuna search for the current
-  // query (see the fetch effect below for why this exists alongside the
-  // plain client-side filter).
-  const [locationJobs, setLocationJobs] = useState<Job[] | null>(null);
+  // Extra results from a location-scoped search, tagged with the query they
+  // belong to so results for a half-typed word ("new yo") never show for the
+  // finished one.
+  const [locationJobs, setLocationJobs] = useState<{ q: string; jobs: Job[] } | null>(null);
   const router = useRouter();
   const { isPremium } = usePremium();
 
@@ -141,14 +148,16 @@ function JobList() {
   // Debounce before hitting the network or touching the URL, and persist
   // the settled query in ?q= so it's still there if the user taps into a
   // job and comes back.
+  const settle = (q: string) => {
+    const trimmed = q.trim();
+    setDebouncedQuery(trimmed);
+    // History only, not a router navigation: in the iPhone app a navigation
+    // could re-render the page mid-typing.
+    try { window.history.replaceState(window.history.state, '', `/jobs/${trimmed ? `?q=${encodeURIComponent(trimmed)}` : ''}`); } catch { /* ignore */ }
+  };
   useEffect(() => {
-    const id = setTimeout(() => {
-      const trimmed = query.trim();
-      setDebouncedQuery(trimmed);
-      router.replace(`/jobs${trimmed ? `?q=${encodeURIComponent(trimmed)}` : ''}`, { scroll: false });
-    }, 500);
+    const id = setTimeout(() => settle(query), 400);
     return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
   // High-volume metros (NYC, Florida, etc.) have more sonographer postings
@@ -163,14 +172,17 @@ function JobList() {
       return;
     }
     let cancelled = false;
+    const q = debouncedQuery.toLowerCase();
     fetch(withSource(`${API_BASE}/api/jobs/?location=${encodeURIComponent(debouncedQuery)}`))
       .then((r) => (r.ok ? r.json() : []))
-      .then((data) => { if (!cancelled) setLocationJobs(Array.isArray(data) ? data : []); })
-      .catch(() => { if (!cancelled) setLocationJobs([]); });
+      .then((data) => { if (!cancelled) setLocationJobs({ q, jobs: Array.isArray(data) ? data : [] }); })
+      .catch(() => { if (!cancelled) setLocationJobs({ q, jobs: [] }); });
     return () => { cancelled = true; };
   }, [debouncedQuery]);
 
   const trimmedQuery = query.trim().toLowerCase();
+  // True from the first keystroke until this query's location results are in.
+  const searching = !!trimmedQuery && (!locationJobs || locationJobs.q !== trimmedQuery);
   const visibleJobs = !trimmedQuery
     ? jobs
     : (() => {
@@ -184,7 +196,14 @@ function JobList() {
             byId.set(j.id, j);
           }
         }
-        for (const j of locationJobs ?? []) byId.set(j.id, j);
+        // Location results only for this exact query. The provider matches
+        // loosely ("new yo" returned Maryland), so keep the ones whose place
+        // matches when there are any; a ZIP code keeps them all.
+        if (locationJobs && locationJobs.q === trimmedQuery) {
+          const near = locationJobs.jobs.filter((j) => matchesLocation(j.location, trimmedQuery));
+          const keep = /^\d{5}$/.test(trimmedQuery) || near.length === 0 ? locationJobs.jobs : near;
+          for (const j of keep) byId.set(j.id, j);
+        }
         return Array.from(byId.values()).sort((a, b) => (a.created < b.created ? 1 : -1));
       })();
 
@@ -201,8 +220,10 @@ function JobList() {
 
         <div className="relative mt-3">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300" />
+          <form onSubmit={(e) => { e.preventDefault(); settle(query); (document.activeElement as HTMLElement | null)?.blur(); }}>
           <input
-            type="text"
+            type="search"
+            enterKeyHint="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search city, title, or keyword — e.g. Dallas, bonus"
@@ -217,6 +238,7 @@ function JobList() {
               <X size={15} />
             </button>
           )}
+          </form>
         </div>
       </div>
 
@@ -245,7 +267,15 @@ function JobList() {
           </p>
         )}
 
-        {!error && jobs && jobs.length > 0 && visibleJobs?.length === 0 && (
+        {/* Still asking for openings in this place: say so instead of "no matches". */}
+        {!error && jobs && searching && (
+          <p className="flex items-center justify-center gap-2 text-slate-500 text-sm py-3">
+            <span aria-hidden className="w-4 h-4 rounded-full border-2 border-sky-200 border-t-sky-500 animate-spin" />
+            Searching openings for &quot;{query.trim()}&quot;…
+          </p>
+        )}
+
+        {!error && jobs && jobs.length > 0 && !searching && visibleJobs?.length === 0 && (
           <p className="text-slate-400 text-sm text-center py-12">
             No openings match &quot;{query.trim()}&quot; — try a different word.
           </p>

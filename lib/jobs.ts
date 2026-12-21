@@ -81,8 +81,10 @@ async function searchPhrase(
   });
   if (location) params.set('where', location);
 
+  // A slow lookup (ZIP codes have taken ~60s) must not hang the search.
   const res = await fetch(`https://api.adzuna.com/v1/api/jobs/us/search/1?${params}`, {
     cache: 'no-store',
+    signal: AbortSignal.timeout(9000),
   });
   if (!res.ok) throw new Error(`Adzuna ${res.status}`);
   const data = await res.json();

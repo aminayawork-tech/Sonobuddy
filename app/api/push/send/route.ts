@@ -2,7 +2,7 @@ export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 import { createHash } from 'crypto';
-import { PUSH_TOPICS, topicKey } from '@/lib/pushTopics';
+import { PUSH_TOPICS, locKey, topicKey } from '@/lib/pushTopics';
 import { NextRequest, NextResponse } from 'next/server';
 import http2 from 'http2';
 import crypto from 'crypto';
@@ -176,6 +176,45 @@ export async function GET(req: NextRequest) {
         });
       }
     } while (tCursor !== 0);
+    // Job days: devices that gave a city/ZIP get an opening near them.
+    const isJobSend = !customTitle && !customBody && notifUrl === '/jobs';
+    const hashOf = (token: string) => createHash('sha256').update(token).digest('hex').slice(0, 32);
+    const locMap = new Map<string, string>();
+    const jobByLoc = new Map<string, { title: string; body: string; url: string } | null>();
+    if (isJobSend) {
+      let lCursor = 0;
+      do {
+        const [next, keys] = await redis.scan(lCursor, { match: 'ploc:*', count: 200 });
+        lCursor = Number(next);
+        if (keys.length) {
+          const vals = await redis.mget<(string | null)[]>(...keys);
+          keys.forEach((k, i) => { const v = vals[i]; if (typeof v === 'string' && v.trim()) locMap.set(k, v.trim()); });
+        }
+      } while (lCursor !== 0);
+      const places = Array.from(new Set(Array.from(locMap.values(), (v) => v.toLowerCase()))).slice(0, 40);
+      await Promise.all(places.map(async (place) => {
+        try {
+          const [job] = await Promise.race([
+            getJobs(place),
+            new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 6000)),
+          ]);
+          jobByLoc.set(place, job ? {
+            title: `📍 New sonography job near ${Array.from(locMap.values()).find((v) => v.toLowerCase() === place) ?? place}`,
+            body: `${job.title} — ${job.location || place}. Tap to view and apply.`,
+            url: `/jobs?q=${encodeURIComponent(place)}`,
+          } : null);
+        } catch { jobByLoc.set(place, null); }
+      }));
+    }
+    /** The message for one device: a nearby job when it has a location, else the shared one. */
+    const msgFor = (platform: 'web' | 'ios' | 'android', token: string) => {
+      if (isJobSend) {
+        const place = locMap.get(locKey(platform, hashOf(token)));
+        const near = place ? jobByLoc.get(place.toLowerCase()) : null;
+        if (near) return near;
+      }
+      return { title: notifTitle, body: notifBody, url: notifUrl };
+    };
     let skippedByTopic = 0;
     const allowed = (platform: 'web' | 'ios' | 'android', token: string) => {
       if (!topic) return true;
@@ -206,7 +245,7 @@ export async function GET(req: NextRequest) {
         try {
           await webpush.sendNotification(
             subscription as unknown as Parameters<typeof webpush.sendNotification>[0],
-            JSON.stringify({ title: notifTitle, body: notifBody, url: notifUrl })
+            JSON.stringify(msgFor('web', subscription.endpoint))
           );
           webSent++;
         } catch (err: unknown) {
@@ -257,7 +296,10 @@ export async function GET(req: NextRequest) {
           if (!token) continue;
           if (!allowed('ios', token)) continue;
 
-          const res = await sendOneApns(token, apnsPayload, jwt, 'app.sonobuddy', true);
+          const m = msgFor('ios', token);
+          const payload = m.title === notifTitle && m.body === notifBody ? apnsPayload
+            : JSON.stringify({ aps: { alert: { title: m.title, body: m.body }, sound: 'default' }, url: m.url });
+          const res = await sendOneApns(token, payload, jwt, 'app.sonobuddy', true);
           console.log(`APNs token ${token.slice(0, 8)}… → status=${res.status} reason=${res.reason}`);
 
           if (res.status === 200) {
@@ -308,7 +350,7 @@ export async function GET(req: NextRequest) {
           for (let i = 0; i < tokens.length; i += 20) {
             const batch = tokens.slice(i, i + 20);
             const results = await Promise.all(batch.map(({ token }) =>
-              sendOneFcm(sa, accessToken!, token, { title: notifTitle, body: notifBody, url: notifUrl })));
+              sendOneFcm(sa, accessToken!, token, msgFor('android', token))));
             const seen = await Promise.all(batch.map(({ token }) => redis.get<string>(`fcmseen:${token}`)));
             for (let j = 0; j < results.length; j++) {
               const res = results[j];
