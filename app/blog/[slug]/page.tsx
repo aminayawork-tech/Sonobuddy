@@ -121,9 +121,23 @@ export default function BlogPostPage({ params }: Props) {
       name: 'Sonography / Diagnostic Ultrasound',
     },
   };
+  const v = post.youtube;
+  const videoLd = v && {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: v.title,
+    description: v.description ?? post.excerpt,
+    thumbnailUrl: [`https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`],
+    uploadDate: v.uploadDate,
+    embedUrl: `https://www.youtube.com/embed/${v.id}`,
+    contentUrl: `https://www.youtube.com/watch?v=${v.id}`,
+    publisher: { '@type': 'Organization', name: 'SonoBuddy', url: 'https://www.sonobuddy.com' },
+  };
+  const ldList: object[] = [articleLd];
+  if (videoLd) ldList.push(videoLd);
   const jsonLd = post.faqs.length
     ? [
-        articleLd,
+        ...ldList,
         {
           '@context': 'https://schema.org',
           '@type': 'FAQPage',
@@ -134,7 +148,7 @@ export default function BlogPostPage({ params }: Props) {
           })),
         },
       ]
-    : articleLd;
+    : ldList.length > 1 ? ldList : articleLd;
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
@@ -185,6 +199,23 @@ export default function BlogPostPage({ params }: Props) {
           </div>
 
           <hr className="border-gray-100 mb-8" />
+
+          {v && (
+            <figure className="mb-10">
+              <div className="relative w-full overflow-hidden rounded-2xl bg-black shadow-md" style={{ aspectRatio: '16 / 9' }}>
+                <iframe
+                  src={`https://www.youtube.com/embed/${v.id}?rel=0`}
+                  title={v.title}
+                  loading="lazy"
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full border-0"
+                />
+              </div>
+              <figcaption className="mt-2 text-sm text-gray-400">Watch: {v.title}</figcaption>
+            </figure>
+          )}
 
           {/* Content */}
           <div className="prose prose-gray prose-lg max-w-none

@@ -14,11 +14,21 @@ export interface BlogPost {
   content: string;
   /** Full <title> for search results, when it should differ from the headline. */
   metaTitle?: string;
+  /** A YouTube video shown under the intro, with VideoObject structured data. */
+  youtube?: BlogVideo;
   /** Questions and answers from a trailing `<!-- FAQ -->` block (Q: / A: lines). */
   faqs: BlogFaq[];
 }
 
 export interface BlogFaq { q: string; a: string }
+export interface BlogVideo { id: string; title: string; uploadDate: string; description?: string }
+
+function cleanVideo(v: unknown): BlogVideo | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const o = v as Record<string, unknown>;
+  if (typeof o.id !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(o.id) || typeof o.title !== 'string' || typeof o.uploadDate !== 'string') return undefined;
+  return { id: o.id, title: o.title, uploadDate: o.uploadDate, description: typeof o.description === 'string' ? o.description : undefined };
+}
 
 /** Splits off an optional `<!-- FAQ -->` block of `Q:` / `A:` lines at the end of a post. */
 function splitFaqs(content: string): { body: string; faqs: BlogFaq[] } {
@@ -34,7 +44,7 @@ function splitFaqs(content: string): { body: string; faqs: BlogFaq[] } {
   return { body, faqs };
 }
 
-export interface BlogPostMeta extends Omit<BlogPost, 'content' | 'metaTitle' | 'faqs'> {}
+export interface BlogPostMeta extends Omit<BlogPost, 'content' | 'metaTitle' | 'faqs' | 'youtube'> {}
 
 function ensureBlogDir() {
   if (!fs.existsSync(BLOG_DIR)) {
@@ -94,6 +104,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
     tags: data.tags ?? [],
     content,
     metaTitle: data.metaTitle,
+    youtube: cleanVideo(data.youtube),
     faqs,
   };
 }

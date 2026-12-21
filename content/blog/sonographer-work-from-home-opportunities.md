@@ -4,6 +4,10 @@ date: "2026-06-02"
 excerpt: "Which work-from-home paths actually exist for credentialed sonographers in 2026, what they pay, and how to transition into them from a clinical role."
 author: "SonoBuddy Team"
 tags: ["remote work", "career", "jobs", "telemedicine"]
+youtube:
+  id: "owcsOJKh8SQ"
+  title: "Can Sonographers REALLY Work From Home? | Ultrasound Careers"
+  uploadDate: "2026-12-20T14:42:53+00:00"
 ---
 
 Work-from-home options for sonographers are real, growing, and still limited compared to fully digital professions. The opportunities that exist are either adjacent to clinical work or require significant experience before employers will consider remote arrangements. Here's a realistic inventory of what's available, what it pays, and how to get there.
