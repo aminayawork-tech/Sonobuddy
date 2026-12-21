@@ -31,7 +31,7 @@ export default function ExitOffer({ onBuy, onDecline, purchaseError }: {
           Get everything for ${REGULAR_SALE_PRICE.toFixed(2)}
         </h2>
         <p className="text-slate-500 text-sm leading-relaxed max-w-xs">
-          Every measurement, protocol, calculator and pathology for{' '}
+          Every measurement, protocol, calculator and pathology, plus the Knobology Trainer, for{' '}
           <span className="line-through">${FULL_PRICE.toFixed(2)}</span>{' '}
           <span className="font-semibold text-slate-700">${REGULAR_SALE_PRICE.toFixed(2)}</span>. Pay once, keep it forever.
         </p>
