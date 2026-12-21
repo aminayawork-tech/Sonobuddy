@@ -83,11 +83,11 @@ export default function ReferenceAll({ token, api, onPick }: { token: string; ap
   // Onboarding and paywall, all platforms together.
   const sum = (n: string) => list.reduce((a, s) => a + get(s.ins, n), 0);
   // New onboarding (specialty → workspace → demo → updates → offer) once it has data.
-  const v2 = sum('onboarding2:screen-1') > 0;
-  const onb1 = v2 ? sum('onboarding2:screen-1') : sum('onboarding:screen-1');
+  const v2 = sum('onboarding2:view-specialty') > 0;
+  const onb1 = v2 ? sum('onboarding2:view-specialty') : sum('onboarding:screen-1');
   const onboarding: [string, number][] = v2 ? [
-    ['Started', onb1], ['Picked specialty', sum('onboarding2:screen-2')], ['Saw the demo', sum('onboarding2:screen-3')],
-    ['Updates screen', sum('onboarding2:screen-4')], ['Saw the offer', sum('onboarding2:screen-5')],
+    ['Started', onb1], ['Picked specialty', sum('onboarding2:view-workspace')], ['Saw the demo', sum('onboarding2:view-demo')],
+    ['Knobology', sum('onboarding2:view-knobology')], ['Updates screen', sum('onboarding2:view-updates')], ['Saw the offer', sum('onboarding2:view-offer')],
     ['Turned on updates', sum('onboarding2:updates-on')], ['Finished', sum('onboarding2:completed')],
   ] : [
     ['Started', onb1], ['Screen 2', sum('onboarding:screen-2')], ['Screen 3', sum('onboarding:screen-3')],

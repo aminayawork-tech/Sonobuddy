@@ -12,7 +12,7 @@ import { pathologies } from '@/data/pathologies';
 import { calcResistiveIndex } from '@/data/calculators';
 import RangeBar from '@/components/RangeBar';
 import { GuideThumb, guideFor, hasPicture } from '@/components/imageGuide/ImageGuideSheet';
-import { CtaButton } from '@/components/Onboarding';
+import { CtaButton, ScreenKnobology } from '@/components/Onboarding';
 import { recordEvent } from '@/lib/tap-tracking';
 import { quickItemsFor, SPECIALTY_CONTENT, type Specialty, type WorkspaceItem } from '@/lib/workspace';
 
@@ -33,7 +33,9 @@ export const SPECIALTIES: { id: Specialty; label: string; Icon: typeof Activity;
   { id: 'student', label: 'Student / new grad', Icon: GraduationCap, tint: 'bg-slate-200 text-slate-700' },
 ];
 
-const TOTAL_V2 = 5;
+const TOTAL_V2 = 6;
+// Named so the analytics funnel stays readable if screens are reordered.
+const SCREENS = ['specialty', 'workspace', 'demo', 'knobology', 'updates', 'offer'] as const;
 
 export default function OnboardingV2({ offer, onDone, isPremium = false }: {
   /** The existing offer screen, shown last. */
@@ -46,7 +48,7 @@ export default function OnboardingV2({ offer, onDone, isPremium = false }: {
   const [picked, setPicked] = useState<Specialty[]>([]);
   const [notify, setNotify] = useState<string[] | null>(null);
   const quick = useMemo(() => quickItemsFor(picked), [picked]);
-  const go = (n: number) => { setScreen(n); recordEvent(`onboarding2:screen-${n + 1}`); };
+  const go = (n: number) => { setScreen(n); recordEvent(`onboarding2:view-${SCREENS[n]}`); };
   const done = useRef(false);
   const finish = () => {
     if (done.current) return;
@@ -54,7 +56,7 @@ export default function OnboardingV2({ offer, onDone, isPremium = false }: {
     recordEvent('onboarding2:completed');
     onDone({ specialties: picked, notify, quick });
   };
-  useEffect(() => { recordEvent('onboarding2:screen-1'); }, []);
+  useEffect(() => { recordEvent('onboarding2:view-specialty'); }, []);
   // Bought on the offer screen: the native purchase flips isPremium, which ends onboarding.
   useEffect(() => {
     if (isPremium && screen === TOTAL_V2 - 1) finish();
@@ -79,8 +81,9 @@ export default function OnboardingV2({ offer, onDone, isPremium = false }: {
         {screen === 0 && <ScreenSpecialty picked={picked} setPicked={setPicked} onNext={() => { picked.forEach((sp) => recordEvent(`onboarding2:specialty:${sp}`)); go(1); }} />}
         {screen === 1 && <ScreenWorkspace quick={quick} onNext={() => go(2)} />}
         {screen === 2 && <ScreenDemo picked={picked} onNext={() => go(3)} />}
-        {screen === 3 && <ScreenUpdates picked={picked} onDone={(n) => { recordEvent(n ? 'onboarding2:updates-on' : 'onboarding2:updates-off'); setNotify(n); go(4); }} />}
-        {screen === 4 && offer(finish)}
+        {screen === 3 && <ScreenKnobology stepLabel="04 →" onNext={() => go(4)} />}
+        {screen === 4 && <ScreenUpdates picked={picked} onDone={(n) => { recordEvent(n ? 'onboarding2:updates-on' : 'onboarding2:updates-off'); setNotify(n); go(5); }} />}
+        {screen === 5 && offer(finish)}
       </div>
     </div>
   );
