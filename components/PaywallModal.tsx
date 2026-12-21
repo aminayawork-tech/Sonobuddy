@@ -5,11 +5,12 @@ import { recordEvent } from '@/lib/tap-tracking';
 import { useSale } from '@/lib/sale';
 
 import {
-  X, Share2, PartyPopper, Ruler, ClipboardList, Calculator, Microscope, Newspaper, Briefcase,
+  X, Share2, PartyPopper, Ruler, ClipboardList, Calculator, Microscope, Briefcase,
 } from 'lucide-react';
 import { TILE, TILE_BASE } from '@/lib/tiles';
 import { useGiftAvailable } from '@/lib/proGift';
 import { FLASH_SALE_ACTIVE, getPurchasing, usePurchasing } from '@/hooks/usePremium';
+import ExitOffer from '@/components/ExitOffer';
 
 interface Props {
   onClose: () => void;
@@ -27,7 +28,6 @@ const FEATURES = [
   { label: 'All exam protocols',               sub: 'Step-by-step guides with key images & checklists', value: 39, Icon: ClipboardList, tile: TILE.protocols },
   { label: 'All clinical calculators',         sub: 'ABI, RI, gestational age, EDD, thyroid volume & more', value: 29, Icon: Calculator, tile: TILE.calculators },
   { label: 'Full pathology library',           sub: '50+ conditions with red flags & reporting tips', value: 39, Icon: Microscope, tile: TILE.pathologies },
-  { label: 'Every article in the library',     sub: '170+ clinical guides and career articles', value: 29, Icon: Newspaper, tile: TILE.articles },
   { label: 'Full sonography job board',        sub: 'Apply to openings updated regularly, any location', value: 19, Icon: Briefcase, tile: TILE.jobs },
 ];
 
@@ -39,7 +39,7 @@ const TOTAL_VALUE = FEATURES.reduce((sum, f) => sum + f.value, 0);
 // offer has already been shown once. 'discount' is the exception: once
 // someone has actually shared, they see it every time — that's not a nag,
 // it's a discount they already earned.
-type Screen = 'main' | 'offer' | 'discount';
+type Screen = 'main' | 'offer' | 'discount' | 'exit';
 
 const OFFER_SEEN_KEY = 'sb_paywall_offer_seen';
 
@@ -108,7 +108,10 @@ export default function PaywallModal({
 
   function handleXTap() {
     if (screen === 'offer' || screen === 'discount') { reallyClose(screen); return; }
+    if (screen === 'exit') { recordEvent('paywall:exit-offer-declined'); reallyClose(); return; }
     if (screen !== 'main') { reallyClose(); return; }
+    // Leaving the $9.99 screen: offer $6.99 before closing.
+    if (!FLASH_SALE_ACTIVE) { recordEvent('paywall:exit-offer-shown'); setScreen('exit'); return; }
     if (!SHARE_DISCOUNT_ENABLED) { reallyClose(); return; }
     if (shareUnlocked) {
       recordEvent('paywall:discount-shown');
@@ -244,6 +247,14 @@ export default function PaywallModal({
             </button>
           </div>
         </>
+      )}
+
+      {screen === 'exit' && (
+        <ExitOffer
+          purchaseError={purchaseError}
+          onBuy={() => { if (getPurchasing()) return; onClearError(); recordEvent('paywall:exit-offer-purchase'); onDiscountPurchase(); }}
+          onDecline={() => { recordEvent('paywall:exit-offer-declined'); reallyClose(); }}
+        />
       )}
 
       {screen === 'offer' && (

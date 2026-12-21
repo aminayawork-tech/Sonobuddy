@@ -1,18 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import ArticleImage from '@/components/ArticleImage';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
-import ProUpsellCard from '@/components/ProUpsellCard';
 import SonoPassCard from '@/components/SonoPassCard';
 import { isRegistryTopic } from '@/lib/sonopass';
-import { usePremium } from '@/hooks/usePremium';
-import PaywallModal from '@/components/PaywallModal';
 import { parseLocalDate } from '@/lib/date';
-import { getDailyHook, isJobDay } from '@/lib/tips';
 import type { Article } from '@/lib/articles-data';
 import type { RelatedArticle } from '@/lib/related-articles';
 
@@ -86,25 +81,6 @@ function ArticleLink({ href, children }: { href?: string; children: React.ReactN
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 
-const PREVIEW_MAX_CHARS = 1600;
-
-/**
- * The free preview for locked articles: the intro plus the first section,
- * capped so a long opening section can't give the whole article away. Cuts
- * only on blank-line block boundaries so a table or list is never split.
- */
-function previewOf(content: string): string {
-  const headings = Array.from(content.matchAll(/^## /gm), (m) => m.index ?? 0);
-  let cut = headings.length >= 2 ? headings[1] : content.length;
-  if (cut > PREVIEW_MAX_CHARS) {
-    const block = content.lastIndexOf('\n\n', PREVIEW_MAX_CHARS);
-    cut = block > 300 ? block : PREVIEW_MAX_CHARS;
-  }
-  // Never end the preview on a dangling heading.
-  return content.slice(0, cut).trim().replace(/(\n+#{1,6} [^\n]*)+$/, '').trim();
-}
-
-
 function formatDateLong(dateStr: string) {
   return parseLocalDate(dateStr).toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric',
@@ -112,33 +88,8 @@ function formatDateLong(dateStr: string) {
 }
 
 export default function ArticleDetailClient({ article, related = [] }: { article: Article; related?: RelatedArticle[] }) {
-  const {
-    isPremium, paywallOpen, openPaywall, closePaywall, requestPurchase, requestRestore,
-    shareUnlocked, requestShare, requestDiscountPurchase, purchaseError, clearPurchaseError,
-  } = usePremium();
-
-  // Reached directly (deep link, bookmark, or the home screen's "Read full
-  // article" button, which navigates here unconditionally) rather than only
-  // through the list's own gate, so this needs its own independent check —
-  // set after mount, same as the home page's hook, to avoid a hydration
-  // mismatch against the build-time date.
-  const [freeToday, setFreeToday] = useState(false);
-  useEffect(() => {
-    setFreeToday(!isJobDay() && getDailyHook().articleSlug === article.slug);
-  }, [article.slug]);
-
   return (
     <div className="min-h-screen bg-white pb-nav">
-      {paywallOpen && <PaywallModal
-        onClose={closePaywall}
-        onPurchase={requestPurchase}
-        onRestore={requestRestore}
-        shareUnlocked={shareUnlocked}
-        onShare={requestShare}
-        onDiscountPurchase={requestDiscountPurchase}
-        purchaseError={purchaseError}
-        onClearError={clearPurchaseError}
-      />}
 
       <div className="bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 pt-14 pb-3 sticky top-0 z-10">
         <Link href="/articles" className="inline-flex items-center gap-1 text-sky-500 text-sm font-semibold">
@@ -151,11 +102,6 @@ export default function ArticleDetailClient({ article, related = [] }: { article
         <div className="flex items-center gap-1.5 mb-3">
           <Calendar size={12} className="text-slate-400" />
           <span className="text-[12px] text-slate-400">{formatDateLong(article.date)}</span>
-          {freeToday && !isPremium && (
-            <span className="bg-emerald-50 text-emerald-600 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full">
-              Free today
-            </span>
-          )}
         </div>
 
         <h1 className="text-[24px] font-black tracking-tight text-slate-900 leading-tight mb-3">
@@ -175,27 +121,8 @@ export default function ArticleDetailClient({ article, related = [] }: { article
           </div>
         )}
 
-        {isPremium || freeToday ? (
-          <>
-            <ArticleBody content={article.content} />
-          </>
-        ) : (
-          <>
-            {/* Preview fades out rather than stopping dead, so it reads as
-                "there's more" — the opening is shown in full to earn the tap. */}
-            <div className="relative max-h-[880px] overflow-hidden">
-              <ArticleBody content={previewOf(article.content)} />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-white/0 via-white/85 to-white" />
-            </div>
-
-            <ProUpsellCard
-              className="relative -mt-2"
-              title="Keep reading with SonoBuddy Pro"
-              subtitle="Finish this article and unlock the full library."
-              onUnlock={() => openPaywall('article-preview')}
-            />
-          </>
-        )}
+        {/* Articles are free for everyone. */}
+        <ArticleBody content={article.content} />
 
         {isRegistryTopic(article.title, article.tags) && (
           <div className="mt-10">

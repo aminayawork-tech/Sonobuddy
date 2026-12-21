@@ -7,11 +7,8 @@ import { getAllArticles, ARTICLES, getArticleBySlug } from '@/lib/articles-data'
 import type { Article } from '@/lib/articles-data';
 import { parseLocalDate, todayLocalStr } from '@/lib/date';
 import { Calendar, ChevronRight, ChevronLeft, Newspaper, Search } from 'lucide-react';
-import ProBadge from '@/components/ProBadge';
-import { usePremium } from '@/hooks/usePremium';
 import ArticleDetailClient from '@/components/ArticleDetailClient';
 import { getRelatedArticles } from '@/lib/related-articles';
-import { getDailyHook, isJobDay } from '@/lib/tips';
 import { useSearchMiss } from '@/hooks/useSearchMiss';
 import { searchByWords } from '@/lib/fuzzy';
 
@@ -43,8 +40,7 @@ export default function ArticlesPage() {
   );
 }
 
-/* ── Article list — every article requires premium to open; title, excerpt,
-   date, and tags stay visible to everyone as the preview. ─────────────────── */
+/* ── Article list — every article is free to read. ─────────────────────────── */
 function filterAndSort(list: ArticleMeta[]): ArticleMeta[] {
   const today = todayLocalStr();
   return list
@@ -56,16 +52,6 @@ function ArticleList() {
   const [articles, setArticles] = useState<ArticleMeta[]>(() => filterAndSort(getAllArticles()));
   const [query, setQuery] = useState('');
   const router = useRouter();
-  const { isPremium } = usePremium();
-
-  // Whichever article today's home-screen hook points to is free to read —
-  // same mechanism ArticleDetailClient uses, kept out of the static HTML (see
-  // its comment) by only setting this after mount so there's no hydration
-  // mismatch between the build-time date and the viewer's actual date.
-  const [freeSlug, setFreeSlug] = useState<string | null>(null);
-  useEffect(() => {
-    setFreeSlug(!isJobDay() ? getDailyHook().articleSlug ?? null : null);
-  }, []);
 
   useEffect(() => {
     fetch(`${API_BASE}/api/articles/`)
@@ -112,7 +98,6 @@ function ArticleList() {
             const href = BUNDLED_SLUGS.has(article.slug)
               ? `/articles/${article.slug}`
               : `/articles?slug=${article.slug}`;
-            const isFreeToday = article.slug === freeSlug;
 
             return (
               <button
@@ -124,11 +109,6 @@ function ArticleList() {
                   <div className="flex items-center gap-1.5 mb-1.5">
                     <Calendar size={11} className="text-slate-400 shrink-0" />
                     <span className="text-[11px] text-slate-400">{formatDate(article.date)}</span>
-                    {isFreeToday && !isPremium && (
-                      <span className="bg-emerald-50 text-emerald-600 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full">
-                        Free today
-                      </span>
-                    )}
                   </div>
                   <p className="text-[15px] font-bold text-slate-900 leading-snug mb-1.5 line-clamp-2">
                     {article.title}
@@ -149,11 +129,7 @@ function ArticleList() {
                     </div>
                   )}
                 </div>
-                {isPremium || isFreeToday ? (
-                  <ChevronRight size={16} className="text-slate-300 shrink-0 mt-1" />
-                ) : (
-                  <ProBadge className="mt-0.5" />
-                )}
+                <ChevronRight size={16} className="text-slate-300 shrink-0 mt-1" />
               </button>
             );
           })

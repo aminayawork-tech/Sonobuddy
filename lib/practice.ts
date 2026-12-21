@@ -23,8 +23,44 @@ const words = (s: string) => new Set(
 
 export interface PracticeImage { index: number; label: string; guide: ImageGuide }
 
-/** The protocol image that best matches a step (shared words), else one spread evenly through the protocol. */
+/**
+ * Which key image each step practices, by index into the protocol's keyImages
+ * (null = no image for that step: setup, positioning, "repeat on the other side").
+ * Hand-checked so every step shows the image it's actually about.
+ */
+const STEP_IMAGES: Record<string, (number | null)[]> = {
+  'carotid-duplex': [0, 8, 1, 2, 3, 6, 7, null],
+  'dvt-lower': [0, 1, 2, 3, null, 4],
+  'aorta-screening': [0, 1, 3, 4],
+  ruo: [0, 1, 3, 5, 6, 7, 9, 8],
+  'ob-first-trimester': [0, 1, 3, 5, 6, 7],
+  'thyroid-ultrasound': [0, 1, 5, 6, 7],
+  'echo-tte': [0, 1, 2, 5, 8, 9, 11, 13],
+  'ue-arterial': [0, 1, 3, 4, null],
+  'ue-venous': [0, 2, 4, 1],
+  'vein-mapping': [null, 0, 2, 3, 1],
+  'av-fistula-graft': [0, 1, 3, 6, 7],
+  'pelvic-us': [0, 1, null, 2, 4, 7],
+  tcd: [0, 1, 2, 4, 5, 7],
+  'venous-reflux': [null, 0, 2, 4, 5, 7, 8],
+  'abi-psr': [0, null, 1, 3, 4, 6],
+  'male-pelvis': [0, 2, 4, 5, 9, 10, 13],
+  'hernia-abdominal-wall': [0, 1, 2, null, 3, 6, 4],
+  'msk-shoulder': [0, 2, 3, 4, 5, 7],
+  'renal-duplex': [0, 1, 4, 5, 8, 9],
+  'breast-ultrasound': [null, 3, 4, 0, 0, 1, 8, 5, null],
+};
+
+/** The protocol image a step practices (hand-picked; word matching only for protocols not listed). */
 export function imageForStep(protocol: Protocol, stepIndex: number): PracticeImage | null {
+  const picks = STEP_IMAGES[protocol.id];
+  if (picks && stepIndex < picks.length) {
+    const k = picks[stepIndex];
+    if (k === null) return null;
+    const img = protocol.keyImages[k];
+    const guide = img?.guide ? IMAGE_GUIDES[img.guide] : undefined;
+    return img && guide && (guide.scene || guide.sim) ? { index: k, label: img.label, guide } : null;
+  }
   const imgs = protocol.keyImages
     .map((img, index) => ({ index, label: img.label, guide: img.guide ? IMAGE_GUIDES[img.guide] : undefined }))
     .filter((x): x is PracticeImage => !!x.guide && !!(x.guide.scene || x.guide.sim));

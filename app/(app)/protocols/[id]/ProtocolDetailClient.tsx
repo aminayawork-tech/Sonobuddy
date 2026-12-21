@@ -7,7 +7,7 @@ import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { Clock, Zap, ChevronDown, Copy, Check, Play } from 'lucide-react';
 import ImageLightbox from '@/components/ImageLightbox';
-import ImageGuideSheet, { GuideCanvas, guideFor, hasPicture } from '@/components/imageGuide/ImageGuideSheet';
+import ImageGuideSheet, { GuideThumb, guideFor, hasPicture } from '@/components/imageGuide/ImageGuideSheet';
 import SourceList from '@/components/SourceList';
 import { SonoBuddyAIInline } from '@/components/AppPromoCard';
 import { noteMoment } from '@/lib/review';
@@ -20,7 +20,7 @@ import { practicedSteps } from '@/lib/practice';
 export default function ProtocolDetailClient({ id }: { id: string }) {
   const protocol = protocols.find((p) => p.id === id);
   // Images first: the reference picture is what people reach for first mid-scan.
-  const [activeTab, setActiveTab] = useState<'steps' | 'images' | 'report'>('images');
+  const [activeTab, setActiveTab] = useState<'steps' | 'images' | 'report'>('steps');
   const [expandedTemplate, setExpandedTemplate] = useState<number | null>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<KeyImage | null>(null);
@@ -80,8 +80,8 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
   }
 
   const TABS = [
-    { id: 'images' as const, label: `Images (${protocol.keyImages.length})` },
     { id: 'steps' as const, label: `Steps & Practice` },
+    { id: 'images' as const, label: `Images (${protocol.keyImages.length})` },
     { id: 'report' as const, label: `Report (${protocol.reportChecklist.length})` },
   ];
 
@@ -272,7 +272,7 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
                       aria-label={`Open guide: ${img.label}`}
                       className="shrink-0 rounded-lg overflow-hidden border border-sono-border active:scale-95 transition-transform"
                     >
-                      <GuideCanvas guide={guide} labels={false} hiRes={false} className="w-16 h-12" />
+                      <GuideThumb guide={guide} className="w-16 h-12" />
                     </button>
                   ) : img.src && (
                     <button

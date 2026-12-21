@@ -14,6 +14,7 @@ import { TILE, TILE_BASE } from '@/lib/tiles';
 import localFont from 'next/font/local';
 import { useGiftAvailable } from '@/lib/proGift';
 import { FLASH_SALE_ACTIVE, getPurchasing, usePurchasing } from '@/hooks/usePremium';
+import ExitOffer from '@/components/ExitOffer';
 
 // Bundled rather than loaded from Google Fonts so the founder note renders
 // in handwriting offline and inside the iOS app's local web bundle.
@@ -428,12 +429,12 @@ function Screen5({
   onSkip: () => void;
 }) {
   const sale = useSale();
+  const [exitOffer, setExitOffer] = useState(false);
   const stack = [
     { Icon: Ruler,         label: 'Full Measurement Library',      value: 49, tile: TILE.measurements },
     { Icon: ClipboardList, label: 'Every Exam Protocol',           value: 39, tile: TILE.protocols },
     { Icon: Calculator,    label: 'All Clinical Calculators',      value: 29, tile: TILE.calculators },
     { Icon: Microscope,    label: 'Complete Pathology Library',    value: 39, tile: TILE.pathologies },
-    { Icon: Newspaper,     label: '170+ Articles & Career Guides', value: 29, tile: TILE.articles },
     { Icon: Briefcase,     label: 'Full Sonography Job Board',     value: 19, tile: TILE.jobs },
     { Icon: SlidersHorizontal, label: 'Knobology Trainer: 14 lessons', value: 29, tile: TILE.protocols },
   ];
@@ -448,6 +449,16 @@ function Screen5({
     onClearError();
     recordEvent('onboarding:offer-purchase');
     if (FLASH_SALE_ACTIVE) onDiscountPurchase(); else onPurchase();
+  }
+
+  if (exitOffer) {
+    return (
+      <ExitOffer
+        purchaseError={purchaseError}
+        onBuy={() => { if (getPurchasing()) return; onClearError(); recordEvent('onboarding:exit-offer-purchase'); onDiscountPurchase(); }}
+        onDecline={() => { recordEvent('onboarding:exit-offer-declined'); onSkip(); }}
+      />
+    );
   }
 
   return (
@@ -539,7 +550,11 @@ function Screen5({
           {purchasing ? <><span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" /> Opening {storeName}…</> : 'Unlock Full Access'}
         </button>
         <button
-          onClick={onSkip}
+          onClick={() => {
+            if (FLASH_SALE_ACTIVE) { onSkip(); return; }
+            recordEvent('onboarding:exit-offer-shown');
+            setExitOffer(true);
+          }}
           className="w-full py-2.5 text-[13px] font-medium text-slate-400 text-center"
         >
           Try limited features today

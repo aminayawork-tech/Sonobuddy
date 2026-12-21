@@ -135,7 +135,7 @@ function buildScene(spec: VascSpec): Scene {
         labels: [
           { text: 'CCA', at: [0.5, 2.7], to: [0.7, yc(0.7) + 0.2] },
           { text: 'ICA (deeper, larger, no branches)', at: [2.2, 2.85], to: [3.2, yc(split0) + 0.6] },
-          { text: 'ECA (branches)', at: [3.0, 0.4], to: [2.75, yc(split0) - 0.55] },
+          { text: 'ECA (branches)', at: [3.0, 0.4], to: [3.35, yc(split0) - 0.7] },
           { text: 'Bulb: a little reversed flow along the outer wall is normal', at: [0.3, 0.45], to: [split0 + 0.35, yc(split0 + 0.35) + 0.62], tone: 'amber' },
         ],
       };
