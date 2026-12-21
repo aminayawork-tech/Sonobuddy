@@ -341,7 +341,7 @@ const KNOB_PREVIEW: ImageGuide = {
   },
 };
 
-function ScreenKnobology({ onNext }: { onNext: () => void }) {
+export function ScreenKnobology({ onNext, stepLabel = '04 →' }: { onNext: () => void; stepLabel?: string }) {
   const groups = [
     { Icon: SlidersHorizontal, title: 'Machine controls', desc: 'Depth, gain, TGC, focus, spectral & color Doppler', tile: TILE.protocols },
     { Icon: Crosshair,         title: 'Measuring',        desc: 'Calipers on the CBD, AAA, kidney, CRL & thyroid', tile: TILE.measurements },
@@ -379,7 +379,7 @@ function ScreenKnobology({ onNext }: { onNext: () => void }) {
       <div className="flex-1" />
 
       <div className="mt-6">
-        <CtaButton label="One more thing" stepLabel="04 →" onClick={onNext} />
+        <CtaButton label="One more thing" stepLabel={stepLabel} onClick={onNext} />
       </div>
     </div>
   );
