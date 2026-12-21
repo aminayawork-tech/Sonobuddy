@@ -4,9 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback } from 'react';
 import { Screen5 } from '@/components/Onboarding';
 import OnboardingV2 from '@/components/onboarding/OnboardingV2';
-import { MySpecialty, RecentlyViewed } from '@/components/home/WorkspaceSections';
+import { RecentlyViewed } from '@/components/home/WorkspaceSections';
 import WorkspaceSettings, { type WorkspaceSettingsMode } from '@/components/WorkspaceSettings';
-import { setQuick, setSpecialties, useExpanded } from '@/lib/workspace';
+import { resetList, setSpecialties, type WorkspaceItem } from '@/lib/workspace';
+import MyList from '@/components/home/MyList';
 import { chooseTopics } from '@/lib/notify';
 import type { PushTopic } from '@/lib/pushTopics';
 import PaywallModal from '@/components/PaywallModal';
@@ -36,125 +37,13 @@ import { openSonoPass } from '@/lib/sonopass';
 import { openSonoBuddyAI } from '@/lib/sonobuddy-ai';
 import { recordEvent } from '@/lib/tap-tracking';
 
-// ── Quick Access types & defaults ────────────────────────────────────────────
-
-type QuickAccessItem = {
-  id: string;
-  label: string;
-  href: string;
-  type: 'protocol' | 'calculator' | 'measurement' | 'pathology';
-  category: string;
-};
-
-const CATEGORY_STYLE: Record<string, { iconBg: string; iconColor: string; Icon: LucideIcon }> = {
-  vascular:       { iconBg: 'bg-sky-100',    iconColor: 'text-sky-600',    Icon: Activity     },
-  abdomen:        { iconBg: 'bg-amber-100',  iconColor: 'text-amber-600',  Icon: Stethoscope  },
-  ob:             { iconBg: 'bg-pink-100',   iconColor: 'text-pink-600',   Icon: Baby         },
-  thyroid:        { iconBg: 'bg-violet-100', iconColor: 'text-violet-600', Icon: Scan         },
-  cardiac:        { iconBg: 'bg-rose-100',   iconColor: 'text-rose-600',   Icon: Heart        },
-  msk:            { iconBg: 'bg-green-100',  iconColor: 'text-green-600',  Icon: Bone         },
-  breast:         { iconBg: 'bg-fuchsia-100',iconColor: 'text-fuchsia-600',Icon: CircleDot    },
-  'calc-vascular':{ iconBg: 'bg-purple-100', iconColor: 'text-purple-600', Icon: BarChart2    },
-  'calc-abdomen': { iconBg: 'bg-amber-100',  iconColor: 'text-amber-600',  Icon: Calculator   },
-  'calc-ob':      { iconBg: 'bg-pink-100',   iconColor: 'text-pink-600',   Icon: Calculator   },
-  'calc-general': { iconBg: 'bg-teal-100',   iconColor: 'text-teal-600',   Icon: Gauge        },
-  meas:           { iconBg: 'bg-blue-100',   iconColor: 'text-blue-600',   Icon: Ruler        },
-  path:           { iconBg: 'bg-red-100',    iconColor: 'text-red-600',    Icon: Microscope   },
-};
-
-// Purpose-built icons for every specific exam/calculator — the broad
-// category style above (one icon per modality) left every vascular protocol
-// sharing a single glyph, gave Pelvic US the same heart as a cardiac echo,
-// and every OB/general calculator sharing one generic icon with its
-// siblings. These take priority over the category default wherever an item
-// id matches, including in the "choose a quick access item" picker list,
-// which lists every protocol and calculator, not just the Quick Access
-// defaults — so every one of them needs its own entry here, not only the 8
-// that start pinned to the home screen.
-const ITEM_ICON_OVERRIDES: Record<string, { iconBg: string; iconColor: string; Icon: LucideIcon }> = {
-  // Vascular protocols
-  'carotid-duplex':        { iconBg: 'bg-sky-100',     iconColor: 'text-sky-600',     Icon: Waves        }, // blood flow through the neck vessels
-  'dvt-lower':              { iconBg: 'bg-cyan-100',    iconColor: 'text-cyan-600',    Icon: Footprints   }, // lower-extremity exam
-  'aorta-screening':        { iconBg: 'bg-orange-100',  iconColor: 'text-orange-600',  Icon: Siren        }, // AAA screening catches a life-threatening finding
-  'ue-arterial':            { iconBg: 'bg-blue-100',    iconColor: 'text-blue-600',    Icon: BicepsFlexed }, // upper-extremity exam
-  'ue-venous':              { iconBg: 'bg-indigo-100',  iconColor: 'text-indigo-600',  Icon: Hand         }, // also upper-extremity, distinct from the arterial study
-  'vein-mapping':           { iconBg: 'bg-teal-100',    iconColor: 'text-teal-600',    Icon: Map          }, // literally mapping a vein's course
-  'av-fistula-graft':       { iconBg: 'bg-violet-100',  iconColor: 'text-violet-600',  Icon: GitMerge     }, // an artery and vein surgically joined
-  'tcd':                    { iconBg: 'bg-fuchsia-100', iconColor: 'text-fuchsia-600', Icon: Brain        }, // transcranial — through the skull to brain flow
-  'venous-reflux':          { iconBg: 'bg-amber-100',   iconColor: 'text-amber-600',   Icon: ArrowDownUp  }, // reflux is backward/bidirectional flow
-  'abi-psr':                { iconBg: 'bg-lime-100',    iconColor: 'text-lime-600',    Icon: Thermometer  }, // segmental pressure measurements
-  'renal-duplex':           { iconBg: 'bg-emerald-100', iconColor: 'text-emerald-600', Icon: Filter       }, // kidneys filter blood
-  // Abdomen protocols
-  'male-pelvis':            { iconBg: 'bg-stone-100',   iconColor: 'text-stone-600',   Icon: User         },
-  'hernia-abdominal-wall':  { iconBg: 'bg-orange-100',  iconColor: 'text-orange-600',  Icon: Layers       }, // a weakness through the wall's layers
-  // OB protocols
-  'ob-first-trimester':     { iconBg: 'bg-pink-100',    iconColor: 'text-pink-600',    Icon: Calendar     }, // dating scan — distinct from Pelvic US
-  'pelvic-us':              { iconBg: 'bg-pink-100',    iconColor: 'text-pink-600',    Icon: Baby         }, // OB/GYN, not the heart cardiac uses
-  // Vascular calculators
-  'calc-abi':               { iconBg: 'bg-purple-100',  iconColor: 'text-purple-600',  Icon: Divide       }, // ABI is a ratio between two pressures
-  'calc-resistive-index':   { iconBg: 'bg-sky-100',     iconColor: 'text-sky-600',     Icon: AudioWaveform}, // derived from a Doppler waveform
-  'calc-psv-ratio':         { iconBg: 'bg-rose-100',    iconColor: 'text-rose-600',    Icon: Scale        }, // a ratio between two velocities
-  'calc-carotid-stenosis':  { iconBg: 'bg-indigo-100',  iconColor: 'text-indigo-600',  Icon: Percent      }, // stenosis is graded as a % narrowing
-  // OB calculators
-  'calc-afi':               { iconBg: 'bg-sky-100',     iconColor: 'text-sky-600',     Icon: Droplet      }, // amniotic fluid
-  'calc-gestational-age-crl': { iconBg: 'bg-pink-100',  iconColor: 'text-pink-600',    Icon: Ruler        }, // measuring crown-rump length
-  'calc-edd-lmp':           { iconBg: 'bg-rose-100',    iconColor: 'text-rose-600',    Icon: CalendarClock}, // a due-date countdown
-  // General calculators
-  'calc-volume-ellipsoid':  { iconBg: 'bg-teal-100',    iconColor: 'text-teal-600',    Icon: Box          }, // a 3D volume formula
-};
-
-function getStyle(item: QuickAccessItem) {
-  if (ITEM_ICON_OVERRIDES[item.id]) return ITEM_ICON_OVERRIDES[item.id];
-  const key = item.type === 'calculator' ? `calc-${item.category}` : item.type === 'measurement' ? 'meas' : item.type === 'pathology' ? 'path' : item.category;
-  return CATEGORY_STYLE[key] ?? { iconBg: 'bg-slate-100', iconColor: 'text-slate-500', Icon: ClipboardList };
-}
-
-const DEFAULT_QUICK_ITEMS: QuickAccessItem[] = [
-  { id: 'carotid-duplex',        label: 'Carotid Duplex',    href: '/protocols/carotid-duplex',        type: 'protocol',   category: 'vascular' },
-  { id: 'dvt-lower',             label: 'DVT Lower',         href: '/protocols/dvt-lower',             type: 'protocol',   category: 'vascular' },
-  { id: 'ue-arterial',           label: 'UE Arterial',       href: '/protocols/ue-arterial',           type: 'protocol',   category: 'vascular' },
-  { id: 'echo-tte',              label: 'Echo / TTE',        href: '/protocols/echo-tte',              type: 'protocol',   category: 'cardiac'  },
-  { id: 'pelvic-us',             label: 'Pelvic US',         href: '/protocols/pelvic-us',             type: 'protocol',   category: 'ob'       },
-  { id: 'thyroid-ultrasound',    label: 'Thyroid US',        href: '/protocols/thyroid-ultrasound',    type: 'protocol',   category: 'thyroid'  },
-  { id: 'calc-abi',              label: 'ABI Calc',          href: '/calculators?id=abi',              type: 'calculator', category: 'vascular' },
-  { id: 'calc-carotid-stenosis', label: 'Carotid Stenosis',  href: '/calculators?id=carotid-stenosis', type: 'calculator', category: 'vascular' },
-];
-
-const LS_KEY = 'sonobuddy-quick-access';
-// No practical cap: people add as many as they like; the home screen shows the first row.
-const MAX_ITEMS = 30;
-const QUICK_VISIBLE = 3;
-
-// ── Picker data ───────────────────────────────────────────────────────────────
-
-type PickerEntry = QuickAccessItem & { subtitle: string };
-
-const ALL_PICKER_ENTRIES: PickerEntry[] = [
-  ...protocols.map((p) => ({
-    id: p.id,
-    label: p.name,
-    subtitle: `Protocol · ${p.category}`,
-    href: `/protocols/${p.id}`,
-    type: 'protocol' as const,
-    category: p.category,
-  })),
-  ...calculators.map((c) => ({
-    id: `calc-${c.id}`,
-    label: c.name,
-    subtitle: `Calculator · ${c.category}`,
-    href: `/calculators?id=${c.id}`,
-    type: 'calculator' as const,
-    category: c.category,
-  })),
-];
-
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-function isItemFree(item: QuickAccessItem): boolean {
+function isItemFree(item: WorkspaceItem): boolean {
   if (item.type === 'protocol') return FREE_PROTOCOL_IDS.has(item.id);
   if (item.type === 'measurement') return FREE_MEASUREMENT_IDS.has(item.id.replace(/^meas-/, ''));
   if (item.type === 'pathology') return FREE_PATHOLOGY_IDS.has(item.id.replace(/^path-/, ''));
-  // Quick access calculator ids are prefixed 'calc-'
+  // Calculator ids are prefixed 'calc-'
   return FREE_CALCULATOR_IDS.has(item.id.replace(/^calc-/, ''));
 }
 
@@ -205,12 +94,6 @@ export default function HomePage() {
       .catch(() => { /* keep the locally computed hook */ });
   }, []);
 
-  // Quick Access state
-  const [quickItems, setQuickItems] = useState<QuickAccessItem[]>(DEFAULT_QUICK_ITEMS);
-  const [editMode, setEditMode] = useState(false);
-  const [showAllQuick, setShowAllQuick] = useExpanded('quick');
-  const [showPicker, setShowPicker] = useState(false);
-  const [pickerQuery, setPickerQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [settings, setSettings] = useState<WorkspaceSettingsMode | null>(null);
   const giftAvailable = useGiftAvailable();
@@ -225,44 +108,6 @@ export default function HomePage() {
       setShowOnboarding(true);
     }
   }, []);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(LS_KEY);
-      if (saved) setQuickItems(JSON.parse(saved));
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(LS_KEY, JSON.stringify(quickItems));
-    } catch {}
-  }, [quickItems]);
-
-  const removeItem = useCallback((id: string) => {
-    setQuickItems((prev) => prev.filter((item) => item.id !== id));
-  }, []);
-
-  const addItem = useCallback((entry: PickerEntry) => {
-    setQuickItems((prev) => {
-      if (prev.find((i) => i.id === entry.id)) return prev;
-      if (prev.length >= MAX_ITEMS) return prev;
-      const { subtitle: _s, ...item } = entry;
-      return [...prev, item];
-    });
-    setShowPicker(false);
-    setPickerQuery('');
-  }, []);
-
-  const pickerEntries = pickerQuery.trim()
-    ? ALL_PICKER_ENTRIES.filter((e) =>
-        e.label.toLowerCase().includes(pickerQuery.toLowerCase()) ||
-        e.subtitle.toLowerCase().includes(pickerQuery.toLowerCase())
-      )
-    : ALL_PICKER_ENTRIES;
-
-  const addedIds = new Set(quickItems.map((i) => i.id));
-  const isFull = quickItems.length >= MAX_ITEMS;
 
   function completeOnboarding() {
     localStorage.setItem('sonobuddy_onboarded', '1');
@@ -282,10 +127,9 @@ export default function HomePage() {
             onSkip={onSkip}
           />
         )}
-        onDone={({ specialties, notify, quick }) => {
+        onDone={({ specialties, notify }) => {
           setSpecialties(specialties);
-          setQuick(quick);
-          setQuickItems(quick);
+          resetList(); // My specialty starts with everything for what they picked
           void chooseTopics(notify ? (notify as PushTopic[]) : 'off');
           completeOnboarding();
         }}
@@ -424,95 +268,13 @@ export default function HomePage() {
         </button>
       </div>
 
-      {/* My specialty (replaces the old Browse list: the bottom bar links to each section) */}
-      <MySpecialty onEdit={() => setSettings('specialties')} />
-
-      {/* Quick Access */}
-      <div className="px-5 mb-7">
-        <div className="flex items-center justify-between mb-3">
-          <p className="text-[11px] font-bold text-sono-muted uppercase tracking-widest">Quick Access</p>
-          <div className="flex items-center gap-4">
-          {!editMode && (
-            <button
-              onClick={() => { recordEvent('home:qa-add'); setShowPicker(true); }}
-              className="flex items-center gap-1 text-[11px] font-semibold text-sono-blue"
-            >
-              <Plus size={13} /><span>Add</span>
-            </button>
-          )}
-          <button
-            onClick={() => setEditMode((v) => !v)}
-            className="flex items-center gap-1 text-[11px] font-semibold text-sono-blue"
-          >
-            {editMode ? (
-              <><Check size={13} /><span>Done</span></>
-            ) : (
-              <><Pencil size={13} /><span>Edit</span></>
-            )}
-          </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 lg:grid-cols-5 gap-2">
-          {(showAllQuick || editMode ? quickItems : quickItems.slice(0, QUICK_VISIBLE)).map((item) => {
-            const { Icon, iconBg, iconColor } = getStyle(item);
-            const locked = !isPremium && !isItemFree(item);
-            return (
-              <div key={item.id} className="relative">
-                <button
-                  onClick={() => {
-                    if (editMode) return;
-                    if (locked) { openPaywall('quick-access'); return; }
-                    recordEvent('home:qa-tap');
-                    router.push(item.href);
-                  }}
-                  className="w-full card card-press rounded-2xl py-3 px-2 text-center"
-                >
-                  <div className={`${iconBg} relative w-9 h-9 rounded-xl flex items-center justify-center mx-auto mb-1.5`}>
-                    <Icon size={18} className={iconColor} strokeWidth={2} />
-                    {locked && (
-                      <span className="pro-badge absolute -top-1.5 -right-2.5 px-1 py-0.5">
-                        <Lock size={9} strokeWidth={3} />
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-[11px] text-slate-700 font-semibold leading-tight">{item.label}</div>
-                </button>
-                {editMode && (
-                  <button
-                    onClick={() => removeItem(item.id)}
-                    className="absolute -top-1.5 -right-1.5 bg-red-500 rounded-full w-5 h-5 flex items-center justify-center shadow-md z-10"
-                  >
-                    <X size={11} className="text-white" strokeWidth={3} />
-                  </button>
-                )}
-              </div>
-            );
-          })}
-
-          {(quickItems.length === 0 || editMode) && !isFull && (
-            <button
-              onClick={() => { recordEvent('home:qa-add'); setShowPicker(true); }}
-              className="bg-white/50 border-2 border-dashed border-slate-300/70 rounded-2xl py-3 px-2 text-center card-press flex flex-col items-center justify-center gap-1"
-            >
-              <div className="bg-slate-100 w-9 h-9 rounded-xl flex items-center justify-center">
-                <Plus size={18} className="text-slate-400" strokeWidth={2} />
-              </div>
-              <div className="text-[10px] text-slate-400 font-semibold leading-tight">Add</div>
-            </button>
-          )}
-        </div>
-        {!editMode && quickItems.length > QUICK_VISIBLE && (
-          <button
-            onClick={() => { if (!showAllQuick) recordEvent('home:qa-show-all'); setShowAllQuick(!showAllQuick); }}
-            className="mt-2.5 w-full text-center text-[13px] font-semibold text-sono-blue py-1.5"
-          >
-            {showAllQuick ? 'Show less' : `Show all ${quickItems.length}`}
-          </button>
-        )}
-      </div>
-
+      {/* Recently viewed, then My specialty: one list people edit (it replaced Browse and Quick Access) */}
       <RecentlyViewed />
+      <MyList
+        isLocked={(item) => !isPremium && !isItemFree(item)}
+        onLocked={() => openPaywall('my-list')}
+        onPickSpecialty={() => setSettings('specialties')}
+      />
 
       {settings && <WorkspaceSettings mode={settings} onClose={() => setSettings(null)} />}
 
@@ -615,61 +377,6 @@ export default function HomePage() {
       <div className="px-5 pb-4 text-center">
         <p className="text-[11px] text-sono-muted">SonoBuddy · Made for sonographers</p>
       </div>
-
-      {/* Picker modal */}
-      {showPicker && (
-        <div className="fixed inset-0 z-50 flex flex-col">
-          <div className="flex-1 bg-black/40" onClick={() => { setShowPicker(false); setPickerQuery(''); }} />
-          <div className="bg-sono-dark rounded-t-3xl border-t border-sono-border max-h-[80vh] flex flex-col">
-            <div className="flex justify-center pt-3 pb-1">
-              <div className="w-10 h-1 bg-slate-300 rounded-full" />
-            </div>
-            <div className="px-5 pt-2 pb-3 flex items-center justify-between">
-              <h2 className="text-base font-black text-slate-900 tracking-tight">Add to Quick Access</h2>
-              <button onClick={() => { setShowPicker(false); setPickerQuery(''); }}>
-                <X size={20} className="text-slate-400" />
-              </button>
-            </div>
-            <div className="px-5 pb-3">
-              <input
-                autoFocus
-                type="text"
-                value={pickerQuery}
-                onChange={(e) => setPickerQuery(e.target.value)}
-                placeholder='Search protocols & calculators…'
-                className="w-full bg-sono-card border border-sono-border rounded-xl px-4 py-2.5 text-slate-900 placeholder-sono-muted focus:outline-none focus:border-sono-blue text-sm"
-              />
-            </div>
-            <div className="overflow-y-auto px-5 pb-8 space-y-2">
-              {pickerEntries.map((entry) => {
-                const { Icon, iconBg, iconColor } = getStyle(entry);
-                const already = addedIds.has(entry.id);
-                return (
-                  <button
-                    key={entry.id}
-                    disabled={already}
-                    onClick={() => addItem(entry)}
-                    className={`w-full flex items-center gap-3 bg-sono-card border rounded-2xl px-4 py-3 text-left transition-all ${
-                      already
-                        ? 'border-sono-border opacity-40'
-                        : 'border-sono-border active:scale-[0.98] hover:border-sono-blue/50'
-                    }`}
-                  >
-                    <div className={`${iconBg} w-9 h-9 rounded-xl flex items-center justify-center shrink-0`}>
-                      <Icon size={18} className={iconColor} strokeWidth={2} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[14px] font-semibold text-slate-900 truncate">{entry.label}</div>
-                      <div className="text-[11px] text-sono-muted">{entry.subtitle}</div>
-                    </div>
-                    {already && <span className="text-[11px] text-sono-muted shrink-0">Added</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ── Feedback Modal ── */}
       {feedbackOpen && (

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { DEFAULT_TOPICS, SpecialtyGrid, TopicList } from '@/components/onboarding/OnboardingV2';
-import { getSpecialties, setSpecialties, type Specialty } from '@/lib/workspace';
+import { getSpecialties, setSpecialties, syncListWithSpecialties, type Specialty } from '@/lib/workspace';
 import { chooseTopics, getTopics } from '@/lib/notify';
 import type { PushTopic } from '@/lib/pushTopics';
 import { recordEvent } from '@/lib/tap-tracking';
@@ -20,6 +20,7 @@ export default function WorkspaceSettings({ mode, onClose }: { mode: WorkspaceSe
   function save() {
     if (mode === 'specialties') {
       setSpecialties(picked);
+      syncListWithSpecialties();
       recordEvent('workspace:specialties-saved');
     } else {
       void chooseTopics(on.length ? (on as PushTopic[]) : 'off');

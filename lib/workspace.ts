@@ -25,6 +25,8 @@ export const QUICK_MAX = 30;
 const RECENT_KEY = 'sb_recent';
 const RECENT_MAX = 12;
 const SPECIALTY_KEY = 'sb_specialties';
+const LIST_KEY = 'sb_my_list';
+const REMOVED_KEY = 'sb_my_list_removed';
 
 /* ── Item lookup ─────────────────────────────────────────────────────────── */
 
@@ -54,7 +56,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => {
   listeners.add(l);
-  const onStorage = (e: StorageEvent) => { if (!e.key || [QUICK_KEY, RECENT_KEY, SPECIALTY_KEY, 'sb_home_expanded'].includes(e.key)) l(); };
+  const onStorage = (e: StorageEvent) => { if (!e.key || [QUICK_KEY, RECENT_KEY, SPECIALTY_KEY, 'sb_home_expanded', LIST_KEY, REMOVED_KEY].includes(e.key)) l(); };
   window.addEventListener('storage', onStorage);
   return () => { listeners.delete(l); window.removeEventListener('storage', onStorage); };
 };
@@ -77,28 +79,10 @@ function write(key: string, value: unknown) {
 
 const EMPTY: never[] = [];
 
-/* ── Quick Access (pins) ─────────────────────────────────────────────────── */
+/* ── Old Quick Access (read once, to carry people's picks into My specialty) ── */
 
 export const getQuick = (): WorkspaceItem[] | null => read<WorkspaceItem[] | null>(QUICK_KEY, null);
 export const setQuick = (items: WorkspaceItem[]) => write(QUICK_KEY, items.slice(0, QUICK_MAX));
-
-export function useQuick(fallback: WorkspaceItem[]): WorkspaceItem[] {
-  const v = useSyncExternalStore(subscribe, () => getQuick(), () => null);
-  return v ?? fallback;
-}
-
-export function isPinned(id: string): boolean {
-  return (getQuick() ?? []).some((i) => i.id === id);
-}
-
-/** Pin or unpin. Returns 'pinned', 'unpinned' or 'full' (Quick Access holds 8). */
-export function togglePin(item: WorkspaceItem, fallback: WorkspaceItem[]): 'pinned' | 'unpinned' | 'full' {
-  const list = getQuick() ?? fallback;
-  if (list.some((i) => i.id === item.id)) { setQuick(list.filter((i) => i.id !== item.id)); return 'unpinned'; }
-  if (list.length >= QUICK_MAX) return 'full';
-  setQuick([...list, item]);
-  return 'pinned';
-}
 
 /* ── Recently viewed ─────────────────────────────────────────────────────── */
 
@@ -168,4 +152,118 @@ export function specialtyItems(picked: Specialty[]): WorkspaceItem[] {
   });
   for (let i = 0; i < 5; i++) lists.forEach((l) => add(l[i] ?? null));
   return out.slice(0, 12);
+}
+
+/* ── My specialty: one editable list (replaces Quick Access) ──────────────── */
+
+const ALL_ITEMS = (): WorkspaceItem[] => [
+  ...protocols.map((p) => itemFor('protocol', p.id)!),
+  ...measurements.map((m) => itemFor('measurement', m.id)!),
+  ...calculators.map((c) => itemFor('calculator', c.id)!),
+  ...pathologies.map((p) => itemFor('pathology', p.id)!),
+];
+export const allItems = ALL_ITEMS;
+
+/** Everything that belongs to a specialty, by type. */
+const SPECIALTY_ALL: Record<Specialty, { p: (x: { id: string; category: string }) => boolean; m: (x: { id: string; category: string }) => boolean; c: string[]; path: (x: { id: string; category: string }) => boolean }> = {
+  vascular: { p: (x) => x.category === 'vascular', m: (x) => x.category === 'vascular', c: ['abi', 'carotid-stenosis', 'psv-ratio', 'resistive-index'], path: (x) => x.category === 'vascular' },
+  abdomen: { p: (x) => ['ruo', 'aorta-screening', 'renal-duplex', 'male-pelvis', 'hernia-abdominal-wall'].includes(x.id), m: (x) => x.category === 'abdomen', c: ['resistive-index', 'volume-ellipsoid'], path: (x) => x.category === 'abdomen' },
+  ob: { p: (x) => x.category === 'ob', m: (x) => x.category === 'ob', c: ['gestational-age-crl', 'edd-lmp', 'afi'], path: (x) => x.category === 'ob' },
+  echo: { p: (x) => x.category === 'cardiac', m: (x) => x.category === 'cardiac', c: [], path: (x) => x.category === 'cardiac' },
+  thyroid: { p: (x) => x.category === 'thyroid', m: (x) => x.category === 'thyroid' || ['lymph-node-size', 'parotid-submandibular-gland'].includes(x.id), c: ['thyroid-volume'], path: (x) => x.category === 'thyroid' || x.id === 'lymph-node-reactive-vs-malignant' },
+  msk: { p: (x) => x.category === 'msk', m: (x) => x.category === 'musculoskeletal', c: [], path: (x) => x.category === 'msk' },
+  smallparts: { p: (x) => ['breast-ultrasound', 'male-pelvis', 'hernia-abdominal-wall'].includes(x.id), m: (x) => x.category === 'superficial', c: ['volume-ellipsoid'], path: (x) => x.category === 'superficial' || x.id === 'testicular-torsion' },
+  student: { p: (x) => SPECIALTY_CONTENT.student.protocols.includes(x.id), m: (x) => SPECIALTY_CONTENT.student.measurements.includes(x.id), c: ['resistive-index'], path: (x) => SPECIALTY_CONTENT.student.pathologies.includes(x.id) },
+};
+
+/** Default list for one specialty: its highlights first, then everything else that belongs to it. */
+function listForSpecialty(s: Specialty): WorkspaceItem[] {
+  const out: WorkspaceItem[] = [];
+  const add = (i: WorkspaceItem | null) => { if (i && !out.some((o) => o.id === i.id)) out.push(i); };
+  const c = SPECIALTY_CONTENT[s];
+  for (const key of c.quick) { const [t, id] = key.split(':'); add(itemFor(t === 'c' ? 'calculator' : 'protocol', id)); }
+  c.measurements.forEach((id) => add(itemFor('measurement', id)));
+  c.pathologies.forEach((id) => add(itemFor('pathology', id)));
+  const f = SPECIALTY_ALL[s];
+  protocols.filter(f.p).forEach((x) => add(itemFor('protocol', x.id)));
+  measurements.filter(f.m).forEach((x) => add(itemFor('measurement', x.id)));
+  f.c.forEach((id) => add(itemFor('calculator', id)));
+  pathologies.filter(f.path).forEach((x) => add(itemFor('pathology', x.id)));
+  return out;
+}
+
+/** Default list for the chosen specialties: highlights of each first (taking turns), then the rest. */
+export function defaultList(picked: Specialty[]): WorkspaceItem[] {
+  const lists = (picked.length ? picked : (['student'] as Specialty[])).map(listForSpecialty);
+  const out: WorkspaceItem[] = [];
+  const longest = Math.max(...lists.map((l) => l.length));
+  for (let i = 0; i < longest; i++) for (const l of lists) { const it = l[i]; if (it && !out.some((o) => o.id === it.id)) out.push(it); }
+  return out;
+}
+
+/** The old Quick Access defaults: not a real choice, so not carried over. */
+const OLD_DEFAULT_QUICK = ['carotid-duplex', 'dvt-lower', 'ue-arterial', 'echo-tte', 'pelvic-us', 'thyroid-ultrasound', 'calc-abi', 'calc-carotid-stenosis'];
+
+function initialList(): WorkspaceItem[] {
+  const picked = getSpecialties();
+  const quick = (getQuick() ?? []).filter((q) => q && q.id && q.href);
+  const custom = quick.length && !(quick.length === OLD_DEFAULT_QUICK.length && quick.every((q, i) => q.id === OLD_DEFAULT_QUICK[i]));
+  const base = defaultList(picked);
+  const carried = custom ? quick : [];
+  return [...carried, ...base.filter((b) => !carried.some((c) => c.id === b.id))];
+}
+
+const removedIds = () => read<string[]>(REMOVED_KEY, EMPTY);
+
+export function getMyList(): WorkspaceItem[] {
+  const stored = read<WorkspaceItem[] | null>(LIST_KEY, null);
+  return stored ?? initialList();
+}
+export const setMyList = (items: WorkspaceItem[]) => write(LIST_KEY, items);
+
+let listCache: { raw: string; list: WorkspaceItem[] } | null = null;
+function listSnapshot(): WorkspaceItem[] {
+  const list = getMyList();
+  const raw = JSON.stringify(list);
+  if (!listCache || listCache.raw !== raw) listCache = { raw, list };
+  return listCache.list;
+}
+export const useMyList = () => useSyncExternalStore(subscribe, listSnapshot, () => EMPTY as WorkspaceItem[]);
+
+export function removeFromList(id: string) {
+  setMyList(getMyList().filter((i) => i.id !== id));
+  write(REMOVED_KEY, Array.from(new Set([...removedIds(), id])));
+}
+export function addToList(item: WorkspaceItem, where: 'top' | 'bottom' = 'top') {
+  const list = getMyList().filter((i) => i.id !== item.id);
+  setMyList(where === 'top' ? [item, ...list] : [...list, item]);
+  write(REMOVED_KEY, removedIds().filter((x) => x !== item.id));
+}
+export function moveInList(id: string, dir: -1 | 1) {
+  const list = [...getMyList()];
+  const i = list.findIndex((x) => x.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  setMyList(list);
+}
+export function resetList() {
+  write(REMOVED_KEY, []);
+  setMyList(defaultList(getSpecialties()));
+}
+/** After specialties change: add the new ones' items at the bottom, keeping the person's order and removals. */
+export function syncListWithSpecialties() {
+  const list = getMyList();
+  const removed = new Set(removedIds());
+  const extra = defaultList(getSpecialties()).filter((d) => !removed.has(d.id) && !list.some((l) => l.id === d.id));
+  setMyList([...list, ...extra]);
+}
+
+export const isPinned = (id: string) => getMyList().some((i) => i.id === id);
+
+/** The star on content pages: add to the top of My specialty, or take it off. */
+export function togglePin(item: WorkspaceItem): 'pinned' | 'unpinned' {
+  if (isPinned(item.id)) { removeFromList(item.id); return 'unpinned'; }
+  addToList(item, 'top');
+  return 'pinned';
 }

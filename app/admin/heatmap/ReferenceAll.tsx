@@ -152,11 +152,11 @@ export default function ReferenceAll({ token, api, onPick }: { token: string; ap
         <Box title="Home screen" sub="Taps, all platforms (counted since Dec 21)">
           <div className="space-y-1">
             {([
-              ['Quick Access items', sum('home:qa-tap')],
-              ['Locked Quick Access → paywall', sum('paywall:trigger:quick-access')],
-              ['Quick Access “Show all”', sum('home:qa-show-all')],
-              ['Quick Access “Add”', sum('home:qa-add')],
-              ['My specialty items', sum('home:specialty-tap')],
+              ['My specialty items', sum('home:list-tap') + sum('home:specialty-tap')],
+              ['Locked item → paywall', sum('paywall:trigger:my-list') + sum('paywall:trigger:quick-access')],
+              ['“Show all”', sum('home:list-show-all')],
+              ['Opened Edit', sum('home:list-edit')],
+              ['Added an item', sum('home:list-add')],
               ['Recently viewed items', sum('home:recent-tap')],
               ['Pinned with the star', list.reduce((a, s) => a + s.ins.named.filter((n) => n.name.startsWith('pin:pinned')).reduce((x, n) => x + n.count, 0), 0)],
             ] as [string, number][]).map(([name, n]) => (
