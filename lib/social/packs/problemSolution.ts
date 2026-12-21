@@ -23,8 +23,9 @@ const VIDEOS: [string, App, string, string, string, string][] = [
   ['knobology', 'reference', 'Which knob do you turn?', 'knobology.mp4',
     'Image too dark, too bright, too grainy: which knob do you turn? 🎛️ Learn depth, gain, TGC and Doppler by doing, on a simulated machine.',
     '#knobology #ultrasoundphysics'],
-  ['prep-cost', 'prep', 'Registry prep: $300+ per exam?', 'registry-prep-cost.mp4',
-    'Paying $300+ per specialty for registry review, with access that expires? 💸 SonoBuddy Prep covers all 9 ARDMS registries with one payment.',
+  // "-2": re-cut with the new Pro pricing; pack-prep-price swaps it in for the old post.
+  ['prep-cost-2', 'prep', 'Registry prep: $300+ per exam?', 'registry-prep-cost-v2.mp4',
+    'Paying $300+ per specialty for registry review? 💸 SonoBuddy Prep covers all 9 ARDMS registries for $39.99 a year.',
     '#registryreview #mockexam'],
   ['ai-read', 'ai', 'What am I looking at?', 'read-ultrasound-images.mp4',
     'Staring at an ultrasound image with no idea what you\'re seeing? 🤔 Snap a teaching image, see the structures labeled, and ask why. A study tool, not a diagnosis.',
@@ -92,11 +93,11 @@ const YOUTUBE: [string, App, string, string, string][] = [
     "Knobology is usually taught fast: a lecture, a diagram, a few minutes on a machine. Here is why bad settings cost you, and how to practice depth, gain, TGC, focus, calipers and Doppler on a simulated machine.\n\n0:00 Which knob?\n0:06 Knobology is taught fast\n0:16 Bad settings cost you\n0:27 Learn it by doing\n0:34 Knobology Trainer\n0:43 Practice on a sim\n0:53 SonoBuddy\n\nSonoBuddy, the pocket reference for sonographers: normal values, step-by-step protocols with hands-on practice, calculators, pathology red flags, a sonography job board and a Knobology Trainer.\niPhone: https://apps.apple.com/us/app/sonobuddy-ultrasound-reference/id6761020726\nAndroid: https://play.google.com/store/apps/details?id=com.sonobuddy.app\n\nEducational reference only. Always follow your department protocols and the interpreting physician."
   ],
   [
-    "prep-cost",
+    "prep-cost-2",
     "prep",
     "Registry Review Courses Cost $300+ per Exam. Here Is a Cheaper Way to Study",
-    "registry-prep-cost-youtube.mp4",
-    "Many registry review courses charge $300 or more per specialty, and access often expires. Here is what to look for, and how SonoBuddy Prep covers every ARDMS registry with one payment.\n\n0:00 What registry prep costs\n0:06 It adds up fast\n0:17 The clock is running\n0:25 Same goal, different price\n0:37 Everything in one app\n0:45 Try it free first\n0:53 SonoBuddy Prep\n\nSonoBuddy Prep: practice questions, timed mock exams and flashcards for all 9 ARDMS registries. Pro Lifetime is one payment, no subscription.\niPhone: https://apps.apple.com/us/app/sonopass-ultrasound-exam-prep/id6832092029\nAndroid: https://play.google.com/store/apps/details?id=com.sonopass.app\nWeb: https://www.sonopass.com\n\nEducational reference only. Always follow your department protocols and the interpreting physician."
+    "registry-prep-cost-v2-youtube.mp4",
+    "Many registry review courses charge $300 or more per specialty, and access often expires. Here is what to look for, and how SonoBuddy Prep covers every ARDMS registry for $39.99 a year.\n\n0:00 What registry prep costs\n0:06 It adds up fast\n0:16 It stacks up\n0:24 Same goal, different price\n0:37 Everything in one app\n0:46 Try it free first\n0:54 SonoBuddy Prep\n\nSonoBuddy Prep: practice questions, timed mock exams and flashcards for all 9 ARDMS registries. Pro is $39.99 a year, or $79.99 one-time for Pro Lifetime.\niPhone: https://apps.apple.com/us/app/sonopass-ultrasound-exam-prep/id6832092029\nAndroid: https://play.google.com/store/apps/details?id=com.sonopass.app\nWeb: https://www.sonopass.com\n\nEducational reference only. Always follow your department protocols and the interpreting physician."
   ],
   [
     "ai-read",
@@ -124,3 +125,9 @@ export function problemSolutionYouTubePosts(now: string): PlannedPost[] {
     updatedAt: now,
   }));
 }
+
+/** Old Prep post id → its re-cut with the new Pro pricing. */
+export const PREP_PRICE_REPLACES: Record<string, string> = {
+  'problem-prep-cost-2': 'problem-prep-cost',
+  'problem-prep-cost-2-youtube': 'problem-prep-cost-youtube',
+};

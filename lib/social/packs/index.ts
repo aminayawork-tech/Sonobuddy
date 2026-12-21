@@ -3,7 +3,7 @@ import { decJanPosts } from './decJan';
 import { sonobuddyMorePosts } from './sonobuddyMore';
 import { guessNormalPosts, GUESS_REPLACES } from './guessNormal';
 import { explainerPosts } from './explainers';
-import { problemSolutionPosts, problemSolutionYouTubePosts } from './problemSolution';
+import { problemSolutionPosts, problemSolutionYouTubePosts, PREP_PRICE_REPLACES } from './problemSolution';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -25,4 +25,10 @@ export const PACKS: Pack[] = [
   { id: 'pack-guess-the-normal', posts: guessNormalPosts, replaces: GUESS_REPLACES },
   { id: 'pack-explainers', posts: explainerPosts },
   { id: 'pack-problem-solution', posts: (now) => [...problemSolutionPosts(now), ...problemSolutionYouTubePosts(now)] },
+  // The Prep video re-cut for the new Pro pricing ($39.99 a year / $79.99 Lifetime).
+  {
+    id: 'pack-prep-price',
+    posts: (now) => [...problemSolutionPosts(now), ...problemSolutionYouTubePosts(now)].filter((p) => p.id in PREP_PRICE_REPLACES),
+    replaces: PREP_PRICE_REPLACES,
+  },
 ];
