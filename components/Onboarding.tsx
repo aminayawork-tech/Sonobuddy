@@ -280,11 +280,11 @@ function Screen2({ onNext, onSkip }: { onNext: () => void; onSkip: () => void })
 /* ── Screen 3 — Everything in One Place ───────────────────────────────────── */
 function Screen3({ onNext }: { onNext: () => void }) {
   const features = [
-    { Icon: Ruler,         title: 'Measurements',  desc: '20+ normal value tables covering vascular, OB, thyroid, cardiac', tile: TILE.measurements },
+    { Icon: Ruler,         title: 'Measurements',  desc: 'Normal value tables for vascular, OB, thyroid, cardiac & more', tile: TILE.measurements },
     { Icon: ClipboardList, title: 'Protocols',     desc: 'Step-by-step exam guides with key images & checklists',          tile: TILE.protocols },
     { Icon: Calculator,    title: 'Calculators',   desc: 'ABI, RI, gestational age, EDD, thyroid volume & more',            tile: TILE.calculators },
-    { Icon: Microscope,    title: 'Pathologies',   desc: '50+ conditions with red flags & reporting tips',                  tile: TILE.pathologies },
-    { Icon: Newspaper,     title: 'Blog & Articles', desc: '170+ clinical guides and career articles',                      tile: TILE.articles },
+    { Icon: Microscope,    title: 'Pathologies',   desc: 'Conditions with red flags & reporting tips',                  tile: TILE.pathologies },
+    { Icon: Newspaper,     title: 'Blog & Articles', desc: 'Clinical guides and career articles',                      tile: TILE.articles },
     { Icon: Briefcase,     title: 'Jobs',          desc: 'Sonographer openings, updated regularly',                         tile: TILE.jobs },
   ];
 
@@ -374,7 +374,7 @@ export function ScreenKnobology({ onNext, stepLabel = '04 →' }: { onNext: () =
           </div>
         ))}
       </div>
-      <p className="text-[12px] text-slate-500 mt-3">14 hands-on lessons on a simulated machine. Two are free to try.</p>
+      <p className="text-[12px] text-slate-500 mt-3">Hands-on lessons on a simulated machine. Two are free to try.</p>
 
       <div className="flex-1" />
 
@@ -438,7 +438,7 @@ export function Screen5({
     { Icon: Calculator,    label: 'All Clinical Calculators',      value: 29, tile: TILE.calculators },
     { Icon: Microscope,    label: 'Complete Pathology Library',    value: 39, tile: TILE.pathologies },
     { Icon: Briefcase,     label: 'Full Sonography Job Board',     value: 19, tile: TILE.jobs },
-    { Icon: SlidersHorizontal, label: 'Knobology Trainer: 14 lessons', value: 29, tile: TILE.protocols },
+    { Icon: SlidersHorizontal, label: 'Knobology Trainer', value: 29, tile: TILE.protocols },
   ];
   // Pro perk: 1 month of SonoBuddy AI Pro, shown only in the apps while codes remain.
   const giftOffered = useGiftAvailable();
