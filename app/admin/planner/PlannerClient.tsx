@@ -10,9 +10,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Image as ImageIcon, LayoutGrid,
-  Loader2, Plus, Send, Sparkles, Trash2, Video, X,
+  Copy, Download, Loader2, Plus, Send, Share2, Sparkles, Trash2, Video, X,
 } from 'lucide-react';
-import type { BufferChannel, PlannedPost, PlannerSettings, PostStatus } from '@/lib/social/types';
+import type { BufferChannel, PlannedMedia, PlannedPost, PlannerSettings, PostStatus } from '@/lib/social/types';
 import type { PublishedPost } from '@/lib/social/blog';
 import BlogView from './BlogView';
 import SoundPanel from './SoundPanel';
@@ -844,6 +844,10 @@ function Editor(p: {
                   // eslint-disable-next-line @next/next/no-img-element
                   : <img src={m.url} alt="" className="w-full rounded-xl border border-slate-200" />}
                 {!locked && <button onClick={() => set({ media: d.media.filter((_, j) => j !== i) })} className="absolute top-1.5 right-1.5 bg-white/90 rounded-full p-1" aria-label="Remove media"><X size={14} /></button>}
+                <button onClick={() => void downloadMedia(m, fileName(d, m, i))}
+                  className="mt-1 w-full inline-flex items-center justify-center gap-1 rounded-lg bg-slate-100 hover:bg-slate-200 py-1.5 text-[12px] font-semibold text-slate-700">
+                  <Download size={13} /> Download {m.type === 'video' ? 'video' : 'image'}
+                </button>
               </div>
             )) : <div className="aspect-[9/16] rounded-xl bg-slate-50 border border-dashed border-slate-200 flex items-center justify-center text-slate-300"><ImageIcon size={22} /></div>}
             {!locked && (
@@ -914,12 +918,19 @@ function Editor(p: {
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Buffer</p>
                 {results.map(([ch, r]) => (
                   <p key={ch} className={`text-[13px] ${r.ok ? 'text-emerald-700' : 'text-red-700'}`}>
-                    {ch === '_all' ? '' : `${p.channelsById.get(ch)?.name ?? 'Account'}: `}{r.ok ? 'Scheduled' : r.error}
+                    {ch === '_all' ? '' : `${p.channelsById.get(ch)?.name ?? 'Account'}: `}
+                    {!r.ok ? r.error
+                      : r.state === 'sent' ? (r.link ? <a href={r.link} target="_blank" rel="noopener noreferrer" className="underline font-semibold">Live, open post ↗</a> : 'Sent')
+                      : r.state === 'waiting' ? <span className="text-amber-700">Publish time passed, Buffer hasn’t sent it yet</span>
+                      : 'Scheduled'}
                   </p>
                 ))}
+                {d.status === 'failed' && <p className="text-[12px] text-slate-600">Didn’t go live? Use “Post it yourself” below, or fix the account in Buffer and try again.</p>}
                 {d.status === 'scheduled' && <p className="text-[12px] text-slate-500">To change a scheduled post, edit or delete it in Buffer.</p>}
               </div>
             )}
+
+            {(d.media.length > 0 || d.caption.trim()) && <PostYourself post={d} onPosted={() => p.onSave({ ...d, status: 'posted', postedManually: new Date().toISOString() })} />}
 
             <div className="flex flex-wrap gap-2 pt-2">
               {!locked && (
@@ -940,6 +951,96 @@ function Editor(p: {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ── Posting by hand ─────────────────────────────────────────────────────────
+   For when Buffer can't publish (TikTok often holds API posts as drafts or
+   private), and for YouTube long videos: download the media, copy the
+   caption, upload in the app, then mark the post as posted. */
+
+function fileName(post: PlannedPost, m: PlannedMedia, i: number) {
+  const ext = (m.url.split('?')[0].match(/\.([a-z0-9]{2,4})$/i)?.[1] ?? (m.type === 'video' ? 'mp4' : 'png')).toLowerCase();
+  const base = (post.title || 'sonobuddy-post').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'sonobuddy-post';
+  return `${base}${post.media.length > 1 ? `-${i + 1}` : ''}.${ext}`;
+}
+
+async function fetchFile(m: PlannedMedia, name: string): Promise<File> {
+  const res = await fetch(m.url);
+  if (!res.ok) throw new Error(`Couldn’t fetch the file (${res.status})`);
+  const blob = await res.blob();
+  return new File([blob], name, { type: blob.type || (m.type === 'video' ? 'video/mp4' : 'image/png') });
+}
+
+async function downloadMedia(m: PlannedMedia, name: string) {
+  try {
+    const file = await fetchFile(m, name);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } catch {
+    // Cross-site file the browser won't fetch: open it so it can be saved from there.
+    window.open(m.url, '_blank', 'noopener');
+  }
+}
+
+function PostYourself({ post, onPosted }: { post: PlannedPost; onPosted: () => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const canShareFiles = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function';
+
+  async function copyCaption() {
+    try { await navigator.clipboard.writeText(post.caption); setMsg('Caption copied'); } catch { setMsg('Couldn’t copy. Select the caption above and copy it.'); }
+  }
+  async function share() {
+    setSharing(true);
+    setMsg(null);
+    try {
+      const files = await Promise.all(post.media.map((m, i) => fetchFile(m, fileName(post, m, i))));
+      const data: ShareData = { files, text: post.caption };
+      if (!navigator.canShare(data)) { setMsg('This browser can’t share files. Use Download instead.'); return; }
+      // TikTok and YouTube often drop shared text, so copy the caption first.
+      try { await navigator.clipboard.writeText(post.caption); } catch { /* still share */ }
+      await navigator.share(data);
+      setMsg('Caption is copied: paste it in TikTok or YouTube.');
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'AbortError')) setMsg(e instanceof Error ? e.message : 'Sharing failed');
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 p-3 space-y-2">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Post it yourself</p>
+      <p className="text-[12px] text-slate-500 leading-snug">
+        Download or share the media, paste the caption in TikTok, YouTube or Instagram, then mark it posted.
+        Long videos go up in YouTube Studio (studio.youtube.com).
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {post.caption.trim() && (
+          <button onClick={() => void copyCaption()} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[13px] font-semibold px-3 py-1.5"><Copy size={14} /> Copy caption</button>
+        )}
+        {post.media.map((m, i) => (
+          <button key={i} onClick={() => void downloadMedia(m, fileName(post, m, i))} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[13px] font-semibold px-3 py-1.5">
+            <Download size={14} /> {post.media.length > 1 ? `File ${i + 1}` : `Download ${m.type}`}
+          </button>
+        ))}
+        {canShareFiles && post.media.length > 0 && (
+          <button onClick={() => void share()} disabled={sharing} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[13px] font-semibold px-3 py-1.5 disabled:opacity-50">
+            {sharing ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />} Share to app
+          </button>
+        )}
+        {post.status !== 'posted' && post.id && (
+          <button onClick={onPosted} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 text-white text-[13px] font-semibold px-3 py-1.5"><Check size={14} /> Mark as posted</button>
+        )}
+      </div>
+      {msg && <p className="text-[12px] text-slate-600">{msg}</p>}
     </div>
   );
 }

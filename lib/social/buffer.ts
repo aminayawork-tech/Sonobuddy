@@ -81,7 +81,29 @@ function metadataFor(service: string, media: PlannedMedia[], title: string) {
   const video = media.some((m) => m.type === 'video');
   if (service === 'instagram') return { instagram: { type: video ? 'reel' : 'post', shouldShareToFeed: true } };
   if (service === 'tiktok' && !video && media.length) return { tiktok: { title: title.slice(0, 90) } };
+  // YouTube needs a title and category. Planner videos are vertical, so they go up as Shorts.
+  if (service === 'youtube') {
+    return { youtube: { title: (title || 'SonoBuddy').slice(0, 100), categoryId: '27', type: 'short', privacy: 'public', madeForKids: false, notifySubscribers: true } };
+  }
   return undefined;
+}
+
+export interface BufferPostState {
+  status: 'draft' | 'error' | 'needs_approval' | 'scheduled' | 'sending' | 'sent' | string;
+  error?: string;
+  link?: string;
+  sentAt?: string;
+}
+
+/** What actually happened to a post Buffer was given: sent (with its link), still waiting, or an error. */
+export async function getPostState(id: string): Promise<BufferPostState> {
+  const d = await gql<{ post: { status: string; sentAt?: string | null; externalLink?: string | null; error?: { message: string } | null } | null }>(
+    'query GetPost($input: PostInput!) { post(input: $input) { status sentAt externalLink error { message } } }',
+    { input: { id } },
+  );
+  const p = d.post;
+  if (!p) return { status: 'error', error: 'This post no longer exists in Buffer (it may have been deleted there).' };
+  return { status: p.status, error: p.error?.message || undefined, link: p.externalLink || undefined, sentAt: p.sentAt || undefined };
 }
 
 export async function createScheduledPost(opts: {

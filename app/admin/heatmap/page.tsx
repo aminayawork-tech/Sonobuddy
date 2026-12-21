@@ -3,6 +3,7 @@
 import SuiteDashboard, { type SuiteAppId } from '@/components/admin/SuiteDashboard';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import TrafficSources, { type Traffic } from './TrafficSources';
+import ReferenceAll from './ReferenceAll';
 import { buildReport, type InsightsForExport } from './exportReport';
 import { todayLocalStr } from '@/lib/date';
 import { FULL_PRICE, REGULAR_SALE_PRICE, salePriceOn } from '@/lib/sale';
@@ -56,6 +57,7 @@ interface Insights {
   topArticles: Pair[];
   named: Pair[];
   purchasesByDay?: { day: string; full: number; sale: number }[];
+  sessionsByDay?: { day: string; sessions: number; views: number }[];
   traffic?: Traffic | null;
   months: MonthTotals[];
   monthOverMonth: {
@@ -142,7 +144,7 @@ export default function HeatmapAdminPage() {
   // revenue-relevant section (paywall funnel, price test, completed sales)
   // read as empty by default even on a day with a real sale, unless this was
   // flipped by hand.
-  const [surface, setSurface] = useState('ios');
+  const [surface, setSurface] = useState('all');
   const [day, setDay] = useState(() => todayLocalStr());
   const [route, setRoute] = useState<string | null>(null);
   const [data, setData] = useState<Summary | null>(null);
@@ -178,7 +180,9 @@ export default function HeatmapAdminPage() {
     setLoading(true);
     setError(null);
     try {
-      const params = new URLSearchParams({ day, surface });
+      // "All" has its own overview (ReferenceAll); this request still signs in
+      // and checks the token, using the iPhone app's day data.
+      const params = new URLSearchParams({ day, surface: surface === 'all' ? 'ios' : surface });
       if (route) params.set('route', route);
       if (vw) params.set('vw', vw);
       // Token goes in a header, never the query string — query strings leak
@@ -222,7 +226,7 @@ export default function HeatmapAdminPage() {
   const [insightsLoading, setInsightsLoading] = useState(false);
 
   const loadInsights = useCallback(async () => {
-    if (!token) return;
+    if (!token || surface === 'all') return;
     setInsightsLoading(true);
     setInsightsError(null);
     try {
@@ -571,6 +575,9 @@ export default function HeatmapAdminPage() {
     ['  → completed', ['paywall:completed:purchase', 'paywall:completed:purchaseDiscount']],
     ['Tapped restore', 'paywall:restore'],
     ['  → completed', 'paywall:completed:restore'],
+    ['$6.99 exit offer shown', 'paywall:exit-offer-shown'],
+    ['  → tapped unlock', 'paywall:exit-offer-purchase'],
+    ['  → declined', 'paywall:exit-offer-declined'],
     ['Dismissed', 'paywall:dismissed'],
   ]) : [];
   const allTimeShareFunnel = insights ? buildFunnel(insights.named, 'paywall:discount-offer-shown', 'Offer shown', [
@@ -585,8 +592,11 @@ export default function HeatmapAdminPage() {
     ['Screen 2', 'onboarding:screen-2'],
     ['Screen 3', 'onboarding:screen-3'],
     ['Screen 4', 'onboarding:screen-4'],
-    ['Screen 5 (offer)', 'onboarding:screen-5'],
+    ['Screen 5', 'onboarding:screen-5'],
+    ['Screen 6 (offer)', 'onboarding:screen-6'],
     ['  → tapped unlock', 'onboarding:offer-purchase'],
+    ['  → saw $6.99 exit offer', 'onboarding:exit-offer-shown'],
+    ['  → bought at $6.99', 'onboarding:exit-offer-purchase'],
     ['Completed', 'onboarding:completed'],
     ['Skipped', 'onboarding:skipped'],
   ]) : [];
@@ -669,18 +679,6 @@ export default function HeatmapAdminPage() {
           <a href="/admin/planner/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
             Planner
           </a>
-          {!other && token && (
-            <button
-              onClick={() => void exportReport()}
-              disabled={exporting}
-              aria-label="Export report"
-              title="Download a Markdown report of all data"
-              className="shrink-0 border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-semibold rounded-full w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-1.5 text-[13px] flex items-center justify-center"
-            >
-              <span className="sm:hidden text-base leading-none">{exporting ? '…' : '⤓'}</span>
-              <span className="hidden sm:inline">{exporting ? 'Exporting…' : 'Export'}</span>
-            </button>
-          )}
         </div>
       </header>
 
@@ -737,12 +735,24 @@ export default function HeatmapAdminPage() {
                 {SURFACES.map((sf) => <option key={sf.id} value={sf.id}>{sf.label}</option>)}
               </select>
               <button
+                onClick={() => void exportReport()}
+                disabled={exporting}
+                title="Download a Markdown report of all data"
+                className="shrink-0 border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-semibold rounded-full px-4 py-1.5 text-[13px]"
+              >
+                {exporting ? 'Exporting…' : 'Export'}
+              </button>
+              <button
                 onClick={() => { void load(); void loadInsights(); }}
                 className="shrink-0 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-full px-4 py-1.5 text-[13px]"
               >
                 {loading || insightsLoading ? 'Loading…' : 'Refresh'}
               </button>
             </div>
+            {surface === 'all' ? (
+              <ReferenceAll token={token} api={INSIGHTS_API} onPick={(sf) => { setSurface(sf); setRoute(null); }} />
+            ) : (
+            <>
             <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
               <div>
                 <h2 className="text-[20px] font-black tracking-tight text-slate-900">Overview</h2>
@@ -954,6 +964,8 @@ export default function HeatmapAdminPage() {
                   </button>
                 </div>
               </>
+            )}
+            </>
             )}
           </>
         )}
@@ -1400,6 +1412,7 @@ export default function HeatmapAdminPage() {
 type Panel = 'purchases' | 'months' | 'funnels' | 'traffic' | 'pages' | 'dayFunnels' | 'searches' | 'journeys' | 'heatmap' | 'gifts';
 
 const SURFACES = [
+  { id: 'all', label: 'All' },
   { id: 'ios', label: 'iOS' },
   { id: 'android', label: 'Android' },
   { id: 'web', label: 'Website' },

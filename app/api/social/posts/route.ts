@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gate, noStore } from '@/lib/social/gate';
+import { bufferKey, getPostState } from '@/lib/social/buffer';
+import type { PlannedPost } from '@/lib/social/types';
 import { cleanPost, deletePost, getPost, getSettings, listPosts, savePost, saveSettings } from '@/lib/social/store';
 
 export const dynamic = 'force-dynamic';
@@ -9,14 +11,10 @@ export async function GET(req: NextRequest) {
   const g = await gate(req);
   if (g.error) return g.error;
   const [posts, settings] = await Promise.all([listPosts(g.cfg), getSettings(g.cfg)]);
-  // Buffer publishes at the scheduled time; once that has passed, show it as posted.
-  const cutoff = Date.now() - 10 * 60 * 1000;
-  for (const p of posts) {
-    if (p.status === 'scheduled' && p.dueAt && Date.parse(p.dueAt) < cutoff) {
-      p.status = 'posted';
-      await savePost(g.cfg, p);
-    }
-  }
+  // After the publish time, ask Buffer what really happened instead of
+  // assuming it went out: a post only shows as Posted once Buffer says it was
+  // sent, and shows Needs attention with Buffer's error if it failed.
+  await verifyWithBuffer(g.cfg, posts);
   return NextResponse.json({ posts, settings }, { headers: noStore });
 }
 
@@ -57,4 +55,34 @@ export async function DELETE(req: NextRequest) {
   if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400, headers: noStore });
   await deletePost(g.cfg, id);
   return NextResponse.json({ ok: true }, { headers: noStore });
+}
+
+type Cfg = Parameters<typeof savePost>[0];
+
+async function verifyWithBuffer(cfg: Cfg, posts: PlannedPost[]) {
+  if (!bufferKey()) return;
+  const now = Date.now();
+  const due = posts.filter((p) => !p.postedManually && (p.status === 'scheduled' || p.status === 'posted') && p.dueAt && Date.parse(p.dueAt) < now - 5 * 60 * 1000
+    && Object.values(p.buffer ?? {}).some((r) => r.ok && r.postId && r.state !== 'sent' && r.state !== 'error'
+      // Re-ask at most every 10 minutes per post.
+      && (!r.checkedAt || Date.parse(r.checkedAt) < now - 10 * 60 * 1000)));
+  for (const p of due.slice(0, 15)) {
+    const results = { ...(p.buffer ?? {}) };
+    for (const [ch, r] of Object.entries(results)) {
+      if (!r.ok || !r.postId || r.state === 'sent' || r.state === 'error') continue;
+      try {
+        const st = await getPostState(r.postId);
+        const at = new Date().toISOString();
+        if (st.status === 'sent') results[ch] = { ...r, state: 'sent', link: st.link, checkedAt: at };
+        else if (st.status === 'error' || st.error) results[ch] = { ...r, ok: false, state: 'error', error: st.error || 'Buffer could not publish this post', checkedAt: at };
+        else results[ch] = { ...r, state: 'waiting', checkedAt: at };
+      } catch { /* Buffer unreachable: try again next time */ }
+    }
+    const rs = Object.entries(results).filter(([k]) => k !== '_all').map(([, r]) => r);
+    p.buffer = results;
+    if (rs.some((r) => r.state === 'error')) p.status = 'failed';
+    else if (rs.length && rs.every((r) => r.state === 'sent')) p.status = 'posted';
+    else p.status = 'scheduled';
+    await savePost(cfg, p);
+  }
 }

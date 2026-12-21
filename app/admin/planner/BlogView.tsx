@@ -6,6 +6,7 @@
  * themselves on their day). Articles are written in the codebase, not here.
  */
 
+import DayBars from '@/components/admin/DayBars';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import { ChevronLeft, ChevronRight, Loader2, RefreshCw } from 'lucide-react';
@@ -138,18 +139,12 @@ function Stat({ label, value, delta }: { label: string; value: string; delta: { 
   );
 }
 
-function Bars({ daily }: { daily: { date: string; clicks: number }[] }) {
+function Bars({ daily }: { daily: { date: string; clicks: number; impressions?: number }[] }) {
   if (!daily.length) return null;
-  const max = Math.max(1, ...daily.map((d) => d.clicks));
   return (
     <div className="mt-4">
       <p className="text-[12px] text-slate-500 mb-1.5">Clicks per day</p>
-      <div className="flex items-end gap-[3px] h-24" role="img" aria-label="Clicks per day">
-        {daily.map((d) => (
-          <div key={d.date} className="flex-1 bg-sky-500/80 rounded-t-[3px] min-h-[2px]" style={{ height: `${(d.clicks / max) * 100}%` }} title={`${fmtDate(d.date)}: ${d.clicks} clicks`} />
-        ))}
-      </div>
-      <div className="flex justify-between text-[11px] text-slate-400 mt-1"><span>{fmtDate(daily[0].date)}</span><span>{fmtDate(daily[daily.length - 1].date)}</span></div>
+      <DayBars unit="clicks" height="h-24" data={daily.map((d) => ({ day: d.date, value: d.clicks, extra: d.impressions !== undefined ? [`${d.impressions.toLocaleString()} impressions`] : undefined }))} />
     </div>
   );
 }
