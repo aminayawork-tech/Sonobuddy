@@ -10,6 +10,7 @@ import { usePremium } from '@/hooks/usePremium';
 import PaywallModal from '@/components/PaywallModal';
 import { isJobDay } from '@/lib/tips';
 import { getJobLocation } from '@/lib/notify';
+import { fetchJobs, findSavedJob, peekJobs } from '@/lib/jobsCache';
 
 const API_BASE = 'https://www.sonobuddy.com';
 
@@ -112,7 +113,7 @@ function JobList() {
   // openings near them first.
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
   useEffect(() => {
-    if (searchParams.get('q') === null) { const loc = getJobLocation(); if (loc) setQuery(loc); }
+    if (searchParams.get('q') === null) { const loc = getJobLocation(); if (loc) { setQuery(loc); setDebouncedQuery(loc); } }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [debouncedQuery, setDebouncedQuery] = useState(query.trim());
@@ -134,15 +135,17 @@ function JobList() {
 
   // One fetch of the nationwide list — the instant part of search (title,
   // description, location text) runs client-side against it below.
+  // The saved copy shows instantly; the network refreshes it quietly.
   useEffect(() => {
-    fetch(withSource(`${API_BASE}/api/jobs/`))
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((data) => {
-        const list = Array.isArray(data) ? data : [];
-        setJobs(list);
-        setFreeJobId((prev) => (prev === 'pending' && list[0] ? list[0].id : prev === 'pending' ? null : prev));
-      })
-      .catch(() => setError(true));
+    const show = (list: Job[]) => {
+      setJobs(list);
+      setFreeJobId((prev) => (prev === 'pending' && list[0] ? list[0].id : prev === 'pending' ? null : prev));
+    };
+    const saved = peekJobs();
+    if (saved) show(saved);
+    fetchJobs(withSource(`${API_BASE}/api/jobs/`))
+      .then(show)
+      .catch(() => { if (!saved) setError(true); });
   }, []);
 
   // Debounce before hitting the network or touching the URL, and persist
@@ -173,10 +176,11 @@ function JobList() {
     }
     let cancelled = false;
     const q = debouncedQuery.toLowerCase();
-    fetch(withSource(`${API_BASE}/api/jobs/?location=${encodeURIComponent(debouncedQuery)}`))
-      .then((r) => (r.ok ? r.json() : []))
-      .then((data) => { if (!cancelled) setLocationJobs({ q, jobs: Array.isArray(data) ? data : [] }); })
-      .catch(() => { if (!cancelled) setLocationJobs({ q, jobs: [] }); });
+    const saved = peekJobs(q);
+    if (saved) setLocationJobs({ q, jobs: saved });
+    fetchJobs(withSource(`${API_BASE}/api/jobs/?location=${encodeURIComponent(debouncedQuery)}`), q)
+      .then((jobs) => { if (!cancelled) setLocationJobs({ q, jobs }); })
+      .catch(() => { if (!cancelled && !saved) setLocationJobs({ q, jobs: [] }); });
     return () => { cancelled = true; };
   }, [debouncedQuery]);
 
@@ -377,14 +381,19 @@ function JobDetail({ id }: { id: string }) {
   // id. Without this, tapping a New York or Florida listing (those markets
   // have more postings than fit in the nationwide cap) always 404'd.
   useEffect(() => {
-    const requests = [fetch(withSource(`${API_BASE}/api/jobs/`)).then((r) => (r.ok ? r.json() : []))];
-    if (q) requests.push(fetch(withSource(`${API_BASE}/api/jobs/?location=${encodeURIComponent(q)}`)).then((r) => (r.ok ? r.json() : [])));
+    // Saved copy first, so the job opens instantly.
+    const saved = findSavedJob(id);
+    if (saved) setJobs((prev) => prev ?? [saved, ...(peekJobs() ?? [])]);
+    const requests = [fetchJobs(withSource(`${API_BASE}/api/jobs/`)).catch(() => peekJobs() ?? [])];
+    if (q) requests.push(fetchJobs(withSource(`${API_BASE}/api/jobs/?location=${encodeURIComponent(q)}`), q).catch(() => peekJobs(q) ?? []));
 
     Promise.all(requests)
       .then(([nationwide, located]) => {
         const byId = new Map<string, Job>();
         for (const j of Array.isArray(nationwide) ? nationwide : []) byId.set(j.id, j);
         for (const j of Array.isArray(located) ? located : []) byId.set(j.id, j);
+        // A job opened from the saved copy stays open even if it has since dropped off the feed.
+        if (saved && !byId.has(saved.id)) byId.set(saved.id, saved);
         const list = Array.from(byId.values());
         setJobs(list);
         const first = (Array.isArray(nationwide) ? nationwide : [])[0];

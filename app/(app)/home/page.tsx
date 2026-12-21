@@ -9,6 +9,7 @@ import WorkspaceSettings, { type WorkspaceSettingsMode } from '@/components/Work
 import { resetList, setSpecialties, type WorkspaceItem } from '@/lib/workspace';
 import MyList from '@/components/home/MyList';
 import { chooseTopics, getJobLocation, getTopics } from '@/lib/notify';
+import { fetchJobs, peekJobs } from '@/lib/jobsCache';
 import type { PushTopic } from '@/lib/pushTopics';
 import PaywallModal from '@/components/PaywallModal';
 import SearchBar from '@/components/SearchBar';
@@ -86,21 +87,26 @@ export default function HomePage() {
     const wantsJobs = !!loc && Array.isArray(t) && t.includes('jobs');
     if (isJobDay() || wantsJobs) {
       setDayKind('job');
-      const nationwide = () => fetch('https://www.sonobuddy.com/api/jobs/')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((jobs: Job[] | null) => { if (jobs && jobs[0]) setFeaturedJob(jobs[0]); });
-      if (!loc) { nationwide().catch(() => { /* card stays on its skeleton */ }); return; }
-      // Show the place right away; a first-time lookup can take a few seconds.
+      // Saved results show instantly; the network refreshes them quietly.
+      const nationwide = () => {
+        const saved = peekJobs();
+        if (saved?.[0]) setFeaturedJob(saved[0]);
+        return fetchJobs('https://www.sonobuddy.com/api/jobs/')
+          .then((jobs) => { if (jobs[0]) setFeaturedJob(jobs[0]); })
+          .catch(() => { /* keep the saved one, or the skeleton */ });
+      };
+      if (!loc) { void nationwide(); return; }
       setJobLoc(loc);
-      const near = () => fetch(`https://www.sonobuddy.com/api/jobs/?location=${encodeURIComponent(loc)}`)
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+      const savedNear = peekJobs(loc);
+      if (savedNear?.length) { setNearbyCount(savedNear.length); setFeaturedJob(savedNear[0]); }
+      const near = () => fetchJobs(`https://www.sonobuddy.com/api/jobs/?location=${encodeURIComponent(loc)}`, loc);
       // One retry: the first try warms the server's cache for this place.
       near().catch(() => new Promise((res) => setTimeout(res, 1500)).then(near))
-        .then((jobs: Job[]) => {
-          if (Array.isArray(jobs) && jobs.length) { setNearbyCount(jobs.length); setFeaturedJob(jobs[0]); }
-          else { setNoneNear(true); return nationwide(); }
+        .then((jobs) => {
+          if (jobs.length) { setNoneNear(false); setNearbyCount(jobs.length); setFeaturedJob(jobs[0]); }
+          else if (!savedNear?.length) { setNoneNear(true); return nationwide(); }
         })
-        .catch(() => { setNoneNear(true); return nationwide().catch(() => {}); });
+        .catch(() => { if (!savedNear?.length) { setNoneNear(true); return nationwide(); } });
       return;
     }
 
