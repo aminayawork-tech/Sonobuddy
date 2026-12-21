@@ -140,7 +140,7 @@ export default function Onboarding({
 }
 
 /* ── Shared dark pill CTA ──────────────────────────────────────────────────── */
-function CtaButton({
+export function CtaButton({
   label,
   stepLabel,
   onClick,
@@ -419,7 +419,7 @@ function Screen4({ onNext }: { onNext: () => void }) {
 }
 
 /* ── Screen 5 — The Offer ──────────────────────────────────────────────────── */
-function Screen5({
+export function Screen5({
   onPurchase, onDiscountPurchase, purchaseError, onClearError, onSkip,
 }: {
   onPurchase: () => void;
