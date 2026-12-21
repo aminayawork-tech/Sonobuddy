@@ -26,21 +26,48 @@ function formatDate(dateStr: string) {
   });
 }
 
+const SEARCH_KEY = 'sb_blog_search';
+const SCROLL_KEY = 'sb_blog_scroll';
+
 export default function BlogListClient({ posts }: { posts: BlogPostMeta[] }) {
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState<Topic>('all');
 
-  // Deep link: /blog?topic=registry
+  // Deep link: /blog?topic=registry. The search box is kept for the visit
+  // (in the URL and this tab's session), so going back to the list from an
+  // article shows the same results at the same scroll position.
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get('topic');
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get('topic');
     if (t && TOPICS.some((x) => x.id === t)) setTopic(t as Topic);
+    let q = params.get('q');
+    if (q === null) { try { q = sessionStorage.getItem(SEARCH_KEY); } catch { /* storage blocked */ } }
+    if (q) setQuery(q);
+    let y = 0;
+    try { y = Number(sessionStorage.getItem(SCROLL_KEY)) || 0; } catch { /* ignore */ }
+    if (y) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { try { sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY))); } catch { /* ignore */ } });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
   }, []);
+
+  const search = (q: string) => {
+    setQuery(q);
+    try { if (q) sessionStorage.setItem(SEARCH_KEY, q); else sessionStorage.removeItem(SEARCH_KEY); } catch { /* ignore */ }
+    const url = new URL(window.location.href);
+    if (q.trim()) url.searchParams.set('q', q); else url.searchParams.delete('q');
+    window.history.replaceState(window.history.state, '', url);
+  };
 
   const pickTopic = (t: Topic) => {
     setTopic(t);
     const url = new URL(window.location.href);
     if (t === 'all') url.searchParams.delete('topic'); else url.searchParams.set('topic', t);
-    window.history.replaceState(null, '', url);
+    window.history.replaceState(window.history.state, '', url);
   };
 
   const angleOf = (p: BlogPostMeta) => pickAngle(p.title, p.tags, p.slug);
@@ -88,7 +115,7 @@ export default function BlogListClient({ posts }: { posts: BlogPostMeta[] }) {
         <input
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => search(e.target.value)}
           placeholder="Search articles…"
           className="w-full bg-gray-50 text-gray-700 placeholder-gray-400 text-[15px] rounded-xl pl-11 pr-4 py-3 outline-none focus:ring-2 focus:ring-sky-200 border border-gray-200"
         />

@@ -4,6 +4,10 @@ date: "2026-06-20"
 excerpt: "Moving your sonography credentials across borders is possible but rarely automatic. Here's the actual process for credential recognition in the US, Canada, UK, and Australia — including what gets waived and what doesn't."
 author: "SonoBuddy Team"
 tags: ["international", "certification", "reciprocity", "ARDMS"]
+youtube:
+  id: "krn4afxpwoU"
+  title: "Want to Work Abroad as a Sonographer? US, UK, Canada & Australia Explained"
+  uploadDate: "2026-12-20T17:00:07+00:00"
 ---
 
 ## The Reality of International Credential Recognition

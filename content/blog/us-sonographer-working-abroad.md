@@ -4,10 +4,6 @@ slug: "us-sonographer-working-abroad"
 date: "2026-08-07"
 excerpt: "How US-credentialed sonographers move overseas — country-by-country regulators for the UK, Canada, Australia, New Zealand, Ireland and the Gulf, plus what actually transfers and what does not."
 tags: ["career", "international", "credentialing", "relocation", "licensure"]
-youtube:
-  id: "krn4afxpwoU"
-  title: "Want to Work Abroad as a Sonographer? US, UK, Canada & Australia Explained"
-  uploadDate: "2026-12-20T17:00:07+00:00"
 ---
 
 American sonographers are portable in a way many healthcare workers are not. Ultrasound physics does not change at borders, protocols are broadly similar across developed health systems, and most English-speaking countries have persistent sonographer shortages.
