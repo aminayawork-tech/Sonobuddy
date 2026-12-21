@@ -40,6 +40,23 @@ export default function KnobologyTrainer() {
     return () => window.removeEventListener('hashchange', sync);
   }, []);
 
+  // The trainer is dark, but the page behind it (iPhone app web view, Safari's
+  // overscroll and toolbar area) is the app's light grey, which showed as a
+  // pale band under the content. Match it while this screen is open.
+  useEffect(() => {
+    const DARK = '#020617';
+    const html = document.documentElement, body = document.body;
+    const prev = { html: html.style.backgroundColor, body: body.style.backgroundColor };
+    html.style.backgroundColor = DARK; body.style.backgroundColor = DARK;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const prevTheme = meta?.getAttribute('content') ?? null;
+    meta?.setAttribute('content', DARK);
+    return () => {
+      html.style.backgroundColor = prev.html; body.style.backgroundColor = prev.body;
+      if (meta && prevTheme !== null) meta.setAttribute('content', prevTheme);
+    };
+  }, []);
+
   const open = (id: string) => {
     if (locked(id)) { openPaywall('knobology'); return; }
     window.location.hash = id;
@@ -53,7 +70,7 @@ export default function KnobologyTrainer() {
   const active = LESSONS.find((l) => l.id === lesson && !locked(l.id));
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="min-h-[100dvh] bg-slate-950 text-white">
       {paywallOpen && <PaywallModal
         onClose={closePaywall}
         onPurchase={requestPurchase}
@@ -69,7 +86,7 @@ export default function KnobologyTrainer() {
       {active ? (
         <active.Comp key={active.id} onBack={back} />
       ) : (
-        <div className="max-w-md mx-auto px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-12">
+        <div className="max-w-md mx-auto px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+3rem)]">
           <Link href="/home" className="inline-flex items-center gap-1 text-[14px] text-sky-400 font-semibold mb-4"><ChevronLeft size={18} />Home</Link>
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400">Hands-on practice</p>
           <h1 className="text-[28px] font-black tracking-tight mt-1">Knobology Trainer</h1>
