@@ -54,7 +54,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => {
   listeners.add(l);
-  const onStorage = (e: StorageEvent) => { if (!e.key || [QUICK_KEY, RECENT_KEY, SPECIALTY_KEY].includes(e.key)) l(); };
+  const onStorage = (e: StorageEvent) => { if (!e.key || [QUICK_KEY, RECENT_KEY, SPECIALTY_KEY, 'sb_home_expanded'].includes(e.key)) l(); };
   window.addEventListener('storage', onStorage);
   return () => { listeners.delete(l); window.removeEventListener('storage', onStorage); };
 };
@@ -109,6 +109,17 @@ export function addRecent(item: WorkspaceItem | null) {
 }
 export const clearRecent = () => write(RECENT_KEY, []);
 export const useRecent = () => useSyncExternalStore(subscribe, () => read<WorkspaceItem[]>(RECENT_KEY, EMPTY), () => EMPTY);
+
+/* ── Remembered expand/collapse choices on the home screen ──────────────── */
+
+const EXPAND_KEY = 'sb_home_expanded';
+const getExpanded = () => read<Record<string, boolean>>(EXPAND_KEY, {} as Record<string, boolean>);
+const NO_EXPAND: Record<string, boolean> = {};
+/** Whether a home section is expanded; the choice is kept on this device. */
+export function useExpanded(section: string): [boolean, (v: boolean) => void] {
+  const all = useSyncExternalStore(subscribe, getExpanded, () => NO_EXPAND);
+  return [!!all[section], (v: boolean) => write(EXPAND_KEY, { ...getExpanded(), [section]: v })];
+}
 
 /* ── Specialties ─────────────────────────────────────────────────────────── */
 

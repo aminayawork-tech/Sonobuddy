@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { recordEvent } from '@/lib/tap-tracking';
 import { Calculator, ClipboardList, History, Microscope, Ruler, Sparkles } from 'lucide-react';
-import { clearRecent, specialtyItems, useRecent, useSpecialties, type WorkspaceItem } from '@/lib/workspace';
+import { clearRecent, specialtyItems, useExpanded, useRecent, useSpecialties, type WorkspaceItem } from '@/lib/workspace';
 import { SPECIALTIES } from '@/components/onboarding/OnboardingV2';
 
 const ICON = { protocol: ClipboardList, calculator: Calculator, measurement: Ruler, pathology: Microscope } as const;
@@ -37,7 +36,7 @@ export function RecentlyViewed() {
 export function MySpecialty({ onEdit }: { onEdit: () => void }) {
   const picked = useSpecialties();
   const all = specialtyItems(picked);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useExpanded('specialty');
   const mine = open ? all : all.slice(0, 4);
   const names = SPECIALTIES.filter((s) => picked.includes(s.id)).map((s) => s.label).join(' · ');
   return (

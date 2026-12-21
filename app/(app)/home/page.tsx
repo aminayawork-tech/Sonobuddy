@@ -6,7 +6,7 @@ import { Screen5 } from '@/components/Onboarding';
 import OnboardingV2 from '@/components/onboarding/OnboardingV2';
 import { MySpecialty, RecentlyViewed } from '@/components/home/WorkspaceSections';
 import WorkspaceSettings, { type WorkspaceSettingsMode } from '@/components/WorkspaceSettings';
-import { setQuick, setSpecialties } from '@/lib/workspace';
+import { setQuick, setSpecialties, useExpanded } from '@/lib/workspace';
 import { chooseTopics } from '@/lib/notify';
 import type { PushTopic } from '@/lib/pushTopics';
 import PaywallModal from '@/components/PaywallModal';
@@ -208,7 +208,7 @@ export default function HomePage() {
   // Quick Access state
   const [quickItems, setQuickItems] = useState<QuickAccessItem[]>(DEFAULT_QUICK_ITEMS);
   const [editMode, setEditMode] = useState(false);
-  const [showAllQuick, setShowAllQuick] = useState(false);
+  const [showAllQuick, setShowAllQuick] = useExpanded('quick');
   const [showPicker, setShowPicker] = useState(false);
   const [pickerQuery, setPickerQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -504,7 +504,7 @@ export default function HomePage() {
         </div>
         {!editMode && quickItems.length > QUICK_VISIBLE && (
           <button
-            onClick={() => { if (!showAllQuick) recordEvent('home:qa-show-all'); setShowAllQuick((v) => !v); }}
+            onClick={() => { if (!showAllQuick) recordEvent('home:qa-show-all'); setShowAllQuick(!showAllQuick); }}
             className="mt-2.5 w-full text-center text-[13px] font-semibold text-sono-blue py-1.5"
           >
             {showAllQuick ? 'Show less' : `Show all ${quickItems.length}`}
