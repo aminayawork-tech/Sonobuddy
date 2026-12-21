@@ -88,7 +88,7 @@ Here's what you get with Registry Prep:
 - **Progress tracking per registry**: accuracy, streak and weak categories, plus an **exam-date countdown**.
 - **iPhone and Android apps plus the web**, with progress synced to your account so you can switch devices anytime.
 
-And the pricing is straightforward. The **free plan** includes one Quick 10 a day. **Registry Prep Pro** unlocks everything for **$49.99 one-time** (Pro Lifetime).
+And the pricing is straightforward. The **free plan** includes one Quick 10 a day. **Registry Prep Pro** unlocks everything: Pro is **$39.99 a year**, or **$79.99 one-time** for Pro Lifetime.
 
 ## When a textbook still helps
 
@@ -125,4 +125,4 @@ A: Registry Prep has 3,200+ practice questions across 9 registries, and every qu
 Q: Does Registry Prep include full-length mock exams?
 A: Yes. Registry Prep includes 20 full-length mock exams timed like the real exams: SPI mocks are 110 questions in 2 hours, and RVT and specialty mocks are 170 questions in 3 hours.
 Q: How much does Registry Prep cost?
-A: The free plan includes one Quick 10 a day. Registry Prep Pro Lifetime is $49.99 one-time.
+A: The free plan includes one Quick 10 a day. Pro is $39.99 a year, or $79.99 one-time for Pro Lifetime.

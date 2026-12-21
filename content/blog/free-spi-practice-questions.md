@@ -208,7 +208,7 @@ These 12 questions are a sample of the format. Registry Prep has **370+ SPI prac
 - **Study Mode** by category, so you can drill Doppler or image optimization on its own.
 - **Progress tracking** that shows your accuracy, streak and weak categories, plus an exam-date countdown.
 
-The free plan includes **one Quick 10 a day**, about 5 minutes. Pro unlocks everything across all 9 registries for $49.99 one-time (Pro Lifetime). Study on iPhone, Android or the web, and your progress syncs to your account.
+The free plan includes **one Quick 10 a day**, about 5 minutes. Pro unlocks everything across all 9 registries: $39.99 a year, or $79.99 one-time for Pro Lifetime. Study on iPhone, Android or the web, and your progress syncs to your account.
 
 **[Start free](/prep)** and do today's Quick 10.
 

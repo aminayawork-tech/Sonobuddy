@@ -19,7 +19,7 @@ We make SonoBuddy Registry Prep, so we're not neutral. We've tried to be fair: P
 | **SPI practice** | 370+ SPI questions, 3 full-length SPI mocks (110 questions, 2 hours), 24-question Artifact Drill | SPI/Physics ExamSim mock exams, sold per exam |
 | **Explanations** | Detailed explanation and a hint on every question | Comprehensive review after each ExamSim exam |
 | **Registries covered** | All 9 in one plan: SPI, Vascular, Abdomen, OB/GYN, Adult Echo, Breast, Pediatric, Fetal Echo, MSK | Sold separately by specialty |
-| **Price** | Free Quick 10 every day. Pro Lifetime: $49.99 one time, no subscription | Physics ExamSim listed at $54 for 1 exam, $94 for 2, $118 for 3 (lower VIP prices); textbooks and courses priced separately |
+| **Price** | Free Quick 10 every day. Pro Yearly: $39.99 a year. Pro Lifetime: $79.99 one time | Physics ExamSim listed at $54 for 1 exam, $94 for 2, $118 for 3 (lower VIP prices); textbooks and courses priced separately |
 | **Best for** | Daily practice on your phone, multiple registries, budget | Deep textbook study and a classroom-style course |
 
 ## Where Pegasus Lectures is strong
@@ -34,13 +34,13 @@ We make SonoBuddy Registry Prep, so we're not neutral. We've tried to be fair: P
 - **Built for short study sessions.** A Quick 10 takes about 5 minutes, which fits between classes, clinicals or shifts. Your progress syncs between your phone and the web.
 - **Practice that teaches.** Every question has a hint to nudge you before you see the answer, and a detailed explanation after. Study Mode drills one category at a time, and progress tracking shows your weak categories.
 - **Real exam timing.** SPI mocks are 110 questions in 2 hours; Vascular and specialty mocks are 170 questions in 3 hours, with a question grid, flags, a review screen and auto-submit.
-- **Lower cost.** Pro Lifetime is $49.99 one time, less than a single Pegasus Physics ExamSim exam ($54 listed) and it covers every registry.
+- **Lower cost.** Pro Yearly is $39.99 for a full year, less than a single Pegasus Physics ExamSim exam ($54 listed), and it covers every registry.
 
 ## Price, side by side
 
 For a typical 8–12 week SPI study plan with 2–3 full-length mocks:
 
-- **Registry Prep:** $49.99 one time (Pro Lifetime). That includes 3 SPI mocks, 370+ SPI questions, and every specialty registry for later.
+- **Registry Prep:** $39.99 for a full year (Pro Yearly), or $79.99 one time for Pro Lifetime. That includes 3 SPI mocks, 370+ SPI questions, and every specialty registry for later.
 - **Pegasus:** three Physics ExamSim exams are listed at $118 ($108 VIP). A textbook or eCourse is extra if you want one.
 
 Prices change, so check pegasuslectures.com for current pricing before you buy.
@@ -69,7 +69,7 @@ For a broader look at prep options, see [how to choose the best sonography board
 
 <!-- FAQ -->
 Q: Is Registry Prep cheaper than Pegasus Lectures?
-A: For practice questions and mock exams, yes. Registry Prep Pro Lifetime is $49.99 one time for all 9 registries, while Pegasus lists its Physics ExamSim at $54 for one exam and $118 for three, with textbooks and courses sold separately. Check pegasuslectures.com for current prices.
+A: For practice questions and mock exams, yes. Registry Prep Pro Yearly is $39.99 a year for all 9 registries, while Pegasus lists its Physics ExamSim at $54 for one exam and $118 for three, with textbooks and courses sold separately. Check pegasuslectures.com for current prices.
 Q: Does Registry Prep have full-length SPI mock exams like Pegasus ExamSim?
 A: Yes. Registry Prep includes 3 full-length SPI mock exams timed like the real test, 110 questions in 2 hours, with a question grid, flags, a review screen and auto-submit.
 Q: Should I use Pegasus or SonoBuddy Registry Prep for SPI physics?
