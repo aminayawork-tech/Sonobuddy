@@ -135,7 +135,7 @@ export default function ReferenceAll({ token, api, onPick }: { token: string; ap
         </Box>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-4">
+      <div className="grid lg:grid-cols-3 gap-4">
         <Box title="Onboarding" sub="All platforms, all time">
           {onb1 ? (
             <div className="space-y-1.5">
@@ -148,6 +148,21 @@ export default function ReferenceAll({ token, api, onPick }: { token: string; ap
               ))}
             </div>
           ) : <p className="text-sm text-slate-500">No onboarding data yet.</p>}
+        </Box>
+        <Box title="Home screen" sub="Taps, all platforms (counted since Dec 21)">
+          <div className="space-y-1">
+            {([
+              ['Quick Access items', sum('home:qa-tap')],
+              ['Locked Quick Access → paywall', sum('paywall:trigger:quick-access')],
+              ['Quick Access “Show all”', sum('home:qa-show-all')],
+              ['Quick Access “Add”', sum('home:qa-add')],
+              ['My specialty items', sum('home:specialty-tap')],
+              ['Recently viewed items', sum('home:recent-tap')],
+              ['Pinned with the star', list.reduce((a, s) => a + s.ins.named.filter((n) => n.name.startsWith('pin:pinned')).reduce((x, n) => x + n.count, 0), 0)],
+            ] as [string, number][]).map(([name, n]) => (
+              <p key={name} className="flex justify-between text-sm"><span className="text-slate-700">{name}</span><span className="tabular-nums font-semibold text-slate-900">{n.toLocaleString()}</span></p>
+            ))}
+          </div>
         </Box>
         <Box title="Top screens" sub="Taps, all platforms">
           <div className="space-y-1">

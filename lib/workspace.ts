@@ -21,7 +21,7 @@ export interface WorkspaceItem {
 }
 
 export const QUICK_KEY = 'sonobuddy-quick-access';
-export const QUICK_MAX = 8;
+export const QUICK_MAX = 30;
 const RECENT_KEY = 'sb_recent';
 const RECENT_MAX = 12;
 const SPECIALTY_KEY = 'sb_specialties';

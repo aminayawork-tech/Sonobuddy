@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { recordEvent } from '@/lib/tap-tracking';
 import { Calculator, ClipboardList, History, Microscope, Ruler, Sparkles } from 'lucide-react';
 import { clearRecent, specialtyItems, useRecent, useSpecialties, type WorkspaceItem } from '@/lib/workspace';
 import { SPECIALTIES } from '@/components/onboarding/OnboardingV2';
@@ -73,7 +74,7 @@ export function MySpecialty({ onEdit }: { onEdit: () => void }) {
 function Chip({ item }: { item: WorkspaceItem }) {
   const Icon = ICON[item.type];
   return (
-    <Link href={item.href} className="shrink-0 max-w-[200px] flex items-center gap-2 card card-press pl-2 pr-3 py-2">
+    <Link href={item.href} onClick={() => recordEvent('home:recent-tap')} className="shrink-0 max-w-[200px] flex items-center gap-2 card card-press pl-2 pr-3 py-2">
       <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${TINT[item.type]}`}><Icon size={14} /></span>
       <span className="text-[12px] font-semibold text-slate-800 leading-tight line-clamp-2">{item.label}</span>
     </Link>
@@ -83,7 +84,7 @@ function Chip({ item }: { item: WorkspaceItem }) {
 function Row({ item }: { item: WorkspaceItem }) {
   const Icon = ICON[item.type];
   return (
-    <Link href={item.href} className="flex items-center gap-3 py-2.5 active:opacity-70">
+    <Link href={item.href} onClick={() => recordEvent('home:specialty-tap')} className="flex items-center gap-3 py-2.5 active:opacity-70">
       <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${TINT[item.type]}`}><Icon size={15} /></span>
       <span className="flex-1 min-w-0">
         <span className="block text-[13px] font-semibold text-slate-900 truncate">{item.label}</span>
