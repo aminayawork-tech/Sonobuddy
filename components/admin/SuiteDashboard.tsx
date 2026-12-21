@@ -6,6 +6,7 @@
  * reads each app's own analytics with a read-only reader account.
  */
 
+import DayBars from '@/components/admin/DayBars';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpRight, Loader2 } from 'lucide-react';
 
@@ -94,7 +95,6 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
   const change = ov && ov.sessions_prev ? Math.round(((ov.sessions_month - ov.sessions_prev) / ov.sessions_prev) * 100) : null;
   const pw = ov?.paywall ?? {};
   const conv = pw.views ? Math.round(((pw.purchased ?? 0) / pw.views) * 1000) / 10 : null;
-  const maxDay = Math.max(1, ...(ov?.sessions_by_day ?? []).map((d) => d.sessions));
   const maxMonth = Math.max(1, ...(ov?.views_by_month ?? []).map((d) => d.views));
 
   return (
@@ -126,18 +126,7 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
 
           <div className="grid lg:grid-cols-3 gap-4">
             <Card title="Sessions per day" sub="Last 30 days" className="lg:col-span-2">
-              <div className="flex items-end gap-[3px] h-36">
-                {ov.sessions_by_day.map((d) => (
-                  <div key={d.day} className="flex-1 flex flex-col justify-end h-full" title={`${d.day}: ${d.sessions}`}>
-                    <div className={`${meta.bar} rounded-t-[3px] min-h-[2px]`} style={{ height: `${(d.sessions / maxDay) * 100}%` }} />
-                  </div>
-                ))}
-              </div>
-              {ov.sessions_by_day.length > 0 && (
-                <p className="mt-1.5 flex justify-between text-[11px] text-slate-400 tabular-nums">
-                  <span>{ov.sessions_by_day[0].day}</span><span>{ov.sessions_by_day[ov.sessions_by_day.length - 1].day}</span>
-                </p>
-              )}
+              <DayBars unit="sessions" height="h-36" barClass={meta.bar} data={ov.sessions_by_day.map((d) => ({ day: d.day, value: d.sessions }))} />
             </Card>
             <Card title="Screen views by month">
               <div className="space-y-1.5">

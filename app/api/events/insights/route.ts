@@ -241,6 +241,8 @@ export async function GET(req: NextRequest) {
       {
         surface,
         purchasesByDay,
+        // Last 60 days, oldest first, for the sessions-per-day chart.
+        sessionsByDay: perDay.slice(-60).map((d) => ({ day: d.day, sessions: d.sessions, views: d.views.reduce((s, v) => s + v.count, 0) })),
         dayCount: allDays.length,
         range: { from: allDays[0], to: allDays[allDays.length - 1] },
         totals: { views: totalViews, taps: totalTaps, sessions: totalSessions },

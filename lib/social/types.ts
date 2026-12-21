@@ -14,6 +14,11 @@ export interface ChannelResult {
   postId?: string;
   error?: string;
   at: string;
+  /** Checked with Buffer after the publish time: what really happened. */
+  state?: 'sent' | 'error' | 'waiting';
+  /** Link to the live post on the network, once sent. */
+  link?: string;
+  checkedAt?: string;
 }
 
 export interface PlannedPost {
@@ -33,6 +38,8 @@ export interface PlannedPost {
   dueAt: string | null;
   status: PostStatus;
   buffer?: Record<string, ChannelResult>;
+  /** Posted by hand (downloaded and uploaded in the app), not through Buffer. */
+  postedManually?: string;
   /** Sound mixed into the post (music and/or a voiceover). */
   audio?: PostAudio;
   /** The original media, kept when `media` is replaced by a rendered video with sound. */

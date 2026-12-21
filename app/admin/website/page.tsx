@@ -6,6 +6,7 @@
  * through the dashboard's own analytics.
  */
 
+import DayBars from '@/components/admin/DayBars';
 import { useCallback, useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { Loader2, RefreshCw } from 'lucide-react';
@@ -110,7 +111,6 @@ function Report({ d }: { d: GaSummary }) {
     ['Engagement rate', `${(t.engagementRate * 100).toFixed(1)}%`, delta(t.engagementRate, p.engagementRate)],
     ['Avg. session', dur(t.avgSession), delta(t.avgSession, p.avgSession)],
   ] as const;
-  const max = Math.max(1, ...d.daily.map((x) => x.users));
   return (
     <>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -124,14 +124,9 @@ function Report({ d }: { d: GaSummary }) {
       </div>
 
       <Card>
-        <p className="text-[13px] font-semibold text-slate-900 mb-2">Users per day</p>
+        <p className="text-[13px] font-semibold text-slate-900 mb-2">Sessions per day</p>
         {d.daily.length === 0 ? <p className="text-[13px] text-slate-500">No visits recorded yet. Data starts once the Google tag is live on the site.</p> : (
-          <>
-            <div className="flex items-end gap-[3px] h-28" role="img" aria-label="Users per day">
-              {d.daily.map((x) => <div key={x.date} className="flex-1 bg-sky-500/80 rounded-t-[3px] min-h-[2px]" style={{ height: `${(x.users / max) * 100}%` }} title={`${fmtDate(x.date)}: ${x.users} users, ${x.views} views`} />)}
-            </div>
-            <div className="flex justify-between text-[11px] text-slate-400 mt-1"><span>{fmtDate(d.daily[0].date)}</span><span>{fmtDate(d.daily[d.daily.length - 1].date)}</span></div>
-          </>
+          <DayBars unit="sessions" data={d.daily.map((x) => ({ day: x.date, value: x.sessions ?? x.users, extra: [`${x.users.toLocaleString()} users`, `${x.views.toLocaleString()} views`] }))} />
         )}
       </Card>
 

@@ -13,7 +13,7 @@ export interface GaSummary {
   range: { start: string; end: string };
   totals: GaTotals;
   previous: GaTotals;
-  daily: { date: string; users: number; views: number }[];
+  daily: { date: string; users: number; views: number; sessions: number }[];
   pages: GaRow[];
   channels: GaRow[];
   sources: GaRow[];
@@ -76,7 +76,7 @@ export async function gaSummary(): Promise<GaSummary> {
   const metrics = ['activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'engagementRate', 'averageSessionDuration'].map((name) => ({ name }));
   const [totals, daily, pages, channels, sources, countries, devices] = await Promise.all([
     run(token, { dateRanges: [CUR, PREV], metrics }),
-    run(token, { dateRanges: [CUR], dimensions: [{ name: 'date' }], metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }], orderBys: [{ dimension: { dimensionName: 'date' } }], limit: 40 }),
+    run(token, { dateRanges: [CUR], dimensions: [{ name: 'date' }], metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }, { name: 'sessions' }], orderBys: [{ dimension: { dimensionName: 'date' } }], limit: 40 }),
     breakdown(token, 'pagePath', 15),
     breakdown(token, 'sessionDefaultChannelGroup', 10),
     breakdown(token, 'sessionSourceMedium', 10),
@@ -96,7 +96,7 @@ export async function gaSummary(): Promise<GaSummary> {
     previous: totalFor('prev'),
     daily: (daily.rows ?? []).map((r) => {
       const d = r.dimensionValues?.[0]?.value ?? '';
-      return { date: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`, users: n(r.metricValues?.[0]?.value), views: n(r.metricValues?.[1]?.value) };
+      return { date: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`, users: n(r.metricValues?.[0]?.value), views: n(r.metricValues?.[1]?.value), sessions: n(r.metricValues?.[2]?.value) };
     }),
     pages, channels, sources, countries, devices,
   };

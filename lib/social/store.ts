@@ -147,6 +147,7 @@ export function cleanPost(input: unknown, existing: PlannedPost | null): Planned
     dueAt,
     status,
     buffer: existing?.buffer,
+    postedManually: typeof b.postedManually === 'string' && !Number.isNaN(Date.parse(b.postedManually)) ? b.postedManually : b.postedManually === null ? undefined : existing?.postedManually,
     audio: cleanAudio(b.audio, existing?.audio),
     sourceMedia: Array.isArray(b.sourceMedia) ? cleanMedia(b.sourceMedia) : b.sourceMedia === null ? undefined : existing?.sourceMedia,
     createdAt: existing?.createdAt ?? now,
