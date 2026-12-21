@@ -147,11 +147,14 @@ export function quickItemsFor(picked: Specialty[]): WorkspaceItem[] {
 export function specialtyItems(picked: Specialty[]): WorkspaceItem[] {
   const out: WorkspaceItem[] = [];
   const add = (i: WorkspaceItem | null) => { if (i && !out.some((o) => o.id === i.id)) out.push(i); };
-  for (const s of picked) {
+  // Round-robin across specialties so the first few rows cover each one.
+  const lists = picked.map((s) => {
     const c = SPECIALTY_CONTENT[s];
-    c.measurements.slice(0, 2).forEach((id) => add(itemFor('measurement', id)));
-    c.protocols.slice(0, 1).forEach((id) => add(itemFor('protocol', id)));
-    c.pathologies.slice(0, 2).forEach((id) => add(itemFor('pathology', id)));
-  }
-  return out.slice(0, 10);
+    return [
+      itemFor('measurement', c.measurements[0]), itemFor('protocol', c.protocols[0]), itemFor('pathology', c.pathologies[0]),
+      itemFor('measurement', c.measurements[1]), itemFor('pathology', c.pathologies[1]),
+    ];
+  });
+  for (let i = 0; i < 5; i++) lists.forEach((l) => add(l[i] ?? null));
+  return out.slice(0, 12);
 }

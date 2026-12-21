@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback } from 'react';
 import { Screen5 } from '@/components/Onboarding';
 import OnboardingV2 from '@/components/onboarding/OnboardingV2';
-import WorkspaceSections from '@/components/home/WorkspaceSections';
+import { MySpecialty, RecentlyViewed } from '@/components/home/WorkspaceSections';
 import WorkspaceSettings, { type WorkspaceSettingsMode } from '@/components/WorkspaceSettings';
 import { setQuick, setSpecialties } from '@/lib/workspace';
 import { chooseTopics } from '@/lib/notify';
@@ -144,17 +144,6 @@ const ALL_PICKER_ENTRIES: PickerEntry[] = [
     type: 'calculator' as const,
     category: c.category,
   })),
-];
-
-// ── Category tiles ────────────────────────────────────────────────────────────
-
-type CategoryTile = { label: string; href: string; Icon: LucideIcon; desc: string; iconBg: string };
-
-const CATEGORY_TILES: CategoryTile[] = [
-  { label: 'Measurements', href: '/measurements', Icon: Ruler,         desc: '20+ normal value tables — vascular, OB, thyroid, cardiac', iconBg: 'from-sky-400 to-blue-600 shadow-blue-500/30'      },
-  { label: 'Protocols',    href: '/protocols',    Icon: ClipboardList, desc: 'Step-by-step exam guides with key images & checklists',    iconBg: 'from-emerald-400 to-green-600 shadow-green-500/30' },
-  { label: 'Calculators',  href: '/calculators',  Icon: Calculator,    desc: 'ABI, RI, gestational age, EDD, thyroid volume & more',      iconBg: 'from-violet-400 to-purple-600 shadow-purple-500/30' },
-  { label: 'Pathologies',  href: '/pathologies',  Icon: Microscope,    desc: '50+ conditions with red flags & reporting tips',            iconBg: 'from-rose-400 to-red-600 shadow-red-500/30'        },
 ];
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -432,28 +421,8 @@ export default function HomePage() {
         </button>
       </div>
 
-      {/* Category Tiles */}
-      <div className="px-5 mb-7">
-        <p className="text-[11px] font-bold text-sono-muted uppercase tracking-widest mb-3">Browse</p>
-        <div className="flex flex-col gap-2.5">
-          {CATEGORY_TILES.map((tile) => (
-            <button
-              key={tile.href}
-              onClick={() => router.push(tile.href)}
-              className="card card-press px-4 py-3.5 flex items-center gap-4 text-left"
-            >
-              <div className={`bg-gradient-to-br ${tile.iconBg} w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-md ring-1 ring-inset ring-white/20`}>
-                <tile.Icon size={17} className="text-white" strokeWidth={2} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[14px] font-bold text-slate-900">{tile.label}</p>
-                <p className="text-[11px] text-slate-400 leading-snug">{tile.desc}</p>
-              </div>
-              <ChevronRight size={16} className="text-slate-300 shrink-0" strokeWidth={2} />
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* My specialty (replaces the old Browse list: the bottom bar links to each section) */}
+      <MySpecialty onEdit={() => setSettings('specialties')} />
 
       {/* Quick Access */}
       <div className="px-5 mb-7">
@@ -526,7 +495,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      <WorkspaceSections onEdit={() => setSettings('specialties')} />
+      <RecentlyViewed />
 
       {settings && <WorkspaceSettings mode={settings} onClose={() => setSettings(null)} />}
 

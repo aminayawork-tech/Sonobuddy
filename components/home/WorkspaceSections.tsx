@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { Calculator, ClipboardList, History, Microscope, Ruler, Sparkles } from 'lucide-react';
 import { clearRecent, specialtyItems, useRecent, useSpecialties, type WorkspaceItem } from '@/lib/workspace';
@@ -14,52 +15,58 @@ const TINT = {
 } as const;
 const KIND = { protocol: 'Protocol', calculator: 'Calculator', measurement: 'Measurement', pathology: 'Pathology' } as const;
 
-/** Home: Recently viewed and My specialty (Personal Workspace). */
-export default function WorkspaceSections({ onEdit }: { onEdit: () => void }) {
+/** Home: Recently viewed (shown once something has been opened). */
+export function RecentlyViewed() {
   const recent = useRecent();
-  const picked = useSpecialties();
-  const mine = specialtyItems(picked);
-  const names = SPECIALTIES.filter((s) => picked.includes(s.id)).map((s) => s.label).join(' · ');
-
+  if (!recent.length) return null;
   return (
-    <>
-      {recent.length > 0 && (
-        <div className="mb-6">
-          <div className="px-5 flex items-center justify-between mb-2.5">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500"><History size={12} /> Recently viewed</p>
-            <button onClick={clearRecent} className="text-[12px] font-semibold text-slate-400 active:text-slate-600">Clear</button>
-          </div>
-          <div className="flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {recent.map((r) => <Chip key={r.id} item={r} />)}
-          </div>
-        </div>
-      )}
-
-      <div className="px-5 mb-6">
-        {picked.length ? (
-          <div className="card p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">My specialty</p>
-                <p className="text-[14px] font-bold text-slate-900 truncate">{names}</p>
-              </div>
-              <button onClick={onEdit} className="shrink-0 text-[13px] font-semibold text-sono-blue">Change</button>
-            </div>
-            <div className="divide-y divide-slate-100">
-              {mine.map((i) => <Row key={i.id} item={i} />)}
-            </div>
-          </div>
-        ) : (
-          <button onClick={onEdit} className="w-full card card-press flex items-center gap-3 px-4 py-3.5 text-left">
-            <span className="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0"><Sparkles size={17} /></span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-[14px] font-bold text-slate-900">What do you scan?</span>
-              <span className="block text-[12px] text-slate-500">Pick your specialty to see what matters to you first.</span>
-            </span>
-          </button>
-        )}
+    <div className="mb-7">
+      <div className="px-5 flex items-center justify-between mb-2.5">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-sono-muted"><History size={12} /> Recently viewed</p>
+        <button onClick={clearRecent} className="text-[12px] font-semibold text-slate-400 active:text-slate-600">Clear</button>
       </div>
-    </>
+      <div className="flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {recent.map((r) => <Chip key={r.id} item={r} />)}
+      </div>
+    </div>
+  );
+}
+
+/** Home: My specialty, in the spot the Browse list used to take (the bottom bar already links to each section). */
+export function MySpecialty({ onEdit }: { onEdit: () => void }) {
+  const picked = useSpecialties();
+  const all = specialtyItems(picked);
+  const [open, setOpen] = useState(false);
+  const mine = open ? all : all.slice(0, 4);
+  const names = SPECIALTIES.filter((s) => picked.includes(s.id)).map((s) => s.label).join(' · ');
+  return (
+    <div className="px-5 mb-7">
+      <div className="flex items-center justify-between mb-3">
+        <p className="text-[11px] font-bold text-sono-muted uppercase tracking-widest">My specialty</p>
+        {picked.length > 0 && <button onClick={onEdit} className="text-[13px] font-semibold text-sono-blue">Change</button>}
+      </div>
+      {picked.length ? (
+        <div className="card px-4 py-1">
+          <p className="pt-3 text-[14px] font-bold text-slate-900 truncate">{names}</p>
+          <div className="divide-y divide-slate-100">
+            {mine.map((i) => <Row key={i.id} item={i} />)}
+          </div>
+          {all.length > 4 && (
+            <button onClick={() => setOpen(!open)} className="w-full border-t border-slate-100 py-2.5 text-[13px] font-semibold text-sono-blue">
+              {open ? 'Show less' : `Show ${all.length - 4} more`}
+            </button>
+          )}
+        </div>
+      ) : (
+        <button onClick={onEdit} className="w-full card card-press flex items-center gap-3 px-4 py-3.5 text-left">
+          <span className="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0"><Sparkles size={17} /></span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[14px] font-bold text-slate-900">What do you scan?</span>
+            <span className="block text-[12px] text-slate-500">Pick your specialty to see what matters to you first.</span>
+          </span>
+        </button>
+      )}
+    </div>
   );
 }
 
