@@ -14,7 +14,7 @@ import RangeBar from '@/components/RangeBar';
 import { GuideThumb, guideFor, hasPicture } from '@/components/imageGuide/ImageGuideSheet';
 import { CtaButton, ScreenKnobology } from '@/components/Onboarding';
 import { recordEvent } from '@/lib/tap-tracking';
-import { quickItemsFor, SPECIALTY_CONTENT, type Specialty, type WorkspaceItem } from '@/lib/workspace';
+import { defaultList, SPECIALTY_CONTENT, type Specialty, type WorkspaceItem } from '@/lib/workspace';
 
 /**
  * Onboarding v2: "Personal Workspace" (see the Reference retention strategy).
@@ -47,7 +47,7 @@ export default function OnboardingV2({ offer, onDone, isPremium = false }: {
   const [screen, setScreen] = useState(0);
   const [picked, setPicked] = useState<Specialty[]>([]);
   const [notify, setNotify] = useState<string[] | null>(null);
-  const quick = useMemo(() => quickItemsFor(picked), [picked]);
+  const quick = useMemo(() => defaultList(picked), [picked]);
   const go = (n: number) => { setScreen(n); recordEvent(`onboarding2:view-${SCREENS[n]}`); };
   const done = useRef(false);
   const finish = () => {
@@ -122,7 +122,7 @@ function ScreenWorkspace({ quick, onNext }: { quick: WorkspaceItem[]; onNext: ()
       cta={<CtaButton label="See what's inside" stepLabel="02 →" onClick={onNext} />}>
       <div className="card p-4 space-y-4">
         <div>
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-2"><Star size={12} className="text-amber-500 fill-amber-400" /> Quick Access</p>
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-2"><Star size={12} className="text-amber-500 fill-amber-400" /> My specialty · {quick.length} items</p>
           <div className="grid grid-cols-2 gap-2">
             {quick.slice(0, 6).map((q) => (
               <div key={q.id} className="flex items-center gap-2 rounded-xl bg-slate-50 px-2.5 py-2">
@@ -140,7 +140,7 @@ function ScreenWorkspace({ quick, onNext }: { quick: WorkspaceItem[]; onNext: ()
         </div>
       </div>
       <div className="mt-4 space-y-2.5">
-        <Tip Icon={Star} text="Tap the star on any measurement, protocol or calculator to pin it." />
+        <Tip Icon={Star} text="Remove what you don't use, reorder it, or tap the star on any page to add it." />
         <Tip Icon={Clock} text="No account needed. Your workspace stays on this phone." />
       </div>
     </Shell>
