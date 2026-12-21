@@ -51,6 +51,65 @@ function hourKey(ts: number): string {
   return `${wd}-${h}`;
 }
 
+const TRAIL_MAX = 40;
+
+// Keys this warm instance has already given a TTL, so a busy key isn't sent
+// EXPIRE again while the same server instance keeps handling taps.
+const ttlDone = new Set<string>();
+function remember(key: string) {
+  if (ttlDone.size > 5000) ttlDone.clear();
+  ttlDone.add(key);
+}
+
+/** Merge a batch's writes so each key/field costs one command. Order of list pushes is kept. */
+function coalesce(cmds: string[][]): string[][] {
+  const incr = new Map<string, Map<string, number>>();
+  const sets = new Map<string, Set<string>>();
+  const lists = new Map<string, string[]>();
+  for (const [op, key, a, b] of cmds) {
+    if (op === 'HINCRBY') {
+      const h = incr.get(key) ?? new Map<string, number>();
+      h.set(a, (h.get(a) ?? 0) + Number(b));
+      incr.set(key, h);
+    } else if (op === 'SADD') {
+      const m = sets.get(key) ?? new Set<string>();
+      m.add(a);
+      sets.set(key, m);
+    } else if (op === 'RPUSH') {
+      const l = lists.get(key) ?? [];
+      l.push(a);
+      lists.set(key, l);
+    }
+  }
+  const out: string[][] = [];
+  incr.forEach((h, key) => h.forEach((n, field) => out.push(['HINCRBY', key, field, String(n)])));
+  sets.forEach((m, key) => out.push(['SADD', key, ...Array.from(m)]));
+  lists.forEach((l, key) => out.push(['RPUSH', key, ...l.slice(-TRAIL_MAX)]));
+  return out;
+}
+
+/** One pipelined round trip. Null if Upstash refused the request or any command in it. */
+async function pipeline(cfg: { url: string; token: string }, cmds: string[][]): Promise<unknown[] | null> {
+  const res = await fetch(`${cfg.url}/pipeline`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmds),
+  });
+  if (!res.ok) {
+    console.error('Upstash pipeline failed:', res.status, await res.text());
+    return null;
+  }
+  // Upstash answers 200 even when individual commands fail (a plan limit,
+  // for one), with { error } in place of { result } for those commands.
+  const body = (await res.json()) as { result?: unknown; error?: string }[];
+  const failed = Array.isArray(body) ? body.find((r) => r?.error) : { error: 'Unexpected response' };
+  if (failed) {
+    console.error('Upstash command failed:', failed.error);
+    return null;
+  }
+  return body.map((r) => r.result);
+}
+
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS });
 }
@@ -157,7 +216,6 @@ export async function POST(req: NextRequest) {
           // long session can't grow without bound.
           const trailKey = `trail:${day}:${surface}:${session}`;
           cmds.push(['RPUSH', trailKey, path!]);
-          cmds.push(['LTRIM', trailKey, '-40', '-1']);
         }
         continue;
       }
@@ -187,37 +245,41 @@ export async function POST(req: NextRequest) {
     // a SCAN across the keyspace.
     Array.from(days).forEach((day) => cmds.push(['SADD', 'days', day]));
 
-    // Expire the day's counters so storage stays bounded — without this the
-    // keyspace grows forever and eventually runs into the plan's size cap.
-    // NX sets the TTL only if the key has none, so repeated writes through
-    // the day don't keep pushing expiry forward.
-    Array.from(
-      new Set(
-        cmds
-          .filter((c) => c[0] === 'HINCRBY' || c[0] === 'RPUSH' || c[0] === 'SADD')
-          .map((c) => c[1])
-          // The hourly hashes are fixed-size (168 fields) and keep accumulating.
-          .filter((k) => k !== 'days' && !k.startsWith('hours:'))
-      )
-    ).forEach((key) => cmds.push(['EXPIRE', key, String(RETENTION_SECONDS), 'NX']));
-    // The day index is small; give it a rolling window rather than NX so it
-    // outlives the counters it points at.
-    cmds.push(['EXPIRE', 'days', String(RETENTION_SECONDS)]);
+    // Upstash bills per command, so fold the batch down first: repeated
+    // increments of one field become a single HINCRBY, and repeated set/list
+    // writes to one key become a single SADD/RPUSH. Trimming and expiry are
+    // decided after the writes (below), from what the writes report back.
+    const writes = coalesce(cmds);
 
-    const res = await fetch(`${cfg.url}/pipeline`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${cfg.token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(cmds),
-    });
-
-    if (!res.ok) {
-      console.error('Upstash pipeline failed:', res.status, await res.text());
+    const results = await pipeline(cfg, writes);
+    if (!results) {
       // 502 so the client keeps the batch queued and retries later.
       return NextResponse.json({ error: 'Store unavailable' }, { status: 502, headers: CORS });
     }
+
+    // Follow-up commands, sent only when needed:
+    // - EXPIRE NX on keys this batch created, so storage stays bounded. A key
+    //   is new only if a write created its first field/member/element, which
+    //   the write's result shows. Keys that already existed got their TTL
+    //   when they were created, so resending it every batch was pure cost.
+    // - LTRIM on session trails that have grown past 40 steps.
+    const follow: string[][] = [];
+    writes.forEach((c, i) => {
+      const [op, key] = c;
+      const r = Number(results[i]);
+      if (op === 'RPUSH' && r > TRAIL_MAX) follow.push(['LTRIM', key, String(-TRAIL_MAX), '-1']);
+      if (key.startsWith('hours:') || (key !== 'days' && ttlDone.has(key))) return;
+      const created =
+        (op === 'HINCRBY' && r === Number(c[3])) ||
+        (op === 'RPUSH' && r === c.length - 2) ||
+        (op === 'SADD' && r > 0);
+      if (!created) return;
+      // The day index is small; give it a rolling window rather than NX so it
+      // outlives the counters it points at.
+      follow.push(key === 'days' ? ['EXPIRE', key, String(RETENTION_SECONDS)] : ['EXPIRE', key, String(RETENTION_SECONDS), 'NX']);
+      if (key !== 'days') remember(key);
+    });
+    if (follow.length) await pipeline(cfg, follow); // best effort: the counts are already stored
 
     return NextResponse.json({ ok: true, stored: true, count: events.length }, { headers: CORS });
   } catch (err) {
