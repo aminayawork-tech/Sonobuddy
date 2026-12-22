@@ -29,7 +29,7 @@ interface Overview {
   sources: { source: string; sessions: number }[];
 }
 interface Revenue {
-  currency: string; total: number; count: number; thisMonth: number; lastMonth: number; otherCurrency: number; noPrice: number;
+  currency: string; total: number; count: number; thisMonth: number; lastMonth: number; otherCurrency: number; noPrice: number; estimated?: number;
   plans: { product: string; count: number; amount: number }[];
   months: { month: string; count: number; amount: number }[];
 }
@@ -301,6 +301,9 @@ function RevenueCard({ rev, platform, bar }: { rev: Revenue | null | undefined; 
           </div>
         )}
         <p className="text-[12px] text-slate-500 mt-3">Monthly renewals aren’t recorded, so monthly plans count once.</p>
+        {!!rev.estimated && (
+          <p className="text-[12px] text-slate-500 mt-1">{rev.estimated} {rev.estimated === 1 ? 'sale’s price was' : 'sales’ prices were'} filled in from the plan’s list price (the app couldn’t read it from the store at checkout).</p>
+        )}
         {(rev.otherCurrency > 0 || rev.noPrice > 0) && (
           <p className="text-[12px] text-slate-500 mt-1">
             {rev.otherCurrency > 0 && `${rev.otherCurrency} in other currencies not added to the total. `}
