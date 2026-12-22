@@ -9,6 +9,7 @@
 import DayBars from '@/components/admin/DayBars';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpRight, Loader2 } from 'lucide-react';
+import { net, STORE_CUT } from '@/lib/storeCut';
 
 export type SuiteAppId = 'prep' | 'ai';
 
@@ -259,13 +260,6 @@ function Funnel({ steps, bar }: { steps: [string, number][]; bar: string }) {
   );
 }
 
-/**
- * Apple's and Google's fee for small developers (App Store Small Business
- * Program, Google Play's 15% tier on the first $1M a year). Change this if
- * the apps move to the standard 30%.
- */
-const STORE_CUT = 0.15;
-const net = (gross: number) => Math.round(gross * (1 - STORE_CUT) * 100) / 100;
 const money = (n: number, currency: string) => n.toLocaleString('en-US', { style: 'currency', currency, maximumFractionDigits: n >= 1000 ? 0 : 2 });
 /** "app.sonopass.pro.lifetime" → "Lifetime" */
 const planName = (id: string) => {
