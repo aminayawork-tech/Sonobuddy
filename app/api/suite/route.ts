@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gate, noStore } from '@/lib/social/gate';
-import { missingVars, remoteConfig, rpc, type SuiteApp } from '@/lib/suite/remote';
+import { missingVars, purchaseRows, remoteConfig, rpc, type SuiteApp } from '@/lib/suite/remote';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,6 +69,11 @@ export async function GET(req: NextRequest) {
         },
       }, { headers: noStore });
     }
+    if (kind === 'revenue') {
+      const rows = await purchaseRows(app, g.cfg);
+      if (!rows) return NextResponse.json({ connected: true, revenue: null }, { headers: noStore });
+      return NextResponse.json({ connected: true, revenue: summarizeRevenue(rows.filter((r) => (platforms as string[]).includes(r.platform))) }, { headers: noStore });
+    }
     const os = await Promise.all(platforms.map((p) => rpc<Overview>(app, g.cfg, 'analytics_overview', { p_platform: p, p_env: 'prod' })));
     const firsts = os.map((o) => o.first_day).filter(Boolean).sort() as string[];
     const overview = {
@@ -88,4 +93,43 @@ export async function GET(req: NextRequest) {
   } catch (e) {
     return NextResponse.json({ connected: true, error: e instanceof Error ? e.message : 'Failed' }, { status: 502, headers: noStore });
   }
+}
+
+/** Totals for the revenue card: money in the main currency, plus counts by plan and by month. */
+function summarizeRevenue(rows: { created_at: string; product_id: string; price: number | null; currency: string | null }[]) {
+  const byCurrency = new Map<string, number>();
+  for (const r of rows) if (r.price != null && r.currency) byCurrency.set(r.currency, (byCurrency.get(r.currency) ?? 0) + 1);
+  const currency = byCurrency.has('USD') ? 'USD' : Array.from(byCurrency).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'USD';
+  const month = (iso: string) => iso.slice(0, 7);
+  const now = new Date();
+  const thisMonth = now.toISOString().slice(0, 7);
+  const lastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
+  let total = 0, monthTotal = 0, lastMonthTotal = 0, otherCurrency = 0, noPrice = 0;
+  const plans = new Map<string, { count: number; amount: number }>();
+  const months = new Map<string, { count: number; amount: number }>();
+  for (const r of rows) {
+    const inMain = r.price != null && r.currency === currency;
+    const amt = inMain ? Number(r.price) : 0;
+    if (r.price == null) noPrice++;
+    else if (!inMain) otherCurrency++;
+    total += amt;
+    if (month(r.created_at) === thisMonth) monthTotal += amt;
+    if (month(r.created_at) === lastMonth) lastMonthTotal += amt;
+    const p = plans.get(r.product_id) ?? { count: 0, amount: 0 };
+    p.count++; p.amount += amt; plans.set(r.product_id, p);
+    const m = months.get(month(r.created_at)) ?? { count: 0, amount: 0 };
+    m.count++; m.amount += amt; months.set(month(r.created_at), m);
+  }
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return {
+    currency,
+    total: round(total),
+    count: rows.length,
+    thisMonth: round(monthTotal),
+    lastMonth: round(lastMonthTotal),
+    otherCurrency,
+    noPrice,
+    plans: Array.from(plans, ([product, v]) => ({ product, count: v.count, amount: round(v.amount) })).sort((a, b) => b.amount - a.amount || b.count - a.count),
+    months: Array.from(months, ([m, v]) => ({ month: m, count: v.count, amount: round(v.amount) })).sort((a, b) => a.month.localeCompare(b.month)).slice(-12),
+  };
 }

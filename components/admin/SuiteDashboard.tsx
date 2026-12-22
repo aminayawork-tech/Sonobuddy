@@ -27,6 +27,11 @@ interface Overview {
   paywall_triggers: { trigger: string; views: number }[];
   sources: { source: string; sessions: number }[];
 }
+interface Revenue {
+  currency: string; total: number; count: number; thisMonth: number; lastMonth: number; otherCurrency: number; noPrice: number;
+  plans: { product: string; count: number; amount: number }[];
+  months: { month: string; count: number; amount: number }[];
+}
 interface Day {
   sessions: number; views: number; taps: number; paywall: Record<string, number>;
   activity: { what: string; count: number }[]; journeys: string[][];
@@ -36,6 +41,8 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
   const meta = APP[app];
   const [platform, setPlatform] = useState<(typeof PLATFORMS)[number][0]>('all');
   const [ov, setOv] = useState<Overview | null>(null);
+  // undefined = loading, null = this app doesn't record purchases
+  const [rev, setRev] = useState<Revenue | null | undefined>(undefined);
   const [days, setDays] = useState<string[]>([]);
   const [day, setDay] = useState<string>('');
   const [dd, setDd] = useState<Day | null>(null);
@@ -54,7 +61,8 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
 
   useEffect(() => {
     let live = true;
-    setLoading(true); setError(null); setConnected(true); setOv(null); setDd(null);
+    setLoading(true); setError(null); setConnected(true); setOv(null); setDd(null); setRev(undefined);
+    get('kind=revenue').then((r) => live && r && setRev(r.revenue)).catch(() => live && setRev(null));
     Promise.all([get('kind=overview'), get('kind=days')])
       .then(([o, d]) => {
         if (!live) return;
@@ -117,6 +125,8 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
 
       {ov && (
         <>
+          <RevenueCard rev={rev} platform={platform} bar={meta.bar} />
+
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Kpi label="Sessions this month" value={ov.sessions_month.toLocaleString()} sub={change === null ? 'No data for last month yet' : `${change >= 0 ? '+' : ''}${change}% vs same days last month`} good={change === null ? null : change >= 0} />
             <Kpi label="Screen views this month" value={ov.views_month.toLocaleString()} />
@@ -245,6 +255,71 @@ function Funnel({ steps, bar }: { steps: [string, number][]; bar: string }) {
           <div className="h-2 rounded-full bg-slate-100 mt-1 overflow-hidden"><div className={`h-full ${bar}`} style={{ width: `${(n / top) * 100}%` }} /></div>
         </div>
       ))}
+    </div>
+  );
+}
+
+const money = (n: number, currency: string) => n.toLocaleString('en-US', { style: 'currency', currency, maximumFractionDigits: n >= 1000 ? 0 : 2 });
+/** "app.sonopass.pro.lifetime" → "Lifetime" */
+const planName = (id: string) => {
+  const last = id.split(/[._-]/).filter(Boolean).pop() ?? id;
+  return last.charAt(0).toUpperCase() + last.slice(1);
+};
+const monthLabel = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+
+function RevenueCard({ rev, platform, bar }: { rev: Revenue | null | undefined; platform: string; bar: string }) {
+  if (platform === 'web') {
+    return <p className="text-[13px] text-slate-500">Revenue comes from in-app purchases on iPhone and Android. Pick All, iPhone or Android to see it.</p>;
+  }
+  if (rev === undefined) return <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 size={16} className="animate-spin" /> Loading revenue…</p>;
+  if (rev === null) return <p className="text-[13px] text-slate-500">This app doesn’t record purchases yet, so revenue can’t be shown here.</p>;
+  const maxM = Math.max(1, ...rev.months.map((m) => m.amount));
+  const change = rev.lastMonth ? Math.round(((rev.thisMonth - rev.lastMonth) / rev.lastMonth) * 100) : null;
+  return (
+    <div className="grid lg:grid-cols-3 gap-3">
+      <div className="rounded-2xl bg-slate-900 text-white p-5">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Revenue · all time</p>
+        <p className="text-[34px] font-black tracking-tight tabular-nums mt-1 leading-tight">{money(rev.total, rev.currency)}</p>
+        <p className="text-[13px] text-slate-400 mt-1">before the store’s cut · {rev.count.toLocaleString()} purchase{rev.count === 1 ? '' : 's'}</p>
+        <div className="mt-4 pt-3 border-t border-white/10 flex items-baseline justify-between gap-2">
+          <span className="text-[13px] text-slate-400">This month</span>
+          <span className="text-[17px] font-bold tabular-nums">{money(rev.thisMonth, rev.currency)}
+            {change !== null && <span className={`ml-1.5 text-[12px] font-semibold ${change >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{change >= 0 ? '+' : ''}{change}%</span>}
+          </span>
+        </div>
+      </div>
+      <Card title="By plan" sub="First purchases">
+        {rev.plans.length === 0 ? <p className="text-sm text-slate-500">No purchases yet.</p> : (
+          <div className="space-y-2">
+            {rev.plans.map((p) => (
+              <div key={p.product} className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="text-slate-700 truncate" title={p.product}>{planName(p.product)}</span>
+                <span className="tabular-nums text-slate-900 font-semibold whitespace-nowrap">{money(p.amount, rev.currency)} <span className="text-slate-400 font-normal">· {p.count}</span></span>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="text-[12px] text-slate-500 mt-3">Monthly renewals aren’t recorded, so monthly plans count once.</p>
+        {(rev.otherCurrency > 0 || rev.noPrice > 0) && (
+          <p className="text-[12px] text-slate-500 mt-1">
+            {rev.otherCurrency > 0 && `${rev.otherCurrency} in other currencies not added to the total. `}
+            {rev.noPrice > 0 && `${rev.noPrice} without a recorded price.`}
+          </p>
+        )}
+      </Card>
+      <Card title="Revenue by month" sub={rev.currency}>
+        {rev.months.length === 0 ? <p className="text-sm text-slate-500">No purchases yet.</p> : (
+          <div className="space-y-1.5">
+            {rev.months.map((m) => (
+              <div key={m.month} className="flex items-center gap-2 text-sm">
+                <span className="w-10 text-slate-500">{monthLabel(m.month)}</span>
+                <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden"><div className={`h-full ${bar}`} style={{ width: `${(m.amount / maxM) * 100}%` }} /></div>
+                <span className="w-20 text-right tabular-nums text-slate-900 font-semibold">{money(m.amount, rev.currency)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
     </div>
   );
 }
