@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
     if (kind === 'revenue') {
       const rows = await purchaseRows(app, g.cfg);
       if (!rows) return NextResponse.json({ connected: true, revenue: null }, { headers: noStore });
-      return NextResponse.json({ connected: true, revenue: summarizeRevenue(rows.filter((r) => (platforms as string[]).includes(r.platform))) }, { headers: noStore });
+      return NextResponse.json({ connected: true, revenue: summarizeRevenue(rows.filter((r) => (platforms as string[]).includes(r.platform)).map((r) => withListPrice(app, r))) }, { headers: noStore });
     }
     const os = await Promise.all(platforms.map((p) => rpc<Overview>(app, g.cfg, 'analytics_overview', { p_platform: p, p_env: 'prod' })));
     const firsts = os.map((o) => o.first_day).filter(Boolean).sort() as string[];
@@ -95,8 +95,32 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * List prices (USD) by product, for purchases the app couldn't price at the
+ * moment of sale (the store lookup can fail). Each entry applies from its date
+ * until the next one. Prep's pricing changed on Dec 21, 2026.
+ */
+const LIST_PRICES: Partial<Record<SuiteApp, Record<string, [string, number][]>>> = {
+  prep: {
+    sonopass_pro_lifetime: [['2000-01-01', 49.99], ['2026-12-21T22:30:00Z', 79.99]],
+    sonopass_pro_monthly: [['2000-01-01', 9.99], ['2026-12-21T22:30:00Z', 12.99]],
+    sonopass_pro_yearly: [['2000-01-01', 39.99]],
+  },
+};
+
+type Row = { created_at: string; product_id: string; price: number | null; currency: string | null; estimated?: boolean };
+
+function withListPrice(app: SuiteApp, r: Row): Row {
+  if (r.price != null) return r;
+  const list = LIST_PRICES[app]?.[r.product_id];
+  if (!list) return r;
+  const at = Date.parse(r.created_at);
+  const price = list.filter(([from]) => Date.parse(from) <= at).pop()?.[1];
+  return price == null ? r : { ...r, price, currency: 'USD', estimated: true };
+}
+
 /** Totals for the revenue card: money in the main currency, plus counts by plan and by month. */
-function summarizeRevenue(rows: { created_at: string; product_id: string; price: number | null; currency: string | null }[]) {
+function summarizeRevenue(rows: Row[]) {
   const byCurrency = new Map<string, number>();
   for (const r of rows) if (r.price != null && r.currency) byCurrency.set(r.currency, (byCurrency.get(r.currency) ?? 0) + 1);
   const currency = byCurrency.has('USD') ? 'USD' : Array.from(byCurrency).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'USD';
@@ -104,12 +128,13 @@ function summarizeRevenue(rows: { created_at: string; product_id: string; price:
   const now = new Date();
   const thisMonth = now.toISOString().slice(0, 7);
   const lastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
-  let total = 0, monthTotal = 0, lastMonthTotal = 0, otherCurrency = 0, noPrice = 0;
+  let total = 0, monthTotal = 0, lastMonthTotal = 0, otherCurrency = 0, noPrice = 0, estimated = 0;
   const plans = new Map<string, { count: number; amount: number }>();
   const months = new Map<string, { count: number; amount: number }>();
   for (const r of rows) {
     const inMain = r.price != null && r.currency === currency;
     const amt = inMain ? Number(r.price) : 0;
+    if (r.estimated) estimated++;
     if (r.price == null) noPrice++;
     else if (!inMain) otherCurrency++;
     total += amt;
@@ -129,6 +154,7 @@ function summarizeRevenue(rows: { created_at: string; product_id: string; price:
     lastMonth: round(lastMonthTotal),
     otherCurrency,
     noPrice,
+    estimated,
     plans: Array.from(plans, ([product, v]) => ({ product, count: v.count, amount: round(v.amount) })).sort((a, b) => b.amount - a.amount || b.count - a.count),
     months: Array.from(months, ([m, v]) => ({ month: m, count: v.count, amount: round(v.amount) })).sort((a, b) => a.month.localeCompare(b.month)).slice(-12),
   };
