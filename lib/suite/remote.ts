@@ -152,3 +152,32 @@ export async function activityByHour(app: SuiteApp, redis: Cfg): Promise<Record<
   await redisCommand(redis, ['SET', key, JSON.stringify(out), 'EX', String(3 * 3600)]);
   return out;
 }
+
+export interface PurchaseRow { created_at: string; platform: string; product_id: string; price: number | null; currency: string | null }
+
+/**
+ * Real in-app purchases (store price and currency, recorded by the app at the
+ * moment of purchase; test and TestFlight purchases left out). Renewals of
+ * subscriptions aren't recorded, only first purchases. Cached for ten minutes.
+ * Returns null when the app has no purchases table.
+ */
+export async function purchaseRows(app: SuiteApp, redis: Cfg): Promise<PurchaseRow[] | null> {
+  const key = `suite:purchases:${app}`;
+  const cached = (await redisCommand(redis, ['GET', key])) as string | null;
+  if (cached) return JSON.parse(cached);
+  const path = 'purchases?select=created_at,platform,product_id,price,currency&env=eq.prod&is_test=eq.false&order=created_at.asc';
+  const out: PurchaseRow[] = [];
+  const PAGE = 1000;
+  try {
+    for (let page = 0; page < 50; page++) {
+      const rows = (await restGet(app, redis, path, [page * PAGE, page * PAGE + PAGE - 1])) as PurchaseRow[];
+      out.push(...rows);
+      if (rows.length < PAGE) break;
+    }
+  } catch (e) {
+    if (/status (404|400)/.test(e instanceof Error ? e.message : '')) return null;
+    throw e;
+  }
+  await redisCommand(redis, ['SET', key, JSON.stringify(out), 'EX', '600']);
+  return out;
+}
