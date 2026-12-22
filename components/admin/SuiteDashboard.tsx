@@ -259,6 +259,13 @@ function Funnel({ steps, bar }: { steps: [string, number][]; bar: string }) {
   );
 }
 
+/**
+ * Apple's and Google's fee for small developers (App Store Small Business
+ * Program, Google Play's 15% tier on the first $1M a year). Change this if
+ * the apps move to the standard 30%.
+ */
+const STORE_CUT = 0.15;
+const net = (gross: number) => Math.round(gross * (1 - STORE_CUT) * 100) / 100;
 const money = (n: number, currency: string) => n.toLocaleString('en-US', { style: 'currency', currency, maximumFractionDigits: n >= 1000 ? 0 : 2 });
 /** "app.sonopass.pro.lifetime" → "Lifetime" */
 const planName = (id: string) => {
@@ -278,17 +285,17 @@ function RevenueCard({ rev, platform, bar }: { rev: Revenue | null | undefined; 
   return (
     <div className="grid lg:grid-cols-3 gap-3">
       <div className="rounded-2xl bg-slate-900 text-white p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Revenue · all time</p>
-        <p className="text-[34px] font-black tracking-tight tabular-nums mt-1 leading-tight">{money(rev.total, rev.currency)}</p>
-        <p className="text-[13px] text-slate-400 mt-1">before the store’s cut · {rev.count.toLocaleString()} purchase{rev.count === 1 ? '' : 's'}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">You keep · all time</p>
+        <p className="text-[34px] font-black tracking-tight tabular-nums mt-1 leading-tight">{money(net(rev.total), rev.currency)}</p>
+        <p className="text-[13px] text-slate-400 mt-1">{money(rev.total, rev.currency)} in sales, minus the store’s {STORE_CUT * 100}% · {rev.count.toLocaleString()} purchase{rev.count === 1 ? '' : 's'}</p>
         <div className="mt-4 pt-3 border-t border-white/10 flex items-baseline justify-between gap-2">
           <span className="text-[13px] text-slate-400">This month</span>
-          <span className="text-[17px] font-bold tabular-nums">{money(rev.thisMonth, rev.currency)}
+          <span className="text-[17px] font-bold tabular-nums">{money(net(rev.thisMonth), rev.currency)}
             {change !== null && <span className={`ml-1.5 text-[12px] font-semibold ${change >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{change >= 0 ? '+' : ''}{change}%</span>}
           </span>
         </div>
       </div>
-      <Card title="By plan" sub="First purchases">
+      <Card title="By plan" sub="Sales, before the store’s cut">
         {rev.plans.length === 0 ? <p className="text-sm text-slate-500">No purchases yet.</p> : (
           <div className="space-y-2">
             {rev.plans.map((p) => (
@@ -307,7 +314,7 @@ function RevenueCard({ rev, platform, bar }: { rev: Revenue | null | undefined; 
           </p>
         )}
       </Card>
-      <Card title="Revenue by month" sub={rev.currency}>
+      <Card title="Sales by month" sub={`${rev.currency}, before the store’s cut`}>
         {rev.months.length === 0 ? <p className="text-sm text-slate-500">No purchases yet.</p> : (
           <div className="space-y-1.5">
             {rev.months.map((m) => (
