@@ -7,6 +7,8 @@ import ReferenceAll from './ReferenceAll';
 import { buildReport, type InsightsForExport } from './exportReport';
 import { todayLocalStr } from '@/lib/date';
 import { FULL_PRICE, REGULAR_SALE_PRICE, salePriceOn } from '@/lib/sale';
+import { net, STORE_CUT } from '@/lib/storeCut';
+
 
 /**
  * Tap analytics viewer. Client-only so it survives the static export, and
@@ -28,14 +30,12 @@ function surfaceLabel(surface: string): string {
   return SURFACE_LABELS[surface] ?? surface;
 }
 
-const STORE_CUT_LABELS: Record<string, string> = {
-  ios: "Apple's cut",
-  android: "Google's cut",
-  iostest: "Apple's cut — sandbox, not real money",
-  androidtest: "Google's cut — test purchases, not real money",
-};
-function storeCutLabel(surface: string): string {
-  return STORE_CUT_LABELS[surface] ?? "the store's cut";
+const STORE_NAMES: Record<string, string> = { ios: 'Apple', android: 'Google', iostest: 'Apple', androidtest: 'Google' };
+const TEST_NOTE: Record<string, string> = { iostest: ' (sandbox, not real money)', androidtest: ' (test purchases, not real money)' };
+const storeWho = (surface: string) => (STORE_NAMES[surface] ? `${STORE_NAMES[surface]}'s` : "the store's");
+/** "$49.99 in sales, minus Google's 15%" */
+function salesAfterCut(surface: string, gross: number): string {
+  return `$${gross.toFixed(2)} in sales, minus ${storeWho(surface)} ${STORE_CUT * 100}%${TEST_NOTE[surface] ?? ''}`;
 }
 
 const GRID_COLS = 20;
@@ -768,9 +768,9 @@ export default function HeatmapAdminPage() {
             {/* ── All-time overview ─────────────────────────────────── */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               <Card dark onOpen={isStore ? () => setPanel('purchases') : undefined}>
-                <Label dark>Revenue · all time</Label>
-                <p className="text-[28px] sm:text-[34px] font-black tracking-tight tabular-nums mt-1">${revenue.toFixed(2)}</p>
-                <p className="text-xs text-slate-400 mt-1">before {storeCutLabel(surface)}</p>
+                <Label dark>You keep · all time</Label>
+                <p className="text-[28px] sm:text-[34px] font-black tracking-tight tabular-nums mt-1">${net(revenue).toFixed(2)}</p>
+                <p className="text-xs text-slate-400 mt-1">{salesAfterCut(surface, revenue)}</p>
               </Card>
               <Card onOpen={isStore ? () => setPanel('purchases') : undefined}>
                 <Label>Purchases · all time</Label>
@@ -898,7 +898,7 @@ export default function HeatmapAdminPage() {
                   <Card dark={!!todaySales && todaySales.count > 0}>
                     <Label dark={!!todaySales && todaySales.count > 0}>Sales · {day}</Label>
                     <Big>{todaySales?.count ?? 0}</Big>
-                    <p className={`text-xs mt-1 ${todaySales && todaySales.count > 0 ? 'text-slate-400' : 'text-slate-500'}`}>${(todaySales?.revenue ?? 0).toFixed(2)} before {storeCutLabel(surface)}</p>
+                    <p className={`text-xs mt-1 ${todaySales && todaySales.count > 0 ? 'text-slate-400' : 'text-slate-500'}`}>${net(todaySales?.revenue ?? 0).toFixed(2)} after {storeWho(surface)} {STORE_CUT * 100}%{TEST_NOTE[surface] ?? ''}</p>
                   </Card>
                 </div>
 

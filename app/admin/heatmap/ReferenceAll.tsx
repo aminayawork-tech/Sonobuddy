@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import DayBars from '@/components/admin/DayBars';
 import { FULL_PRICE, salePriceOn } from '@/lib/sale';
+import { net, STORE_CUT } from '@/lib/storeCut';
+
 
 /**
  * SonoBuddy Reference across iPhone, Android and the website at once — the
@@ -103,7 +105,7 @@ export default function ReferenceAll({ token, api, onPick }: { token: string; ap
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Kpi label="Revenue · all time" value={money(revenue)} sub="Before the store's cut" />
+        <Kpi label="You keep · all time" value={money(net(revenue))} sub={`${money(revenue)} in sales, minus the store's ${STORE_CUT * 100}%`} />
         <Kpi label="Purchases · all time" value={purchases.toLocaleString()} sub={shown ? `${Math.round((purchases / shown) * 1000) / 10}% of ${shown.toLocaleString()} paywall views` : undefined} />
         <Kpi label="Sessions this month" value={thisMonth.toLocaleString()}
           sub={lastMonth ? `${lastMonth.toLocaleString()} last month` : 'No data for last month'} />
