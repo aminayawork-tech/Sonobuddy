@@ -56,10 +56,11 @@ export default function WebsitePage() {
             <img src="/icons/icon-192.png" alt="" className="w-8 h-8 rounded-[10px] shrink-0" />
             <p className="text-[17px] font-black tracking-tight whitespace-nowrap">
               <span className="text-slate-900">Sono</span><span className="text-sky-500">Buddy</span>
-              <span className="text-slate-400 font-semibold"> Website</span>
+              <span className="hidden sm:inline text-slate-400 font-semibold"> Website</span>
             </p>
           </div>
           <a href="/admin/heatmap/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">Apps</a>
+          <a href="/admin/email/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">Email</a>
           <a href="/admin/planner/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">Planner</a>
         </div>
       </header>
