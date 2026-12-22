@@ -656,10 +656,10 @@ export default function HeatmapAdminPage() {
     <div className="min-h-screen bg-[#F3F5F8] text-slate-800">
       {/* ── Top bar ─────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-30 bg-white/85 backdrop-blur border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-5 h-16 flex items-center gap-2 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-5 h-16 flex items-center gap-1.5 sm:gap-4">
           <div className="flex items-center gap-2.5 mr-auto min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/icon-192.png" alt="" className="w-8 h-8 rounded-[10px] shrink-0" />
+            <img src="/icons/icon-192.png" alt="" className="hidden min-[380px]:block w-7 h-7 sm:w-8 sm:h-8 rounded-[9px] sm:rounded-[10px] shrink-0" />
             <p className="hidden sm:block text-[17px] font-black tracking-tight whitespace-nowrap">
               <span className="text-slate-900">Sono</span><span className="text-sky-500">Buddy</span>
               <span className="hidden sm:inline text-slate-400 font-semibold"> Analytics</span>
@@ -669,15 +669,15 @@ export default function HeatmapAdminPage() {
             value={suiteApp}
             onChange={(e) => pickSuite(e.target.value as SuiteChoice)}
             aria-label="Which app"
-            className="shrink-0 rounded-full border border-slate-200 bg-white pl-3 pr-2 py-1.5 text-[13px] font-semibold text-slate-800 max-w-[150px]"
+            className="shrink-0 rounded-full border border-slate-200 bg-white pl-2.5 sm:pl-3 pr-1.5 sm:pr-2 py-1.5 text-[12px] sm:text-[13px] font-semibold text-slate-800 max-w-[118px] sm:max-w-[150px]"
           >
             {SUITE.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
           </select>
-          <a href="/admin/website/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
+          <a href="/admin/website/" className="shrink-0 rounded-full border border-slate-200 bg-white px-2.5 sm:px-3 py-1.5 text-[12px] sm:text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
             Website
           </a>
-          <a href="/admin/email/" className="hidden sm:block shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">Email</a>
-          <a href="/admin/planner/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
+          <a href="/admin/email/" className="shrink-0 rounded-full border border-slate-200 bg-white px-2.5 sm:px-3 py-1.5 text-[12px] sm:text-[13px] font-semibold text-slate-700 hover:bg-slate-50">Email</a>
+          <a href="/admin/planner/" className="shrink-0 rounded-full border border-slate-200 bg-white px-2.5 sm:px-3 py-1.5 text-[12px] sm:text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
             Planner
           </a>
         </div>
