@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "S35A8256Z4.com.sonopass.app",
+        "appIDs": ["S35A8256Z4.com.sonopass.app"],
+        "paths": ["/prep/open", "/prep/open/*"],
+        "components": [
+          { "/": "/prep/open", "comment": "Email and share links that open SonoBuddy Registry Prep" },
+          { "/": "/prep/open/*" }
+        ]
+      }
+    ]
+  }
+}
