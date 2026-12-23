@@ -4,7 +4,7 @@ import { sonobuddyMorePosts } from './sonobuddyMore';
 import { guessNormalPosts, GUESS_REPLACES } from './guessNormal';
 import { explainerPosts } from './explainers';
 import { problemSolutionPosts, problemSolutionYouTubePosts, PREP_PRICE_REPLACES } from './problemSolution';
-import { blogVideoPosts } from './blogVideos';
+import { blogVideoPosts, blogVideoPosts2 } from './blogVideos';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -33,4 +33,5 @@ export const PACKS: Pack[] = [
     replaces: PREP_PRICE_REPLACES,
   },
   { id: 'pack-blog-videos', posts: blogVideoPosts },
+  { id: 'pack-blog-videos-2', posts: blogVideoPosts2 },
 ];

@@ -73,12 +73,20 @@ export interface RenderInput {
   address: string;
 }
 
+/** The inbox preview line: the first real sentence of the message (not the greeting), as plain text. */
+function preheader(body: string): string {
+  const blocks = blocksText(body).split(/\n{2,}/).map((b) => b.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const first = blocks.find((b) => !/^(hi|hello|hey)\b.{0,40}[,!]?$/i.test(b)) ?? blocks[0] ?? '';
+  return first.length > 140 ? `${first.slice(0, 137)}…` : first;
+}
+
 export function renderEmail({ subject, body, name, unsubscribeUrl, address }: RenderInput): { subject: string; html: string; text: string } {
   const n = firstName(name);
   const filled = fill(body, n);
   const subj = fill(subject, n);
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subj)}</title></head>
 <body style="margin:0;padding:0;background:#F3F5F8">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all">${esc(preheader(filled))}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F5F8"><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="padding:0 6px 16px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>

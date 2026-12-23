@@ -90,7 +90,8 @@ export async function POST(req: NextRequest) {
         if (!draft) return json({ error: 'Add a subject and a message first.' }, 400);
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return json({ error: 'Enter the email address to send the test to.' }, 400);
         const address = postalAddress() ?? '(Your mailing address goes here: set EMAIL_POSTAL_ADDRESS in Vercel)';
-        const { ids, error } = await sendAll({ ...draft, subject: `[Test] ${draft.subject}` }, [{ email: to, name: null }], 'test', address);
+        // Sent exactly as people will get it: a "[Test]" subject reads as spam to filters.
+        const { ids, error } = await sendAll(draft, [{ email: to, name: null }], 'test', address);
         if (!ids[0]) return json({ error: error || 'Resend didn’t accept the email.' }, 502);
         return json({ ok: true });
       }

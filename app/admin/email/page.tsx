@@ -100,14 +100,14 @@ export default function EmailPage() {
     <div className="min-h-screen bg-[#F3F5F8] text-slate-800">
       <header className="sticky top-0 z-30 bg-white/85 backdrop-blur border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-5 h-16 flex items-center gap-2 sm:gap-4">
-          <div className="flex items-center gap-2.5 mr-auto min-w-0">
+          <a href="/admin/heatmap/" aria-label="SonoBuddy analytics home" className="flex items-center gap-2.5 mr-auto min-w-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icons/icon-192.png" alt="" className="w-8 h-8 rounded-[10px] shrink-0" />
             <p className="text-[17px] font-black tracking-tight whitespace-nowrap">
               <span className="text-slate-900">Sono</span><span className="text-sky-500">Buddy</span>
               <span className="text-slate-400 font-semibold"> Email</span>
             </p>
-          </div>
+          </a>
           <a href="/admin/heatmap/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">Apps</a>
           <a href="/admin/planner/" className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">Planner</a>
         </div>
