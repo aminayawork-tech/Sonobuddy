@@ -31,6 +31,7 @@ import {
 import { protocols } from '@/data/protocols';
 import { calculators } from '@/data/calculators';
 import { getDailyHook, isJobDay, type DailyHook } from '@/lib/tips';
+import DailyTipCard from '@/components/DailyTipCard';
 import type { Job } from '@/lib/jobs';
 import NotificationPrompt from '@/components/NotificationPrompt';
 import AppPromoCard from '@/components/AppPromoCard';
@@ -80,6 +81,15 @@ export default function HomePage() {
   useEffect(() => {
     setTipDate(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
 
+    // Today's tip, every day: in the dark card on article days, and in a light
+    // card under the jobs card on job days. The server's version wins when
+    // online, so it matches the notification exactly.
+    setHook(getDailyHook());
+    fetch('https://www.sonobuddy.com/api/daily-hook/')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: DailyHook | null) => { if (data) setHook(data); })
+      .catch(() => { /* keep the locally computed hook */ });
+
     // Someone who turned on job alerts with a location sees openings near
     // them every day; everyone else gets a nationwide job on job days.
     const loc = getJobLocation();
@@ -111,14 +121,6 @@ export default function HomePage() {
     }
 
     setDayKind('article');
-    setHook(getDailyHook());
-
-    // Then try the server's version, so it exactly matches the push
-    // notification when a connection is available.
-    fetch('https://www.sonobuddy.com/api/daily-hook/')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: DailyHook | null) => { if (data) setHook(data); })
-      .catch(() => { /* keep the locally computed hook */ });
   }, []);
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -410,6 +412,13 @@ export default function HomePage() {
           )}
         </div>
       </div>
+
+      {/* Today's tip under the jobs card (job days and people with job alerts near them) */}
+      {dayKind === 'job' && hook && (
+        <div className="px-5 mb-6">
+          <DailyTipCard hook={hook} onOpen={(slug) => router.push(`/articles/${slug}`)} />
+        </div>
+      )}
 
       {/* Sister app cross-promo (dismissible) */}
       <div className="px-5 mb-6">

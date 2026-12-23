@@ -125,6 +125,7 @@ struct WebView: UIViewRepresentable {
         var didNotifyPremium = false
         weak var webView: WKWebView?
         private var tokenObserver: NSObjectProtocol?
+        private var openObserver: NSObjectProtocol?
 
         override init() {
             super.init()
@@ -133,10 +134,31 @@ struct WebView: UIViewRepresentable {
                 guard let token = note.object as? String else { return }
                 self?.deliverToken(token)
             }
+            // A tapped notification asks for a page (the daily tip's article,
+            // jobs near you): open it inside the app.
+            openObserver = NotificationCenter.default.addObserver(forName: .sbOpenPath, object: nil, queue: .main) { [weak self] _ in
+                self?.openPendingPath()
+            }
         }
 
         deinit {
             if let tokenObserver { NotificationCenter.default.removeObserver(tokenObserver) }
+            if let openObserver { NotificationCenter.default.removeObserver(openObserver) }
+        }
+
+        /// Open the page a notification asked for, inside the bundled app
+        /// (sono-web:///articles/slug/). Pages are folders in the bundle, so the
+        /// path gets a trailing slash before any query string.
+        func openPendingPath() {
+            guard let webView, let path = AppDelegate.pendingPath else { return }
+            AppDelegate.pendingPath = nil
+            let parts = path.split(separator: "?", maxSplits: 1).map(String.init)
+            var route = parts[0]
+            if !route.hasSuffix("/") { route += "/" }
+            let query = parts.count > 1 ? "?\(parts[1])" : ""
+            if let url = URL(string: "sono-web://\(route)\(query)") {
+                webView.load(URLRequest(url: url))
+            }
         }
 
         private func deliverToken(_ token: String) {
@@ -149,6 +171,8 @@ struct WebView: UIViewRepresentable {
         // made in this session are saved against it.
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             if let token = AppDelegate.lastToken { deliverToken(token) }
+            // A tap that launched the app arrives before the web view exists.
+            if AppDelegate.pendingPath != nil { openPendingPath() }
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {

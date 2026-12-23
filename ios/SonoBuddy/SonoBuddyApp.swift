@@ -2,12 +2,14 @@ import SwiftUI
 import UserNotifications
 import WebKit
 
-class AppDelegate: NSObject, UIApplicationDelegate {
+class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         Self.purgeStaleWebViewCacheOnce()
+        // Receive notification taps (and show banners while the app is open).
+        UNUserNotificationCenter.current().delegate = self
 
         // Permission is asked from the web layer (onboarding's "Turn on
         // updates", or the menu) via the "enablePush" message, not at launch.
@@ -24,6 +26,36 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     /// The latest APNs token, handed to the web layer so it can save the
     /// person's notification topics against it.
     static var lastToken: String?
+
+    /// A page a tapped notification asked for (e.g. "/articles/some-slug"),
+    /// kept until the web view is ready to open it. A tap can launch the app
+    /// before the web view exists, so the web view also checks this on load.
+    static var pendingPath: String?
+
+    /// Show the banner even when the app is already open.
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .list, .sound])
+    }
+
+    /// A notification was tapped: open the page its "url" points to.
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        if let path = response.notification.request.content.userInfo["url"] as? String,
+           path.hasPrefix("/"), !path.hasPrefix("//") {
+            Self.pendingPath = path
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: .sbOpenPath, object: path)
+            }
+        }
+        completionHandler()
+    }
 
     /// Ask for notification permission, then register for pushes.
     static func requestPush() {
@@ -72,6 +104,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
 extension Notification.Name {
     static let sbPushToken = Notification.Name("sbPushToken")
+    static let sbOpenPath = Notification.Name("sbOpenPath")
 }
 
 @main
