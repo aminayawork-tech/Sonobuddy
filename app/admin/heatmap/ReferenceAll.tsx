@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 import DayBars from '@/components/admin/DayBars';
 import { FULL_PRICE, salePriceOn } from '@/lib/sale';
 import { net, STORE_CUT } from '@/lib/storeCut';
+import MonthlyRevenueChart, { type MonthPoint } from '@/components/admin/MonthlyRevenueChart';
 
 
 /**
@@ -44,6 +45,8 @@ function revenueOf(ins: SurfaceInsights) {
 export default function ReferenceAll({ token, api, onPick }: { token: string; api: string; onPick: (surface: string) => void }) {
   const [data, setData] = useState<Record<string, SurfaceInsights> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Revenue toggle: the all-time cards, or revenue month over month as a chart.
+  const [revView, setRevView] = useState<'overview' | 'monthly'>('overview');
 
   useEffect(() => {
     let live = true;
@@ -64,6 +67,15 @@ export default function ReferenceAll({ token, api, onPick }: { token: string; ap
   const list = SURFACES.map((s) => ({ ...s, ins: data[s.id] })).filter((s) => s.ins);
   const money_ = list.map((s) => ({ ...s, ...revenueOf(s.ins) }));
   const revenue = money_.reduce((a, s) => a + s.revenue, 0);
+  // Every platform's sales, added up by month.
+  const byMonth = new Map<string, MonthPoint>();
+  for (const sf of list) for (const d of sf.ins.purchasesByDay ?? []) {
+    const m = d.day.slice(0, 7);
+    const p = byMonth.get(m) ?? { month: m, gross: 0, count: 0 };
+    p.gross += d.full * FULL_PRICE + d.sale * salePriceOn(d.day);
+    p.count += d.full + d.sale;
+    byMonth.set(m, p);
+  }
   const purchases = money_.reduce((a, s) => a + s.purchases, 0);
   const shown = list.reduce((a, s) => a + get(s.ins, 'paywall:shown'), 0);
 
@@ -104,6 +116,20 @@ export default function ReferenceAll({ token, api, onPick }: { token: string; ap
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-semibold text-slate-700">{revView === 'monthly' ? 'Revenue month over month · all platforms' : 'All platforms'}</p>
+        <div className="inline-flex rounded-full bg-white border border-slate-200 p-1" role="tablist" aria-label="Revenue view">
+          {([['overview', 'Overview'], ['monthly', 'Revenue by month']] as const).map(([id, l]) => (
+            <button key={id} role="tab" aria-selected={revView === id} onClick={() => setRevView(id)}
+              className={`px-3 py-1 rounded-full text-[12px] font-semibold ${revView === id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'}`}>{l}</button>
+          ))}
+        </div>
+      </div>
+      {revView === 'monthly' && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-5">
+          <MonthlyRevenueChart points={Array.from(byMonth.values())} color="#0284C7" />
+        </div>
+      )}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label="You keep · all time" value={money(net(revenue))} sub={`${money(revenue)} in sales, minus the store's ${STORE_CUT * 100}%`} />
         <Kpi label="Purchases · all time" value={purchases.toLocaleString()} sub={shown ? `${Math.round((purchases / shown) * 1000) / 10}% of ${shown.toLocaleString()} paywall views` : undefined} />
