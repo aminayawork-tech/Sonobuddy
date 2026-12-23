@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sonopass.app",
+      "sha256_cert_fingerprints": [
+        "9C:44:86:DB:93:9A:EC:F3:F0:25:D9:9D:66:00:57:B3:43:69:15:1B:64:F2:97:3D:46:89:05:3D:44:A7:AC:73",
+        "33:71:4E:B9:7B:AB:42:1C:AB:5C:66:43:0F:59:CE:44:2B:DE:72:84:F7:AD:EF:83:CC:46:4E:49:BA:15:1A:01"
+      ]
+    }
+  }
+]
