@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { gate, noStore } from '@/lib/social/gate';
 import { missingVars } from '@/lib/suite/remote';
 import {
-  AUDIENCE_SQL, cleanAudience, cleanDraft, describeAudience, listCampaigns, loadMembers, postalAddress,
+  AUDIENCE_SQL, campaignRecipients, cleanAudience, cleanDraft, describeAudience, listCampaigns, loadMembers, postalAddress,
   resolveAudience, sendAll, type Member,
 } from '@/lib/email/server';
 import {
@@ -75,6 +75,7 @@ export async function GET(req: NextRequest) {
  *  schedule     { id, sendOn: 'YYYY-MM-DD'|null }  → send that morning (null = unschedule)
  *  saveAutomation { id, enabled?, subject?, body? }
  *  runAutomations {}                               → run today's automatic emails now
+ *  recipients   { campaign }                       → who one send went to, and who opened
  */
 export async function POST(req: NextRequest) {
   const g = await gate(req);
@@ -123,6 +124,14 @@ export async function POST(req: NextRequest) {
       }
       case 'saveAutomation':
         return json({ config: await saveAutomation(g.cfg, String(b.id ?? '') as AutomationId, b) });
+      case 'recipients': {
+        const list = await campaignRecipients(g.cfg, String(b.campaign ?? ''));
+        if (!list) return json({ recipients: null });
+        // Add first names where the person is still in the audience list.
+        const names = new Map<string, string | null>();
+        try { for (const m of await loadMembers(g.cfg)) names.set(m.email.trim().toLowerCase(), m.name); } catch { /* names are optional */ }
+        return json({ recipients: list.map((r) => ({ ...r, name: names.get(r.email) ?? null })) });
+      }
       case 'runAutomations':
         return json({ result: await runAutomations(g.cfg) });
       default:

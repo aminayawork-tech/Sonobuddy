@@ -9,7 +9,7 @@
  * Sent from hello@sonobuddy.com through Resend.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { CalendarClock, Check, Copy, Loader2, Mail, Plus, Send, Trash2, Users, Zap } from 'lucide-react';
 import { BRAND, renderEmail } from '@/lib/email/template';
@@ -138,7 +138,7 @@ export default function EmailPage() {
 
         {status && tab === 'emails' && <Library s={status} api={api} reload={load} ready={ready} canSend={canSend} testTo={testTo} setTestTo={rememberTest} sendTest={sendTest} />}
         {status && tab === 'auto' && <Automatic s={status} api={api} reload={load} canSend={canSend} testTo={testTo} setTestTo={rememberTest} sendTest={sendTest} />}
-        {status && tab === 'sent' && <History campaigns={status.campaigns} webhook={status.webhook} />}
+        {status && tab === 'sent' && <History campaigns={status.campaigns} webhook={status.webhook} api={api} />}
       </main>
     </div>
   );
@@ -625,11 +625,14 @@ function Setup({ s }: { s: Status }) {
   return <Card className="space-y-4 text-[14px] text-slate-700"><p className="text-[15px] font-black text-slate-900">Finish setup</p>{steps}</Card>;
 }
 
-function History({ campaigns, webhook }: { campaigns: Campaign[]; webhook: boolean }) {
+function History({ campaigns, webhook, api }: { campaigns: Campaign[]; webhook: boolean; api: Api }) {
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <Card>
       <p className="text-[15px] font-black text-slate-900 mb-1">Sent emails</p>
-      {!webhook && <p className="text-[12px] text-slate-500 mb-3">Delivered, opened and clicked counts appear once the Resend webhook is connected (RESEND_WEBHOOK_SECRET).</p>}
+      <p className="text-[12px] text-slate-500 mb-3">
+        {webhook ? 'Click an email to see who it went to and who opened it.' : 'Delivered, opened and clicked counts appear once the Resend webhook is connected (RESEND_WEBHOOK_SECRET).'}
+      </p>
       {campaigns.length === 0 ? <p className="text-[13px] text-slate-500">Nothing sent yet.</p> : (
         <div className="overflow-x-auto -mx-5 px-5">
           <table className="w-full text-[13px] tabular-nums">
@@ -639,15 +642,21 @@ function History({ campaigns, webhook }: { campaigns: Campaign[]; webhook: boole
             </tr></thead>
             <tbody className="divide-y divide-slate-100">
               {campaigns.map((c) => (
-                <tr key={c.id}>
-                  <td className="py-2.5 pr-3 min-w-[220px]"><p className="font-semibold text-slate-900">{c.subject}</p><p className="text-[12px] text-slate-500">{c.audience}{c.failed ? ` · ${c.failed} failed` : ''}</p></td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-slate-600">{when(c.sentAt)}</td>
-                  <td className="py-2.5 px-3 text-right">{c.recipients.toLocaleString()}</td>
-                  <td className="py-2.5 px-3 text-right">{pct(c.delivered, c.recipients)}</td>
-                  <td className="py-2.5 px-3 text-right">{pct(c.opened, c.delivered || c.recipients)}</td>
-                  <td className="py-2.5 px-3 text-right">{pct(c.clicked, c.delivered || c.recipients)}</td>
-                  <td className="py-2.5 pl-3 text-right">{c.bounced + c.complained || '–'}</td>
-                </tr>
+                <Fragment key={c.id}>
+                  <tr onClick={() => setOpen((o) => (o === c.id ? null : c.id))} className={clsx('cursor-pointer hover:bg-slate-50', open === c.id && 'bg-slate-50')}>
+                    <td className="py-2.5 pr-3 min-w-[220px]">
+                      <p className="font-semibold text-slate-900">{c.subject}</p>
+                      <p className="text-[12px] text-slate-500">{c.audience}{c.failed ? ` · ${c.failed} failed` : ''} · <span className="text-emerald-700 font-semibold">{open === c.id ? 'Hide people' : 'See people'}</span></p>
+                    </td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-slate-600">{when(c.sentAt)}</td>
+                    <td className="py-2.5 px-3 text-right">{c.recipients.toLocaleString()}</td>
+                    <td className="py-2.5 px-3 text-right">{pct(c.delivered, c.recipients)}</td>
+                    <td className="py-2.5 px-3 text-right">{pct(c.opened, c.delivered || c.recipients)}</td>
+                    <td className="py-2.5 px-3 text-right">{pct(c.clicked, c.delivered || c.recipients)}</td>
+                    <td className="py-2.5 pl-3 text-right">{c.bounced + c.complained || '–'}</td>
+                  </tr>
+                  {open === c.id && <tr><td colSpan={7} className="pb-4"><People campaign={c.id} api={api} /></td></tr>}
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -655,4 +664,56 @@ function History({ campaigns, webhook }: { campaigns: Campaign[]; webhook: boole
       )}
     </Card>
   );
+}
+
+interface Person { email: string; name: string | null; delivered: boolean; opened: boolean; clicked: boolean; bounced: boolean }
+
+function People({ campaign, api }: { campaign: string; api: Api }) {
+  const [people, setPeople] = useState<Person[] | null | undefined>(undefined);
+  const [filter, setFilter] = useState<'all' | 'opened' | 'not'>('all');
+  useEffect(() => {
+    let live = true;
+    api({ action: 'recipients', campaign }).then(({ res, b }) => live && setPeople(res.ok ? b.recipients : null));
+    return () => { live = false; };
+  }, [campaign, api]);
+  if (people === undefined) return <p className="flex items-center gap-2 text-[13px] text-slate-500 px-1"><Loader2 className="w-4 h-4 animate-spin" />Loading people…</p>;
+  if (people === null) return <p className="text-[13px] text-slate-500 px-1">Who it went to is recorded for emails sent from now on. This one was sent before that.</p>;
+  const opened = people.filter((p) => p.opened).length;
+  const shown = people.filter((p) => (filter === 'opened' ? p.opened : filter === 'not' ? !p.opened : true));
+  const csv = () => {
+    const rows = [['Name', 'Email', 'Status'], ...people.map((p) => [p.name ?? '', p.email, statusOf(p)])];
+    const blob = new Blob([rows.map((r) => r.map((x) => `"${x.replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `email-${campaign}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  };
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {([['all', `Everyone · ${people.length}`], ['opened', `Opened · ${opened}`], ['not', `Didn’t open · ${people.length - opened}`]] as const).map(([id, label]) => (
+          <button key={id} onClick={() => setFilter(id)} className={clsx('rounded-full px-3 py-1 text-[12px] font-semibold border', filter === id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50')}>{label}</button>
+        ))}
+        <button onClick={csv} className="ml-auto text-[12px] font-semibold text-emerald-700 hover:underline">Download CSV</button>
+      </div>
+      <ul className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+        {shown.map((p) => (
+          <li key={p.email} className="flex items-center justify-between gap-3 py-2 px-1">
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-slate-900 truncate">{p.name || p.email}</p>
+              {p.name && <p className="text-[12px] text-slate-500 truncate">{p.email}</p>}
+            </div>
+            <StatusPill p={p} />
+          </li>
+        ))}
+        {!shown.length && <li className="py-2 px-1 text-[13px] text-slate-500">Nobody here.</li>}
+      </ul>
+      <p className="text-[11px] text-slate-400 px-1">Opens are approximate: Apple Mail can count an email as opened before the person reads it, and some apps block the tracking image.</p>
+    </div>
+  );
+}
+
+const statusOf = (p: Person) => (p.bounced ? 'Bounced' : p.clicked ? 'Clicked' : p.opened ? 'Opened' : p.delivered ? 'Delivered' : 'Sent');
+
+function StatusPill({ p }: { p: Person }) {
+  const s = statusOf(p);
+  const cls = s === 'Bounced' ? 'bg-red-100 text-red-700' : s === 'Clicked' ? 'bg-emerald-600 text-white' : s === 'Opened' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+  return <span className={clsx('shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold', cls)}>{s}</span>;
 }
