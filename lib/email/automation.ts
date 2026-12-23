@@ -264,7 +264,7 @@ export async function runAutomations(redis: Cfg, opts: { dryRun?: boolean; membe
       recipients: ok.length,
       failed: batch.length - ok.length,
       skippedUnsubscribed: 0,
-    }, ids);
+    }, ids, batch.map((x) => x.m.email));
     result.sent[a.id] = ok.length;
   }
 

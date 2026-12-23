@@ -12,6 +12,8 @@ export const BRAND = {
   name: 'SonoBuddy Registry Prep',
   from: 'SonoBuddy Registry Prep <hello@sonobuddy.com>',
   replyTo: 'hello@sonobuddy.com',
+  /** Shown at the top of every email. Absolute URL, since email apps load it from the web. */
+  logo: 'https://www.sonobuddy.com/images/sonobuddy-prep-icon.png',
   green: '#3ABC83',
   ink: '#0F172A',
   muted: '#64748B',
@@ -79,7 +81,10 @@ export function renderEmail({ subject, body, name, unsubscribeUrl, address }: Re
 <body style="margin:0;padding:0;background:#F3F5F8">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F5F8"><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:0 6px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:19px;font-weight:800;letter-spacing:-0.3px;color:${BRAND.ink}">Sono<span style="color:${BRAND.green}">Buddy</span> <span style="font-weight:600;color:${BRAND.muted}">Registry Prep</span></td></tr>
+<tr><td style="padding:0 6px 16px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="padding-right:10px;vertical-align:middle"><img src="${BRAND.logo}" width="40" height="40" alt="SonoBuddy Registry Prep" style="display:block;width:40px;height:40px;border-radius:10px;border:1px solid #E2E8F0;background:#ffffff"></td>
+<td style="vertical-align:middle;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:19px;font-weight:800;letter-spacing:-0.3px;color:${BRAND.ink}">Sono<span style="color:${BRAND.green}">Buddy</span> <span style="font-weight:600;color:${BRAND.muted}">Registry Prep</span></td>
+</tr></table></td></tr>
 <tr><td style="background:#ffffff;border-radius:18px;border:1px solid #E2E8F0;padding:28px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:${BRAND.ink}">${blocksHtml(filled)}</td></tr>
 <tr><td style="padding:18px 8px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:${BRAND.muted}">
 You're getting this because you have a ${esc(BRAND.name)} account. <a href="${esc(unsubscribeUrl)}" style="color:${BRAND.muted};text-decoration:underline">Unsubscribe</a>.<br>${esc(address)}

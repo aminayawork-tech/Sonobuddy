@@ -206,7 +206,11 @@ export function newCampaignId(): string {
   return `c${t}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-export async function saveCampaign(redis: Cfg, c: Campaign, ids: (string | null)[]) {
+/**
+ * Record a send. `to` lines up with `ids` (one address per message), so the
+ * Sent tab can show who each message went to and whether they opened it.
+ */
+export async function saveCampaign(redis: Cfg, c: Campaign, ids: (string | null)[], to: string[] = []) {
   const cmds: string[][] = [
     ['SET', `email:campaign:${c.id}`, JSON.stringify(c), 'EX', String(KEEP)],
     ['LPUSH', LIST, c.id],
@@ -214,6 +218,10 @@ export async function saveCampaign(redis: Cfg, c: Campaign, ids: (string | null)
   ];
   // Email id → campaign, so delivery and open events can be counted per campaign.
   for (const id of ids) if (id) cmds.push(['SET', `email:msg:${id}`, c.id, 'EX', String(60 * 60 * 24 * 90)]);
+  // Email id → address, for the per-person list.
+  const pairs = ids.flatMap((id, i) => (id && to[i] ? [id, norm(to[i])] : []));
+  for (let i = 0; i < pairs.length; i += 400) cmds.push(['HSET', `email:c:${c.id}:to`, ...pairs.slice(i, i + 400)]);
+  if (pairs.length) cmds.push(['EXPIRE', `email:c:${c.id}:to`, String(KEEP)]);
   for (let i = 0; i < cmds.length; i += 500) await redisPipeline(redis, cmds.slice(i, i + 500));
 }
 
@@ -321,6 +329,28 @@ export async function sendCampaign(redis: Cfg, draft: Draft, audience: Audience,
     recipients: r.reach.length - failed,
     failed,
     skippedUnsubscribed: r.skippedUnsubscribed,
-  }, ids);
+  }, ids, r.reach.map((m) => m.email));
   return { sent: r.reach.length - failed, failed, count: r.reach.length, error, ids };
+}
+
+export interface RecipientStatus { email: string; delivered: boolean; opened: boolean; clicked: boolean; bounced: boolean }
+
+/** Everyone one send went to, with what happened to their copy. Null for sends made before this was recorded. */
+export async function campaignRecipients(redis: Cfg, campaign: string): Promise<RecipientStatus[] | null> {
+  const flat = ((await redisCommand(redis, ['HGETALL', `email:c:${campaign}:to`])) as string[] | null) ?? [];
+  if (!flat.length) return null;
+  const sets = await redisPipeline(redis, EVENTS.map((e) => ['SMEMBERS', `email:c:${campaign}:${e}`]));
+  const has = Object.fromEntries(EVENTS.map((e, i) => [e, new Set((sets[i] as string[] | null) ?? [])])) as Record<EventName, Set<string>>;
+  const out: RecipientStatus[] = [];
+  for (let i = 0; i < flat.length; i += 2) {
+    const id = flat[i];
+    out.push({
+      email: flat[i + 1],
+      delivered: has.delivered.has(id),
+      opened: has.opened.has(id) || has.clicked.has(id),
+      clicked: has.clicked.has(id),
+      bounced: has.bounced.has(id) || has.complained.has(id),
+    });
+  }
+  return out.sort((a, b) => Number(b.clicked) - Number(a.clicked) || Number(b.opened) - Number(a.opened) || a.email.localeCompare(b.email));
 }
