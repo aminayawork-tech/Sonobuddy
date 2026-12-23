@@ -31,7 +31,7 @@ const STARTER = {
 
 A few minutes a day is all it takes. Your free **Quick 10** is ready: ten registry-style questions with explanations, about five minutes.
 
-[[Start today's Quick 10](https://www.sonobuddy.com/prep/)]
+[[Start today's Quick 10](https://www.sonobuddy.com/prep/open/?to=quick10)]
 
 Good luck with your studying,
 The SonoBuddy team`,

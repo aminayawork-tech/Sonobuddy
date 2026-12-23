@@ -13,6 +13,13 @@ const nextConfig = {
       '/sitemap.xml': ['./content/blog/**/*'],
     },
   },
+  // Apple reads this file as JSON and won't follow a redirect, so serve it
+  // with a JSON type (it has no file extension to go by).
+  async headers() {
+    return [
+      { source: '/.well-known/apple-app-site-association', headers: [{ key: 'Content-Type', value: 'application/json' }] },
+    ];
+  },
   images: {
     unoptimized: true,
   },
