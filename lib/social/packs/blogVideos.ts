@@ -39,21 +39,49 @@ const base = (now: string) => ({
   updatedAt: now,
 });
 
-export function blogVideoPosts(now: string): PlannedPost[] {
-  const vertical = VIDEOS.map(([id, title, file, hook, tags]) => ({
+function build(now: string, videos: typeof VIDEOS, youtube: typeof YOUTUBE, dir = DIR, voiceOnly = false): PlannedPost[] {
+  const audio = { musicVolume: voiceOnly ? 0 : 1, voiceVolume: 1, renderedAt: now };
+  const vertical = videos.map(([id, title, file, hook, tags]) => ({
     ...base(now),
+    audio,
     id: `blogvid-${id}`,
     title,
     caption: `${hook}\n\nFull guide on the SonoBuddy blog. Link in bio.\n\n${APPS.reference.tags} ${tags}`,
-    media: [{ url: `${DIR}/${file}`, type: 'video' as const }],
+    media: [{ url: `${dir}/${file}`, type: 'video' as const }],
   }));
   // The caption's first line is the YouTube title; the rest is the description.
-  const wide = YOUTUBE.map(([id, title, file, desc]) => ({
+  const wide = youtube.map(([id, title, file, desc]) => ({
     ...base(now),
+    audio,
     id: `blogvid-${id}-youtube`,
     title: `${title} (YouTube)`,
     caption: `${title}\n\n${desc}`,
-    media: [{ url: `${DIR}/${file}`, type: 'video' as const, wide: true }],
+    media: [{ url: `${dir}/${file}`, type: 'video' as const, wide: true }],
   }));
   return [...vertical, ...wide];
+}
+
+export function blogVideoPosts(now: string): PlannedPost[] {
+  return build(now, VIDEOS, YOUTUBE);
+}
+
+// Second batch: short, voice-only cuts (about 35 seconds) for the next five articles.
+const VIDEOS_2: [string, string, string, string, string][] = [
+  ["benefits", "Sonographer benefits math", "sonographer-benefits.mp4", "Staff, travel or per diem? 💸 The pay rate is only half the story. How benefits and health insurance compare, and what to budget for.", "#sonographerlife #travelsonographer"],
+  ["day", "A day as a sonographer", "sonographer-day.mp4", "What does a sonographer actually do all day? 🩺 Setup, back-to-back scans, documentation, and protecting your body.", "#dayinthelife #sonographystudent"],
+  ["registries", "ARDMS, CCI or ARRT?", "sonography-registries.mp4", "ARDMS, CCI or ARRT? 🤔 The three sonography registries, explained in under a minute.", "#ardms #sonographystudent"],
+  ["scrotal", "Scrotal ultrasound basics", "scrotal-ultrasound.mp4", "Scrotal ultrasound: normal size, Doppler technique, and findings to report right away ⚠️", "#ultrasoundtech #scanningtips"],
+  ["veterinary", "Can a sonographer scan animals?", "veterinary-sonographer.mp4", "Can a sonographer scan animals? 🐶 What transfers, what’s new, and ways into veterinary ultrasound.", "#veterinaryultrasound #sonographerlife"],
+];
+
+const YOUTUBE_2: [string, string, string, string][] = [
+  ["benefits", "Sonographer Benefits Explained: Staff vs Travel vs Per Diem", "sonographer-benefits-youtube.mp4", "The pay rate is only half the story. How health insurance and benefits compare for staff, travel and per diem (PRN) sonographers, and what to budget for.\n\n0:00 Benefits math\n0:06 Staff jobs\n0:17 Travel and PRN\n0:27 Read the full guide\n0:32 SonoBuddy\n\nRead the full guide: https://www.sonobuddy.com/blog/sonographer-health-insurance-benefits/\n\nSonoBuddy, the pocket reference for sonographers: normal values, step-by-step protocols with hands-on practice, calculators, pathology red flags, a sonography job board and a Knobology Trainer.\niPhone: https://apps.apple.com/us/app/sonobuddy-ultrasound-reference/id6761020726\nAndroid: https://play.google.com/store/apps/details?id=com.sonobuddy.app\n\nEducational reference only. Always follow your department protocols and the interpreting physician."],
+  ["day", "What Does a Sonographer Do All Day? (The Real Version)", "sonographer-day-youtube.mp4", "A realistic look at a sonographer’s shift: setup before the first patient, back-to-back scanning, documentation and critical findings, and protecting your body.\n\n0:00 A day as a sonographer\n0:05 Before the first patient\n0:12 Scanning all day\n0:20 Protect your body\n0:27 Read the full guide\n0:33 SonoBuddy\n\nRead the full guide: https://www.sonobuddy.com/blog/what-does-a-sonographer-do-daily/\n\nSonoBuddy, the pocket reference for sonographers: normal values, step-by-step protocols with hands-on practice, calculators, pathology red flags, a sonography job board and a Knobology Trainer.\niPhone: https://apps.apple.com/us/app/sonobuddy-ultrasound-reference/id6761020726\nAndroid: https://play.google.com/store/apps/details?id=com.sonobuddy.app\n\nEducational reference only. Always follow your department protocols and the interpreting physician."],
+  ["registries", "ARDMS vs CCI vs ARRT: Sonography Registries Explained", "sonography-registries-youtube.mp4", "The three sonography registries in plain language: ARDMS (SPI plus a specialty), CCI for cardiac and vascular, and the ARRT sonography credential.\n\n0:00 Three registries\n0:07 ARDMS\n0:16 CCI and ARRT\n0:28 Read the full guide\n0:34 SonoBuddy\n\nRead the full guide: https://www.sonobuddy.com/blog/best-sonographer-certification-programs/\n\nSonoBuddy, the pocket reference for sonographers: normal values, step-by-step protocols with hands-on practice, calculators, pathology red flags, a sonography job board and a Knobology Trainer.\niPhone: https://apps.apple.com/us/app/sonobuddy-ultrasound-reference/id6761020726\nAndroid: https://play.google.com/store/apps/details?id=com.sonobuddy.app\n\nEducational reference only. Always follow your department protocols and the interpreting physician."],
+  ["scrotal", "Scrotal Ultrasound: Normal Size, Doppler and When to Call", "scrotal-ultrasound-youtube.mp4", "Scrotal ultrasound for sonographers: normal testis size, comparing both sides, color and spectral Doppler technique, and findings to report right away.\n\n0:00 Scrotal ultrasound\n0:06 The normal testis\n0:14 Doppler technique\n0:22 Report right away\n0:29 Read the full guide\n0:33 SonoBuddy\n\nRead the full guide: https://www.sonobuddy.com/blog/testicular-ultrasound-normal-values-protocol/\n\nSonoBuddy, the pocket reference for sonographers: normal values, step-by-step protocols with hands-on practice, calculators, pathology red flags, a sonography job board and a Knobology Trainer.\niPhone: https://apps.apple.com/us/app/sonobuddy-ultrasound-reference/id6761020726\nAndroid: https://play.google.com/store/apps/details?id=com.sonobuddy.app\n\nEducational reference only. Always follow your department protocols and the interpreting physician."],
+  ["veterinary", "Can a Sonographer Scan Animals? Veterinary Ultrasound Careers", "veterinary-sonographer-youtube.mp4", "Which sonography skills transfer to veterinary ultrasound, what you’d need to learn, and realistic ways into veterinary imaging.\n\n0:00 Scan animals?\n0:05 What transfers\n0:11 What’s new\n0:18 Ways in\n0:24 Read the full guide\n0:29 SonoBuddy\n\nRead the full guide: https://www.sonobuddy.com/blog/veterinary-sonographer-career/\n\nSonoBuddy, the pocket reference for sonographers: normal values, step-by-step protocols with hands-on practice, calculators, pathology red flags, a sonography job board and a Knobology Trainer.\niPhone: https://apps.apple.com/us/app/sonobuddy-ultrasound-reference/id6761020726\nAndroid: https://play.google.com/store/apps/details?id=com.sonobuddy.app\n\nEducational reference only. Always follow your department protocols and the interpreting physician."],
+];
+
+export function blogVideoPosts2(now: string): PlannedPost[] {
+  return build(now, VIDEOS_2, YOUTUBE_2, '/social/pack-blog-videos-2', true);
 }
