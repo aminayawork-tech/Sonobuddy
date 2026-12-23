@@ -8,6 +8,7 @@ import { buildReport, type InsightsForExport } from './exportReport';
 import { todayLocalStr } from '@/lib/date';
 import { FULL_PRICE, REGULAR_SALE_PRICE, salePriceOn } from '@/lib/sale';
 import { net, STORE_CUT } from '@/lib/storeCut';
+import MonthlyRevenueChart, { type MonthPoint } from '@/components/admin/MonthlyRevenueChart';
 
 
 /**
@@ -640,6 +641,19 @@ export default function HeatmapAdminPage() {
 
   // Which detail panel is open (null = overview only).
   const [panel, setPanel] = useState<Panel | null>(null);
+  // Revenue toggle: the all-time cards, or revenue month over month as a chart.
+  const [revView, setRevView] = useState<'overview' | 'monthly'>('overview');
+  const revenueByMonth: MonthPoint[] = (() => {
+    const by = new Map<string, MonthPoint>();
+    for (const d of insights?.purchasesByDay ?? []) {
+      const m = d.day.slice(0, 7);
+      const p = by.get(m) ?? { month: m, gross: 0, count: 0 };
+      p.gross += d.full * FULL_PRICE + d.sale * salePriceOn(d.day);
+      p.count += d.full + d.sale;
+      by.set(m, p);
+    }
+    return Array.from(by.values());
+  })();
   const purchaseCount = priceComparison.reduce((s, p) => s + p.count, 0);
   const revenue = priceComparison.reduce((s, p) => s + p.revenue, 0);
   const mom = insights?.monthOverMonth ?? null;
@@ -657,14 +671,15 @@ export default function HeatmapAdminPage() {
       {/* ── Top bar ─────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-30 bg-white/85 backdrop-blur border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-5 h-16 flex items-center gap-1.5 sm:gap-4">
-          <div className="flex items-center gap-2.5 mr-auto min-w-0">
+          <button type="button" onClick={() => { pickSuite('sonobuddy'); window.scrollTo({ top: 0 }); }} aria-label="SonoBuddy analytics home"
+            className="flex items-center gap-2.5 mr-auto min-w-0 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icons/icon-192.png" alt="" className="hidden min-[380px]:block w-7 h-7 sm:w-8 sm:h-8 rounded-[9px] sm:rounded-[10px] shrink-0" />
             <p className="hidden sm:block text-[17px] font-black tracking-tight whitespace-nowrap">
               <span className="text-slate-900">Sono</span><span className="text-sky-500">Buddy</span>
               <span className="hidden sm:inline text-slate-400 font-semibold"> Analytics</span>
             </p>
-          </div>
+          </button>
           <select
             value={suiteApp}
             onChange={(e) => pickSuite(e.target.value as SuiteChoice)}
@@ -766,6 +781,22 @@ export default function HeatmapAdminPage() {
             </div>
 
             {/* ── All-time overview ─────────────────────────────────── */}
+            {isStore && (
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <p className="text-[13px] font-semibold text-slate-700">{revView === 'monthly' ? 'Revenue month over month' : 'All time'}</p>
+                <div className="inline-flex rounded-full bg-white border border-slate-200 p-1" role="tablist" aria-label="Revenue view">
+                  {([['overview', 'Overview'], ['monthly', 'Revenue by month']] as const).map(([id, l]) => (
+                    <button key={id} role="tab" aria-selected={revView === id} onClick={() => setRevView(id)}
+                      className={`px-3 py-1 rounded-full text-[12px] font-semibold ${revView === id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'}`}>{l}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {isStore && revView === 'monthly' && (
+              <div className="bg-white rounded-3xl border border-slate-200 p-5 mb-4">
+                <MonthlyRevenueChart points={revenueByMonth} color="#0284C7" />
+              </div>
+            )}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               <Card dark onOpen={isStore ? () => setPanel('purchases') : undefined}>
                 <Label dark>You keep · all time</Label>

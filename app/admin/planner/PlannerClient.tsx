@@ -7,6 +7,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { countHashtags, limitHashtags, TIKTOK_MAX_TAGS } from '@/lib/social/hashtags';
 import Link from 'next/link';
 import {
   ArrowLeft, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Image as ImageIcon, LayoutGrid,
@@ -346,10 +347,10 @@ export default function PlannerClient({ published }: { published: PublishedPost[
       <header className="sticky top-0 z-30 bg-white/85 backdrop-blur border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-5 h-16 flex items-center gap-3">
           <Link href="/admin/heatmap/" className="text-slate-400 hover:text-slate-700" aria-label="Back to analytics"><ArrowLeft size={18} /></Link>
-          <p className="text-[17px] font-black tracking-tight mr-auto whitespace-nowrap">
+          <Link href="/admin/heatmap/" className="text-[17px] font-black tracking-tight mr-auto whitespace-nowrap rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500">
             <span className="text-slate-900">Sono</span><span className="text-sky-500">Buddy</span>
             <span className="text-slate-400 font-semibold"> Planner</span>
-          </p>
+          </Link>
           <div className="inline-flex rounded-full bg-slate-100 p-1">
             {(['social', 'blog'] as const).map((a) => (
               <button key={a} onClick={() => pickArea(a)}
@@ -991,8 +992,10 @@ function PostYourself({ post, onPosted }: { post: PlannedPost; onPosted: () => v
   const [sharing, setSharing] = useState(false);
   const canShareFiles = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function';
 
-  async function copyCaption() {
-    try { await navigator.clipboard.writeText(post.caption); setMsg('Caption copied'); } catch { setMsg('Couldn’t copy. Select the caption above and copy it.'); }
+  const tooManyTags = countHashtags(post.caption) > TIKTOK_MAX_TAGS;
+  async function copyCaption(forTikTok = false) {
+    const text = forTikTok ? limitHashtags(post.caption) : post.caption;
+    try { await navigator.clipboard.writeText(text); setMsg(forTikTok ? `Caption copied with ${TIKTOK_MAX_TAGS} hashtags for TikTok` : 'Caption copied'); } catch { setMsg('Couldn’t copy. Select the caption above and copy it.'); }
   }
   async function share() {
     setSharing(true);
@@ -1002,9 +1005,9 @@ function PostYourself({ post, onPosted }: { post: PlannedPost; onPosted: () => v
       const data: ShareData = { files, text: post.caption };
       if (!navigator.canShare(data)) { setMsg('This browser can’t share files. Use Download instead.'); return; }
       // TikTok and YouTube often drop shared text, so copy the caption first.
-      try { await navigator.clipboard.writeText(post.caption); } catch { /* still share */ }
+      try { await navigator.clipboard.writeText(limitHashtags(post.caption)); } catch { /* still share */ }
       await navigator.share(data);
-      setMsg('Caption is copied: paste it in TikTok or YouTube.');
+      setMsg(`Caption is copied (${TIKTOK_MAX_TAGS} hashtags, TikTok's limit): paste it in TikTok or YouTube.`);
     } catch (e) {
       if (!(e instanceof DOMException && e.name === 'AbortError')) setMsg(e instanceof Error ? e.message : 'Sharing failed');
     } finally {
@@ -1022,6 +1025,9 @@ function PostYourself({ post, onPosted }: { post: PlannedPost; onPosted: () => v
       <div className="flex flex-wrap gap-2">
         {post.caption.trim() && (
           <button onClick={() => void copyCaption()} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[13px] font-semibold px-3 py-1.5"><Copy size={14} /> Copy caption</button>
+        )}
+        {tooManyTags && (
+          <button onClick={() => void copyCaption(true)} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[13px] font-semibold px-3 py-1.5"><Copy size={14} /> Copy for TikTok ({TIKTOK_MAX_TAGS} tags)</button>
         )}
         {post.media.map((m, i) => (
           <button key={i} onClick={() => void downloadMedia(m, fileName(post, m, i))} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[13px] font-semibold px-3 py-1.5">

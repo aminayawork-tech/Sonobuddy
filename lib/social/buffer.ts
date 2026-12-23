@@ -1,4 +1,5 @@
 import type { BufferChannel, PlannedMedia } from './types';
+import { limitHashtags } from './hashtags';
 
 /**
  * Minimal client for Buffer's API (https://developers.buffer.com): GraphQL at
@@ -119,7 +120,8 @@ export async function createScheduledPost(opts: {
   const assets = opts.media.map((m, i) => (m.type === 'video' ? { video: { id: opts.assetIds[i] } } : { image: { id: opts.assetIds[i] } }));
   const input: Record<string, unknown> = {
     channelId: opts.channel.id,
-    text: opts.text,
+    // TikTok rejects more than 5 hashtags; other networks get the caption as written.
+    text: opts.channel.service === 'tiktok' ? limitHashtags(opts.text) : opts.text,
     mode: 'customScheduled',
     dueAt: opts.dueAt,
     schedulingType: 'automatic',

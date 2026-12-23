@@ -10,12 +10,13 @@ import DayBars from '@/components/admin/DayBars';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpRight, Loader2 } from 'lucide-react';
 import { net, STORE_CUT } from '@/lib/storeCut';
+import MonthlyRevenueChart from '@/components/admin/MonthlyRevenueChart';
 
 export type SuiteAppId = 'prep' | 'ai';
 
-const APP: Record<SuiteAppId, { name: string; accent: string; bar: string; heatmap: string }> = {
-  prep: { name: 'SonoBuddy Registry Prep', accent: 'text-emerald-600', bar: 'bg-emerald-500', heatmap: 'https://sonopass.com/admin/heatmap' },
-  ai: { name: 'SonoBuddy AI', accent: 'text-violet-600', bar: 'bg-violet-500', heatmap: 'https://www.sonobuddyai.com/admin/heatmap' },
+const APP: Record<SuiteAppId, { name: string; accent: string; bar: string; heatmap: string; color: string }> = {
+  prep: { name: 'SonoBuddy Registry Prep', accent: 'text-emerald-600', bar: 'bg-emerald-500', color: '#059669', heatmap: 'https://sonopass.com/admin/heatmap' },
+  ai: { name: 'SonoBuddy AI', accent: 'text-violet-600', bar: 'bg-violet-500', color: '#7C3AED', heatmap: 'https://www.sonobuddyai.com/admin/heatmap' },
 };
 const PLATFORMS = [['all', 'All'], ['web', 'Website'], ['ios', 'iPhone'], ['android', 'Android']] as const;
 
@@ -126,7 +127,7 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
 
       {ov && (
         <>
-          <RevenueCard rev={rev} platform={platform} bar={meta.bar} />
+          <RevenueCard rev={rev} platform={platform} bar={meta.bar} color={meta.color} />
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Kpi label="Sessions this month" value={ov.sessions_month.toLocaleString()} sub={change === null ? 'No data for last month yet' : `${change >= 0 ? '+' : ''}${change}% vs same days last month`} good={change === null ? null : change >= 0} />
@@ -268,15 +269,36 @@ const planName = (id: string) => {
 };
 const monthLabel = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
 
-function RevenueCard({ rev, platform, bar }: { rev: Revenue | null | undefined; platform: string; bar: string }) {
+function RevenueCard({ rev, platform, bar, color }: { rev: Revenue | null | undefined; platform: string; bar: string; color: string }) {
+  const [view, setView] = useState<'overview' | 'monthly'>('overview');
   if (platform === 'web') {
     return <p className="text-[13px] text-slate-500">Revenue comes from in-app purchases on iPhone and Android. Pick All, iPhone or Android to see it.</p>;
   }
   if (rev === undefined) return <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 size={16} className="animate-spin" /> Loading revenue…</p>;
   if (rev === null) return <p className="text-[13px] text-slate-500">This app doesn’t record purchases yet, so revenue can’t be shown here.</p>;
+  const toggle = (
+    <div className="inline-flex rounded-full bg-white border border-slate-200 p-1" role="tablist" aria-label="Revenue view">
+      {([['overview', 'Overview'], ['monthly', 'By month']] as const).map(([id, l]) => (
+        <button key={id} role="tab" aria-selected={view === id} onClick={() => setView(id)}
+          className={`px-3 py-1 rounded-full text-[12px] font-semibold ${view === id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'}`}>{l}</button>
+      ))}
+    </div>
+  );
+  if (view === 'monthly') {
+    return (
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2"><p className="text-[13px] font-semibold text-slate-700">Revenue month over month</p>{toggle}</div>
+        <Card title="What you keep, by month" sub={`${rev.currency}, after the store’s cut`}>
+          <MonthlyRevenueChart points={rev.months.map((m) => ({ month: m.month, gross: m.amount, count: m.count }))} color={color} currency={rev.currency} />
+        </Card>
+      </div>
+    );
+  }
   const maxM = Math.max(1, ...rev.months.map((m) => m.amount));
   const change = rev.lastMonth ? Math.round(((rev.thisMonth - rev.lastMonth) / rev.lastMonth) * 100) : null;
   return (
+    <div className="space-y-2">
+    <div className="flex items-center justify-between gap-2"><p className="text-[13px] font-semibold text-slate-700">Revenue</p>{toggle}</div>
     <div className="grid lg:grid-cols-3 gap-3">
       <div className="rounded-2xl bg-slate-900 text-white p-5">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">You keep · all time</p>
@@ -324,6 +346,7 @@ function RevenueCard({ rev, platform, bar }: { rev: Revenue | null | undefined; 
           </div>
         )}
       </Card>
+    </div>
     </div>
   );
 }
