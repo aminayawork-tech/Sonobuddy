@@ -5,6 +5,14 @@ const nextConfig = {
   // on slower disks (e.g. an iCloud-synced checkout), failing the build.
   staticPageGenerationTimeout: 300,
   trailingSlash: true,
+  experimental: {
+    // The sitemap rebuilds hourly on the server and reads content/blog, but
+    // file tracing doesn't pick those files up for it (pages get them through
+    // their imports). Without this every rebuild failed with a 500.
+    outputFileTracingIncludes: {
+      '/sitemap.xml': ['./content/blog/**/*'],
+    },
+  },
   images: {
     unoptimized: true,
   },
