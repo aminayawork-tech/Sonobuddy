@@ -176,12 +176,19 @@ export async function GET(req: NextRequest) {
         });
       }
     } while (tCursor !== 0);
-    // Job days: devices that gave a city/ZIP get an opening near them.
+    // Devices that gave a city/ZIP for job alerts. Every daily send checks
+    // for openings near them that are new since the last check: if there
+    // are, that device's notification today is the job alert (still one
+    // notification a day). On job days everyone else with a place gets an
+    // opening near them, as before.
     const isJobSend = !customTitle && !customBody && notifUrl === '/jobs';
     const hashOf = (token: string) => createHash('sha256').update(token).digest('hex').slice(0, 32);
     const locMap = new Map<string, string>();
     const jobByLoc = new Map<string, { title: string; body: string; url: string } | null>();
-    if (isJobSend) {
+    const newByLoc = new Map<string, { title: string; body: string; url: string }>();
+    const seenToAdd = new Map<string, string[]>();
+    const seenKey = (place: string) => `jobseen:${createHash('sha256').update(place).digest('hex').slice(0, 24)}`;
+    if (isDaily || isJobSend) {
       let lCursor = 0;
       do {
         const [next, keys] = await redis.scan(lCursor, { match: 'ploc:*', count: 200 });
@@ -193,35 +200,59 @@ export async function GET(req: NextRequest) {
       } while (lCursor !== 0);
       const places = Array.from(new Set(Array.from(locMap.values(), (v) => v.toLowerCase()))).slice(0, 40);
       await Promise.all(places.map(async (place) => {
+        const label = Array.from(locMap.values()).find((v) => v.toLowerCase() === place) ?? place;
         try {
-          const [job] = await Promise.race([
+          const jobs = await Promise.race([
             getJobs(place),
             new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 6000)),
           ]);
+          const job = jobs[0];
           jobByLoc.set(place, job ? {
-            title: `📍 New sonography job near ${Array.from(locMap.values()).find((v) => v.toLowerCase() === place) ?? place}`,
+            title: `📍 New sonography job near ${label}`,
             body: `${job.title} — ${job.location || place}. Tap to view and apply.`,
             url: `/jobs?q=${encodeURIComponent(place)}`,
           } : null);
+          // Openings not seen at this place before. The first check only
+          // records what's there, so nobody gets an alert for old listings.
+          const seen = new Set(((await redis.smembers(seenKey(place))) ?? []).map(String));
+          const fresh = jobs.filter((j) => !seen.has(j.id));
+          if (seen.size && fresh.length) {
+            const n = fresh.length;
+            newByLoc.set(place, {
+              title: `📍 ${n === 1 ? 'New sonography job' : `${n} new sonography jobs`} near ${label}`,
+              body: `${fresh[0].title} — ${fresh[0].location || label}${n > 1 ? `, and ${n - 1} more` : ''}. Tap to view and apply.`,
+              url: `/jobs?q=${encodeURIComponent(place)}`,
+            });
+          }
+          if (jobs.length) seenToAdd.set(place, jobs.map((j) => j.id));
         } catch { jobByLoc.set(place, null); }
       }));
     }
-    /** The message for one device: a nearby job when it has a location, else the shared one. */
-    const msgFor = (platform: 'web' | 'ios' | 'android', token: string) => {
-      if (isJobSend) {
-        const place = locMap.get(locKey(platform, hashOf(token)));
-        const near = place ? jobByLoc.get(place.toLowerCase()) : null;
-        if (near) return near;
+    type Msg = { title: string; body: string; url: string; topic: string | null };
+    /** The message for one device: new jobs near it, else (job days) a job near it, else the shared one. */
+    const msgFor = (platform: 'web' | 'ios' | 'android', token: string): Msg => {
+      const chosenTopics = topicMap.get(topicKey(platform, hashOf(token)));
+      const wantsJobs = !chosenTopics || chosenTopics.includes('jobs');
+      const place = wantsJobs ? locMap.get(locKey(platform, hashOf(token)))?.toLowerCase() : undefined;
+      if (place && isDaily) {
+        const fresh = newByLoc.get(place);
+        if (fresh) return { ...fresh, topic: 'jobs' };
       }
-      return { title: notifTitle, body: notifBody, url: notifUrl };
+      if (place && isJobSend) {
+        const near = jobByLoc.get(place);
+        if (near) return { ...near, topic: 'jobs' };
+      }
+      return { title: notifTitle, body: notifBody, url: notifUrl, topic };
     };
     let skippedByTopic = 0;
+    /** Whether this device gets its message, by the topics it chose. */
     const allowed = (platform: 'web' | 'ios' | 'android', token: string) => {
-      const chosen = topicMap.get(topicKey(platform, createHash('sha256').update(token).digest('hex').slice(0, 32)));
+      const chosen = topicMap.get(topicKey(platform, hashOf(token)));
       // Turned every topic off: nothing at all, not even "everyone" sends.
       if (chosen && chosen.length === 0) { skippedByTopic++; return false; }
-      if (!topic) return true;
-      if (!chosen || chosen.includes(topic)) return true;
+      const t = msgFor(platform, token).topic;
+      if (!t || !chosen || chosen.includes(t)) return true;
+      // This device didn't choose today's topic.
       skippedByTopic++;
       return false;
     };
@@ -372,6 +403,11 @@ export async function GET(req: NextRequest) {
     // send (e.g. a bad APNs key) can be retried the same day.
     if (isDaily && webSent + apnsSent + fcmSent > 0) {
       await redis.set(sentKey, '1', { ex: 60 * 60 * 36 });
+      // Today's openings count as seen, so tomorrow only newer ones trigger an alert.
+      for (const [place, ids] of Array.from(seenToAdd)) {
+        await redis.sadd(seenKey(place), ids[0], ...ids.slice(1));
+        await redis.expire(seenKey(place), 60 * 60 * 24 * 60);
+      }
     }
 
     return NextResponse.json({
@@ -384,6 +420,7 @@ export async function GET(req: NextRequest) {
         // Recent registration problems reported by Android phones
         problems: ((await redis.lrange('fcmdiag', 0, 9)) ?? []).map((e) => (typeof e === 'string' ? JSON.parse(e) : e)),
       },
+      newJobPlaces: newByLoc.size,
       debug: { title: notifTitle },
     });
   } catch (err: unknown) {
