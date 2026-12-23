@@ -293,3 +293,34 @@ $$;
 revoke all on function public.email_audience() from public, anon;
 grant execute on function public.email_audience() to authenticated;
 `;
+
+/** Who an audience reaches right now: matching members, one per address, minus unsubscribes. */
+export async function resolveAudience(redis: Cfg, audience: Audience, members?: Member[]) {
+  const all = members ?? (await loadMembers(redis));
+  const now = Date.now();
+  const unique = Array.from(new Map(all.filter((m) => matches(m, audience, now)).map((m) => [norm(m.email), m])).values());
+  const off = await suppressed(redis, unique.map((m) => m.email));
+  const reach = unique.filter((m) => !off.has(norm(m.email)));
+  return { reach, skippedUnsubscribed: unique.length - reach.length };
+}
+
+/** Send a draft to everyone an audience reaches and record it in the history. */
+export async function sendCampaign(redis: Cfg, draft: Draft, audience: Audience, opts: { label?: string; reach?: Member[]; skipped?: number } = {}) {
+  const address = postalAddress();
+  if (!address) throw new Error('Add your mailing address first (EMAIL_POSTAL_ADDRESS in Vercel).');
+  const r = opts.reach ? { reach: opts.reach, skippedUnsubscribed: opts.skipped ?? 0 } : await resolveAudience(redis, audience);
+  if (!r.reach.length) return { sent: 0, failed: 0, count: 0 };
+  const id = newCampaignId();
+  const { ids, error } = await sendAll(draft, r.reach.map((m) => ({ email: m.email, name: m.name })), id, address);
+  const failed = ids.filter((x) => !x).length;
+  await saveCampaign(redis, {
+    id,
+    subject: draft.subject,
+    audience: opts.label ?? describeAudience(audience),
+    sentAt: new Date().toISOString(),
+    recipients: r.reach.length - failed,
+    failed,
+    skippedUnsubscribed: r.skippedUnsubscribed,
+  }, ids);
+  return { sent: r.reach.length - failed, failed, count: r.reach.length, error, ids };
+}
