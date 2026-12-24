@@ -19,9 +19,19 @@ const TOKEN_KEY = 'sb_push_token';
 export function getJobLocation(): string {
   try { return localStorage.getItem(JOB_LOC_KEY)?.trim() ?? ''; } catch { return ''; }
 }
+let locSync: ReturnType<typeof setTimeout> | null = null;
 export function setJobLocation(loc: string) {
   try { const v = loc.trim().slice(0, 60); if (v) localStorage.setItem(JOB_LOC_KEY, v); else localStorage.removeItem(JOB_LOC_KEY); } catch { /* ignore */ }
   window.dispatchEvent(new Event('sb:job-location'));
+  // Tell the server right away (after typing stops) so job alerts use the
+  // new place from the next daily check, not only after the next launch.
+  if (locSync) clearTimeout(locSync);
+  locSync = setTimeout(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(TOKEN_KEY) ?? 'null') as { p: Platform; token: string } | null;
+      if (saved?.token) syncTopics(saved.p, saved.token);
+    } catch { /* storage blocked */ }
+  }, 1500);
 }
 const API = 'https://www.sonobuddy.com/api/push/topics/';
 
@@ -58,8 +68,9 @@ export function saveTopics(t: PushTopic[] | 'off') {
 /** Tell the server which topics this device's token wants. */
 export function syncTopics(p: Platform, token: string) {
   const t = getTopics();
+  // null = never chose topics: the server keeps sending everything, but it
+  // still needs the job-alert location (without it, no job alerts at all).
   const topics = t === 'off' ? [] : t;
-  if (topics === null) return; // never chose: server keeps sending everything
   try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ p, token })); } catch { /* ignore */ }
   void fetch(API, {
     method: 'POST',

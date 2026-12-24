@@ -29,10 +29,14 @@ export async function POST(req: NextRequest) {
   const { platform, token, topics } = body;
   if (platform !== 'ios' && platform !== 'android' && platform !== 'web') return NextResponse.json({ error: 'bad platform' }, { status: 400, headers: CORS });
   if (typeof token !== 'string' || token.length < 20 || token.length > 4096) return NextResponse.json({ error: 'bad token' }, { status: 400, headers: CORS });
-  if (!Array.isArray(topics)) return NextResponse.json({ error: 'bad topics' }, { status: 400, headers: CORS });
-  const clean = topics.filter((t): t is string => typeof t === 'string' && (PUSH_TOPICS as readonly string[]).includes(t));
+  // topics: null = this device never chose topics (it keeps getting
+  // everything); only its job-alert location is saved.
+  if (topics !== null && !Array.isArray(topics)) return NextResponse.json({ error: 'bad topics' }, { status: 400, headers: CORS });
   const hash = createHash('sha256').update(token).digest('hex').slice(0, 32);
-  await redis.set(topicKey(platform, hash), JSON.stringify(clean));
+  if (Array.isArray(topics)) {
+    const clean = topics.filter((t): t is string => typeof t === 'string' && (PUSH_TOPICS as readonly string[]).includes(t));
+    await redis.set(topicKey(platform, hash), JSON.stringify(clean));
+  }
   const loc = typeof body.location === 'string' ? body.location.trim().slice(0, 60) : '';
   if (loc) await redis.set(locKey(platform, hash), loc); else await redis.del(locKey(platform, hash));
   return NextResponse.json({ ok: true }, { headers: CORS });

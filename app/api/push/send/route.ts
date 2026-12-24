@@ -421,6 +421,7 @@ export async function GET(req: NextRequest) {
         problems: ((await redis.lrange('fcmdiag', 0, 9)) ?? []).map((e) => (typeof e === 'string' ? JSON.parse(e) : e)),
       },
       newJobPlaces: newByLoc.size,
+      jobAlertDevices: locMap.size,
       debug: { title: notifTitle },
     });
   } catch (err: unknown) {
