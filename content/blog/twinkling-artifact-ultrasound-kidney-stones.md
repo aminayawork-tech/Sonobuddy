@@ -19,6 +19,8 @@ It's different from true flow because:
 - it doesn't follow any vessel course;
 - it **flickers** from frame to frame instead of filling a lumen smoothly.
 
+![Twinkling artifact compared with a small stone in B-mode, real blood flow and color gain noise](/images/articles/artifacts/twinkling-vs-flow.webp "Twinkling sits right behind the echo; real flow fills a vessel; gain noise is everywhere|SonoBuddy illustration")
+
 ## Why it happens
 
 The exact physics is still debated, but the most accepted explanation is that a **rough, irregular surface** (like the crystal surface of a stone) scatters the ultrasound in slightly different ways on each pulse. The color Doppler processing reads those small differences as motion, so it paints color where nothing is moving. It's a machine-dependent artifact: it shows up more on some systems and settings than others.
