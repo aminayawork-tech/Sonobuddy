@@ -2,15 +2,24 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { LISTED_APPS, type FamilyApp } from '@/lib/apps';
 
 /* Shared header, footer and store badges for the sonobuddy.com hub pages. */
 
+/** "Buddy" takes the brand color of the section: Prep green, SonoBuddy AI purple, SonoBuddy blue elsewhere. */
+function buddyColor(path: string): string {
+  if (path === '/prep' || path.startsWith('/prep/')) return 'text-[#3ABC83]';
+  if (path === '/ai' || path.startsWith('/ai/')) return 'text-[#7C3AED]';
+  return 'text-sky-500';
+}
+
 export function Logo({ size = 'base' }: { size?: 'base' | 'lg' }) {
+  const path = usePathname() ?? '/';
   return (
     <span className={size === 'lg' ? 'text-2xl font-black tracking-tight' : 'text-xl font-black tracking-tight'}>
-      <span className="text-gray-900">Sono</span><span className="text-sky-500">Buddy</span>
+      <span className="text-gray-900">Sono</span><span className={buddyColor(path)}>Buddy</span>
     </span>
   );
 }
