@@ -6,6 +6,8 @@ import { CheckCircle2, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import PaywallModal from '@/components/PaywallModal';
 import { usePremium } from '@/hooks/usePremium';
 import { getDone } from '@/components/knobology/LessonShell';
+import { noteMoment } from '@/lib/review';
+import { recordEvent } from '@/lib/tap-tracking';
 import { FREE_LESSONS, LESSONS as ALL_LESSONS, type LessonGroup } from '@/components/knobology/registry';
 
 /**
@@ -38,6 +40,28 @@ export default function KnobologyTrainer() {
     sync();
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
+  }, []);
+
+  // Finishing lessons is a happy moment: every 3rd one may ask for a rating,
+  // and finishing the whole course asks once (the stores decide whether the
+  // sheet actually shows; lib/review.ts keeps it from nagging).
+  useEffect(() => {
+    const COURSE_KEY = 'knobology:course-done';
+    const onDone = () => {
+      const all = new Set(getDone());
+      const complete = LESSONS.every((l) => all.has(l.id));
+      let already = false;
+      try { already = localStorage.getItem(COURSE_KEY) === '1'; } catch { /* storage blocked */ }
+      if (complete && !already) {
+        try { localStorage.setItem(COURSE_KEY, '1'); } catch { /* storage blocked */ }
+        recordEvent('knob:course-complete');
+        noteMoment('course');
+      } else {
+        noteMoment('lesson');
+      }
+    };
+    window.addEventListener('sb:knob-lesson-done', onDone);
+    return () => window.removeEventListener('sb:knob-lesson-done', onDone);
   }, []);
 
   // The trainer is dark, but the page behind it (iPhone app web view, Safari's

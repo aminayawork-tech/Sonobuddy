@@ -72,6 +72,9 @@ function markDone(id: string) {
     const d = new Set(getDone()); d.add(id);
     localStorage.setItem(DONE_KEY, JSON.stringify(Array.from(d)));
   } catch { /* storage unavailable: nothing to remember */ }
+  // The Knobology page knows the full lesson list, so it decides whether the
+  // course is now complete (and may ask for a rating).
+  try { window.dispatchEvent(new CustomEvent('sb:knob-lesson-done', { detail: { id } })); } catch { /* no window */ }
 }
 
 // ── Shell ───────────────────────────────────────────────────────────────────
