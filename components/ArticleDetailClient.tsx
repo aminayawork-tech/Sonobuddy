@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { splitFaqs } from '@/lib/faqs';
 import ArticleImage from '@/components/ArticleImage';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import SonoPassCard from '@/components/SonoPassCard';
@@ -88,6 +89,9 @@ function formatDateLong(dateStr: string) {
 }
 
 export default function ArticleDetailClient({ article, related = [] }: { article: Article; related?: RelatedArticle[] }) {
+  // Posts end with a `<!-- FAQ -->` block of Q:/A: lines; show it as a
+  // proper section (as on the website) instead of raw text.
+  const { body, faqs } = splitFaqs(article.content);
   return (
     <div className="min-h-screen bg-white pb-nav">
 
@@ -122,7 +126,23 @@ export default function ArticleDetailClient({ article, related = [] }: { article
         )}
 
         {/* Articles are free for everyone. */}
-        <ArticleBody content={article.content} />
+        <ArticleBody content={body} />
+
+        {faqs.length > 0 && (
+          <section className="mt-10">
+            <h2 className="text-[19px] font-black tracking-tight text-slate-900 pb-2.5 mb-1 border-b border-slate-100">
+              Frequently asked questions
+            </h2>
+            <div className="divide-y divide-slate-100">
+              {faqs.map((f) => (
+                <div key={f.q} className="py-4">
+                  <h3 className="font-bold text-slate-900 text-[15px] leading-snug">{f.q}</h3>
+                  <p className="mt-1.5 text-[15px] text-slate-600 leading-relaxed">{f.a}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {isRegistryTopic(article.title, article.tags) && (
           <div className="mt-10">
