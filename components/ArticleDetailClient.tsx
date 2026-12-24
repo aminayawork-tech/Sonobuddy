@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -82,6 +83,42 @@ function ArticleLink({ href, children }: { href?: string; children: React.ReactN
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 
+/**
+ * The article's YouTube video. On the website and Android (a real web
+ * address) YouTube is embedded directly. The iPhone app's pages load from
+ * the app itself, which YouTube refuses to embed for, so there it embeds
+ * sonobuddy.com's small player page instead (public/embed/youtube.html).
+ */
+function ArticleVideo({ id, title }: { id: string; title: string }) {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    const web = location.protocol === 'https:' || location.protocol === 'http:';
+    setSrc(web
+      ? `https://www.youtube.com/embed/${id}?rel=0&playsinline=1`
+      : `https://www.sonobuddy.com/embed/youtube.html?v=${id}`);
+  }, [id]);
+  return (
+    <figure className="mb-7">
+      <div className="relative w-full overflow-hidden rounded-2xl bg-black shadow-sm" style={{ aspectRatio: '16 / 9' }}>
+        {src && (
+          <iframe
+            src={src}
+            title={title || 'Video'}
+            loading="lazy"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+            className="absolute inset-0 w-full h-full border-0"
+          />
+        )}
+      </div>
+      <figcaption className="mt-2 text-[12px] text-slate-400">
+        Watch: {title} · <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer" className="text-sky-500 font-semibold">Open in YouTube</a>
+      </figcaption>
+    </figure>
+  );
+}
+
 function formatDateLong(dateStr: string) {
   return parseLocalDate(dateStr).toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric',
@@ -124,6 +161,8 @@ export default function ArticleDetailClient({ article, related = [] }: { article
             ))}
           </div>
         )}
+
+        {article.youtube && <ArticleVideo id={article.youtube.id} title={article.youtube.title} />}
 
         {/* Articles are free for everyone. */}
         <ArticleBody content={body} />

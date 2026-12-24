@@ -27,6 +27,9 @@ const articles = files
       excerpt: data.excerpt ?? '',
       author: data.author ?? 'SonoBuddy Team',
       tags: Array.isArray(data.tags) ? data.tags : [],
+      ...(data.youtube && /^[A-Za-z0-9_-]{11}$/.test(String(data.youtube.id ?? ''))
+        ? { youtube: { id: String(data.youtube.id), title: String(data.youtube.title ?? '') } }
+        : {}),
       content: content.trim(),
     };
   })
@@ -47,6 +50,8 @@ export interface Article {
   excerpt: string;
   author: string;
   tags: string[];
+  /** YouTube video shown under the intro (from the post's \`youtube\` front matter). */
+  youtube?: { id: string; title: string };
   content: string;
 }
 
