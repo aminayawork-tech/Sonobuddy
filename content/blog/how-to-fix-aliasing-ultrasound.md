@@ -19,6 +19,8 @@ The peak velocities are too high to display in their true direction, so they **w
 
 In color, aliasing shows up as a **sudden jump from the brightest shade of one color to the brightest shade of the other**: bright yellow straight into bright cyan, with no black band between them. That's the key difference from true flow reversal, where the color passes through **black (zero shift)** on the way from red to blue. In a jet or stenosis, the high-velocity area becomes a speckled red-blue mosaic.
 
+![Aliasing on spectral and color Doppler, before and after fixing the scale and baseline](/images/articles/artifacts/aliasing-before-after.webp "Aliasing on spectral and color Doppler, and what the fix looks like|SonoBuddy illustration")
+
 ## Why aliasing happens: the Nyquist limit
 
 Pulsed-wave Doppler doesn't listen continuously. It samples the returning signal once per pulse. To measure a frequency correctly, you need at least two samples per cycle. So the highest Doppler shift a pulsed system can display correctly is:

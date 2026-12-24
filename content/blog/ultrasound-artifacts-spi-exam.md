@@ -23,6 +23,8 @@ Keep this list on your note board. Nearly every artifact traces back to one of t
 6. Attenuation is **uniform** through the tissue.
 7. Each echo comes from the **most recent pulse**.
 
+![Common ultrasound artifacts: acoustic shadowing, posterior enhancement, reverberation, comet tail vs ring-down, mirror image and edge shadowing](/images/articles/artifacts/common-artifacts.webp "Six artifacts you will see every week|SonoBuddy illustration")
+
 ## Reverberation
 
 **What you see:** multiple evenly spaced, parallel lines, getting weaker with depth. They often look like ladder rungs behind the anterior wall of the bladder or gallbladder.
@@ -90,6 +92,8 @@ These are both reverberation-type artifacts, but they look different and have di
 **Why:** assumption 6, the opposite of shadowing. The TGC adds gain for attenuation that didn't happen inside the fluid, so the tissue behind looks too bright.
 
 **Fix or confirm:** also **diagnostically useful**. It helps suggest a fluid-filled structure. Adjust TGC if it's obscuring deeper anatomy.
+
+![Trickier ultrasound artifacts: side lobes, slice thickness, speed error and refraction](/images/articles/artifacts/tricky-artifacts.webp "Side lobes, slice thickness, speed error and refraction|SonoBuddy illustration")
 
 ## Side lobes and grating lobes
 
