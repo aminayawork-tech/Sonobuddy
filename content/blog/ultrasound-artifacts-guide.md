@@ -18,6 +18,8 @@ Recognizing artifacts matters for two reasons:
 
 ## The Major Artifacts
 
+![Common ultrasound artifacts: acoustic shadowing, posterior enhancement, reverberation, comet tail vs ring-down, mirror image and edge shadowing](/images/articles/artifacts/common-artifacts.webp "Six artifacts you will see every week|SonoBuddy illustration")
+
 ### 1. Acoustic Shadowing
 
 **Cause:** A highly reflective or attenuating structure blocks sound from penetrating deeper. The machine interprets the absence of returning echoes as an absence of tissue.
@@ -94,6 +96,8 @@ Recognizing artifacts matters for two reasons:
 - Fluid will be anechoic in all planes; artifact may vary with probe position
 
 ---
+
+![Trickier ultrasound artifacts: side lobes, slice thickness, speed error and refraction](/images/articles/artifacts/tricky-artifacts.webp "Side lobes, slice thickness, speed error and refraction|SonoBuddy illustration")
 
 ### 6. Side-Lobe Artifact
 
