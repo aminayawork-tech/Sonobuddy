@@ -23,6 +23,8 @@ The good news is that you can sort almost every case with three questions. **Doe
 
 Keep in mind that each row has exceptions. That's why you check all three features instead of trusting one.
 
+![Gallbladder stone, polyp, sludge and sludge ball compared](/images/articles/artifacts/gallbladder-stone-polyp-sludge.webp "Stone, polyp, sludge and the sludge ball side by side|SonoBuddy illustration")
+
 ## Question 1: Does it shadow?
 
 A gallstone reflects and absorbs most of the sound, so it usually casts a **clean posterior acoustic shadow**. Polyps and sludge are softer, so they don't.
@@ -46,6 +48,8 @@ A **stone falls** to the new dependent side within seconds. **Sludge drifts** sl
 
 Save a clip or a pair of images that show the change, labeled with the position. "Mobile, shadowing echogenic focus" with images to prove it is exactly what the radiologist wants to see.
 
+![Roll test: a gallstone moves with position while a polyp stays on the wall](/images/articles/artifacts/gallbladder-roll-test.webp "Roll the patient: stones move, polyps stay|SonoBuddy illustration")
+
 ## Question 3: Is it attached to the wall?
 
 Zoom in on the base of the echo:
@@ -57,6 +61,8 @@ Zoom in on the base of the echo:
 For any non-mobile echo, put **color Doppler** on it with a low scale. Flow inside the lesion means it's tissue, not sludge.
 
 ## The traps
+
+![Gallbladder traps: WES sign, comet tails in the wall, Phrygian cap fold, and clean vs dirty shadow](/images/articles/artifacts/gallbladder-traps.webp "Four traps that fool new sonographers|SonoBuddy illustration")
 
 **Tumefactive sludge (sludge ball).** Thick sludge can form a rounded, mass-like clump that doesn't move much. It mimics a polyp or even a tumor. Look for internal vascularity (sludge has none), and re-image after a position change or at the next scan. Tell the radiologist it's indeterminate rather than guessing.
 
