@@ -18,6 +18,10 @@ import { previewMode } from '@/lib/preview';
  *  - finishing every item of a protocol checklist
  *  - every 3rd calculator result
  *  - every 5th measurement opened
+ *  - every 3rd Knobology lesson finished
+ *  - finishing the whole Knobology course. A strong signal on its own, so it
+ *    needs less history: 3+ opens on 2+ days, first opened 1+ day ago (the
+ *    120-day cooldown and the other rules still apply).
  *
  * No "do you like us?" pre-question: both stores forbid filtering who gets
  * the real review sheet. The store also decides whether the sheet actually
@@ -33,8 +37,12 @@ const COOLDOWN_DAYS = 120;
 const AFTER_PURCHASE_DAYS = 3;
 const DELAY_MS = 1200;
 
-type Moment = 'checklist' | 'calculator' | 'measurement';
-const EVERY: Record<Moment, number> = { checklist: 1, calculator: 3, measurement: 5 };
+type Moment = 'checklist' | 'calculator' | 'measurement' | 'lesson' | 'course';
+const EVERY: Record<Moment, number> = { checklist: 1, calculator: 3, measurement: 5, lesson: 3, course: 1 };
+/** Moments strong enough to ask with less usage history. */
+const STRONG: Partial<Record<Moment, { opens: number; days: number; installDays: number }>> = {
+  course: { opens: 3, days: 2, installDays: 1 },
+};
 
 interface State {
   first: number;          // first open (ms)
@@ -98,10 +106,11 @@ export function noteUnlocked() {
   save(s);
 }
 
-function eligible(s: State, now: number): boolean {
+function eligible(s: State, now: number, kind?: Moment): boolean {
   if (blockedThisSession || paywallOpen) return false;
-  if (s.opens < MIN_OPENS || s.days.length < MIN_DAYS_USED) return false;
-  if (now - s.first < MIN_INSTALL_DAYS * DAY) return false;
+  const need = (kind && STRONG[kind]) || { opens: MIN_OPENS, days: MIN_DAYS_USED, installDays: MIN_INSTALL_DAYS };
+  if (s.opens < need.opens || s.days.length < need.days) return false;
+  if (now - s.first < need.installDays * DAY) return false;
   if (s.lastAsked && now - s.lastAsked < COOLDOWN_DAYS * DAY) return false;
   if (s.unlockedAt && now - s.unlockedAt < AFTER_PURCHASE_DAYS * DAY) return false;
   return true;
@@ -116,13 +125,13 @@ export function noteMoment(kind: Moment) {
   s.counts[kind] = n;
   save(s);
   if (n % EVERY[kind] !== 0) return;
-  if (!eligible(s, Date.now()) || pending) return;
+  if (!eligible(s, Date.now(), kind) || pending) return;
 
   pending = setTimeout(() => {
     pending = null;
     const now = Date.now();
     const fresh = load();
-    if (!eligible(fresh, now)) return;
+    if (!eligible(fresh, now, kind)) return;
     fresh.lastAsked = now;
     save(fresh);
     recordEvent(`review:asked:${kind}`);
