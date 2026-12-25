@@ -55,6 +55,39 @@ You've got this,
 The SonoBuddy team`,
   },
   {
+    id: 'feedback', name: 'Ask for feedback', blurb: 'Two quick questions, replies come to you',
+    subject: 'Quick question, {{name}}',
+    body: `Hi {{name}},
+
+We're a small team building SonoBuddy Registry Prep for sonographers, and we'd love to hear from you.
+
+Two quick questions, if you have a minute:
+
+**1.** What's been most useful so far?
+**2.** What's one thing you wish it did?
+
+Just hit reply. We read every answer, and it shapes what we build next.
+
+Thank you,
+The SonoBuddy team`,
+  },
+  {
+    id: 'rate', name: 'Ask for a rating', blurb: 'App Store and Google Play review links',
+    subject: 'Would you rate SonoBuddy Registry Prep?',
+    body: `Hi {{name}},
+
+If SonoBuddy Registry Prep has helped you, a quick rating in the app store would mean a lot. It takes about 30 seconds and helps other sonographers find it.
+
+[[Rate on the App Store](https://apps.apple.com/us/app/sonopass-ultrasound-exam-prep/id6832092029?action=write-review)]
+
+[[Rate on Google Play](https://play.google.com/store/apps/details?id=com.sonopass.app)]
+
+Something not working, or missing? Just reply to this email and we'll look into it.
+
+Thank you,
+The SonoBuddy team`,
+  },
+  {
     id: 'exam', name: 'Exam season', blurb: 'Encouragement before test dates',
     subject: 'Registry exam coming up? Here’s your final-week plan',
     body: `Hi {{name}},
@@ -197,6 +230,39 @@ We just added **[feature name]**: [one sentence on how it helps you learn].
 [[Try it now](${AI_APP})]
 
 Questions or ideas? Just reply to this email.
+The SonoBuddy team`,
+  },
+  {
+    id: 'feedback', name: 'Ask for feedback', blurb: 'Two quick questions, replies come to you',
+    subject: 'Quick question, {{name}}',
+    body: `Hi {{name}},
+
+We're a small team building SonoBuddy AI for sonographers, and we'd love to hear from you.
+
+Two quick questions, if you have a minute:
+
+**1.** What's been most useful so far?
+**2.** What's one thing you wish it did?
+
+Just hit reply. We read every answer, and it shapes what we build next.
+
+Thank you,
+The SonoBuddy team`,
+  },
+  {
+    id: 'rate', name: 'Ask for a rating', blurb: 'App Store and Google Play review links',
+    subject: 'Would you rate SonoBuddy AI?',
+    body: `Hi {{name}},
+
+If SonoBuddy AI has helped you, a quick rating in the app store would mean a lot. It takes about 30 seconds and helps other sonographers find it.
+
+[[Rate on the App Store](https://apps.apple.com/us/app/sonobuddy-ai/id6835243858?action=write-review)]
+
+[[Rate on Google Play](https://play.google.com/store/apps/details?id=app.sonobuddy.ai)]
+
+Something not working, or missing? Just reply to this email and we'll look into it.
+
+Thank you,
 The SonoBuddy team`,
   },
   {
