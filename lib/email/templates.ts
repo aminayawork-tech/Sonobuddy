@@ -72,7 +72,7 @@ The SonoBuddy team`,
   },
 ];
 
-export type AutomationId = 'welcome' | 'nudge3' | 'nudge7' | 'upgraded' | 'exam';
+export type AutomationId = 'welcome' | 'nudge3' | 'nudge7' | 'upgraded' | 'exam' | 'firstscan';
 
 export interface AutomationMeta { id: AutomationId; name: string; when: string; subject: string; body: string }
 
@@ -146,3 +146,116 @@ Good luck with your studying,
 The SonoBuddy team`,
   },
 ];
+
+// ── SonoBuddy AI ─────────────────────────────────────────────────────────────
+
+const AI_APP = 'https://www.sonobuddyai.com/app';
+const AI_SCAN = 'https://www.sonobuddyai.com/scan';
+
+export const AI_TEMPLATES: Template[] = [
+  { id: 'blank', name: 'Blank email', blurb: 'Start from scratch', subject: '', body: 'Hi {{name}},\n\n' },
+  {
+    id: 'tryscan', name: 'Try a scan', blurb: 'Bring people back to upload an image',
+    subject: 'What would SonoBuddy AI label on your next image, {{name}}?',
+    body: `Hi {{name}},
+
+Pick a teaching image from class, a textbook or your own practice scans, upload it, and see the anatomy labeled with an explanation of each structure.
+
+Then ask follow-up questions, like "why does this look dark?" or "what view should I get next?"
+
+[[Try a scan](${AI_SCAN})]
+
+SonoBuddy AI is an educational study tool, not medical advice.
+The SonoBuddy team`,
+  },
+  {
+    id: 'announce', name: 'What’s new', blurb: 'Announce a feature or update',
+    subject: 'New in SonoBuddy AI: [feature name]',
+    body: `Hi {{name}},
+
+We just added **[feature name]**: [one sentence on how it helps you learn].
+
+[Two or three short lines on how to use it.]
+
+[[Try it now](${AI_APP})]
+
+Questions or ideas? Just reply to this email.
+The SonoBuddy team`,
+  },
+  {
+    id: 'tips', name: 'Study tip', blurb: 'Helpful advice, no hard sell',
+    subject: '3 ways to learn more from every image',
+    body: `Hi {{name}},
+
+Three habits that make each image you study count:
+
+**1. Name the structures before you look at the labels.** Then check yourself.
+
+**2. Ask why.** Why is it bright, dark or shadowed? The follow-up questions are where it clicks.
+
+**3. Look at the suggested next views.** Knowing what to scan next is half of a good exam.
+
+[[Open SonoBuddy AI](${AI_APP})]
+
+Happy studying,
+The SonoBuddy team`,
+  },
+];
+
+export const AI_AUTOMATIONS: AutomationMeta[] = [
+  {
+    id: 'upgraded', name: 'Thanks for going Pro', when: 'The day after someone upgrades to Pro',
+    subject: 'Thanks for going Pro, {{name}}',
+    body: `Hi {{name}},
+
+Thank you for upgrading to **SonoBuddy AI Pro**. You can now study as many images as you like.
+
+A good way to start: upload an image from a protocol you're learning, then ask follow-up questions about anything you're unsure of.
+
+[[Open SonoBuddy AI](${AI_APP})]
+
+If anything isn't working the way you expect, just reply. We read every email.
+The SonoBuddy team`,
+  },
+  {
+    id: 'welcome', name: 'Welcome', when: 'The morning after someone signs up',
+    subject: 'Welcome to SonoBuddy AI, {{name}}',
+    body: `Hi {{name}},
+
+Welcome! Here's how to get the most out of SonoBuddy AI:
+
+**1.** Upload or snap a teaching ultrasound image.
+**2.** Pick a protocol, or let the AI suggest one.
+**3.** See the anatomy labeled, then ask follow-up questions.
+
+[[Try your first scan](${AI_SCAN})]
+
+SonoBuddy AI is an educational study tool, not medical advice. Questions? Just reply to this email.
+The SonoBuddy team`,
+  },
+  {
+    id: 'firstscan', name: 'Try your first scan', when: 'Free users who signed up 2 to 14 days ago and haven’t scanned yet',
+    subject: 'Your free scans are waiting, {{name}}',
+    body: `Hi {{name}},
+
+You haven't tried a scan yet. It takes about a minute: upload a teaching image, and SonoBuddy AI labels the anatomy and explains what you're seeing.
+
+[[Try your first scan](${AI_SCAN})]
+
+The SonoBuddy team`,
+  },
+  {
+    id: 'nudge7', name: 'We miss you', when: 'Anyone inactive for 7 to 30 days',
+    subject: 'Ready for your next image, {{name}}?',
+    body: `Hi {{name}},
+
+It's been about a week. Your past scans are saved in your history, and a new one takes about a minute.
+
+[[Open SonoBuddy AI](${AI_APP})]
+
+The SonoBuddy team`,
+  },
+];
+
+export const TEMPLATES_FOR = { prep: TEMPLATES, ai: AI_TEMPLATES } as const;
+export const AUTOMATIONS_FOR = { prep: AUTOMATIONS, ai: AI_AUTOMATIONS } as const;

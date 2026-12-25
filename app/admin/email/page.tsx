@@ -2,22 +2,30 @@
 
 /**
  * Email (owner-only, same sign-in as the analytics dashboard), for SonoBuddy
- * Registry Prep users. Three tabs:
+ * Registry Prep or SonoBuddy AI users (switch at the top). Three tabs:
  *  - Emails: a library of emails you write, test, schedule and send
  *  - Automatic: emails that send themselves when something happens
  *  - Sent: everything that went out, with delivery and open counts
  * Sent from hello@sonobuddy.com through Resend.
  */
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { CalendarClock, Check, Copy, Loader2, Mail, Plus, Send, Trash2, Users, Zap } from 'lucide-react';
-import { BRAND, renderEmail } from '@/lib/email/template';
-import { AUTOMATIONS, TEMPLATES, type AutomationId } from '@/lib/email/templates';
+import { renderEmail } from '@/lib/email/template';
+import { AUTOMATIONS_FOR, TEMPLATES_FOR, type AutomationId, type AutomationMeta, type Template } from '@/lib/email/templates';
+import { BRANDS, EMAIL_APPS, type Brand, type EmailApp } from '@/lib/email/apps';
 
 const TOKEN_KEY = 'sb_analytics_token';
 const TEST_KEY = 'sb_email_test_to';
 const TAB_KEY = 'sb_email_tab';
+const APP_KEY = 'sb_email_app';
+
+/** The app being emailed, with its look, templates and automatic emails. */
+interface AppInfo { app: EmailApp; brand: Brand; templates: Template[]; automations: AutomationMeta[] }
+const infoFor = (app: EmailApp): AppInfo => ({ app, brand: BRANDS[app], templates: TEMPLATES_FOR[app], automations: AUTOMATIONS_FOR[app] });
+const AppCtx = createContext<AppInfo>(infoFor('prep'));
+const useApp = () => useContext(AppCtx);
 
 interface Audience { plan: 'all' | 'free' | 'pro'; registry: string; signedUpWithin: number; inactiveFor: number }
 interface SavedEmail {
@@ -30,6 +38,7 @@ interface Campaign {
 }
 interface AutoConfig { enabled: boolean; subject: string; body: string; enabledAt?: string }
 interface Status {
+  app?: EmailApp; from?: string;
   missing: string[]; needsFunction: boolean; sql?: string; audienceError: string | null;
   total: number | null; registries: { id: string; count: number }[]; campaigns: Campaign[]; webhook: boolean;
   emails: SavedEmail[]; today: string;
@@ -50,25 +59,30 @@ export default function EmailPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('emails');
   const [testTo, setTestTo] = useState('');
+  const [app, setApp] = useState<EmailApp>('prep');
+  const info = useMemo(() => infoFor(app), [app]);
+  const BRAND = info.brand;
 
   useEffect(() => {
     setToken(read(TOKEN_KEY) || '');
     setTestTo(read(TEST_KEY) || '');
     const t = read(TAB_KEY);
     if (t === 'emails' || t === 'auto' || t === 'sent') setTab(t);
+    if (read(APP_KEY) === 'ai') setApp('ai');
   }, []);
   const pickTab = (t: Tab) => { setTab(t); write(TAB_KEY, t); };
+  const pickApp = (a: EmailApp) => { if (a === app) return; setStatus(null); setLoadError(null); setApp(a); write(APP_KEY, a); };
 
   const api = useCallback(async (body?: Record<string, unknown>) => {
-    const res = await fetch('/api/email/', {
+    const res = await fetch(`/api/email/?app=${app}`, {
       method: body ? 'POST' : 'GET',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined,
+      body: body ? JSON.stringify({ ...body, app }) : undefined,
       referrerPolicy: 'no-referrer',
     });
     const b = await res.json().catch(() => ({}));
     return { res, b };
-  }, [token]);
+  }, [token, app]);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -76,9 +90,10 @@ export default function EmailPage() {
       const { res, b } = await api();
       if (res.status === 401) { setToken(''); return; }
       if (!res.ok) { setLoadError(b.error || `Request failed (${res.status})`); return; }
+      if (b.app && b.app !== app) return; // an answer for the app we just switched away from
       setStatus(b); setLoadError(null);
     } catch { setLoadError('Couldn’t load the email settings.'); }
-  }, [api, token]);
+  }, [api, token, app]);
   useEffect(() => { load(); }, [load]);
 
   const ready = !!status && !status.needsFunction && status.total !== null && !status.audienceError;
@@ -92,11 +107,12 @@ export default function EmailPage() {
 
   const counts = status ? {
     emails: status.emails.filter((e) => e.status !== 'sent').length,
-    auto: AUTOMATIONS.filter((a) => status.automations.configs[a.id]?.enabled).length,
+    auto: info.automations.filter((a) => status.automations.configs[a.id]?.enabled).length,
     sent: status.campaigns.length,
   } : null;
 
   return (
+    <AppCtx.Provider value={info}>
     <div className="min-h-screen bg-[#F3F5F8] text-slate-800">
       <header className="sticky top-0 z-30 bg-white/85 backdrop-blur border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-5 h-16 flex items-center gap-2 sm:gap-4">
@@ -114,9 +130,20 @@ export default function EmailPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-5 py-6 sm:py-8 space-y-5">
+        <div className="inline-flex rounded-full bg-white border border-slate-200 p-1" role="tablist" aria-label="App">
+          {EMAIL_APPS.map((a) => (
+            <button key={a} role="tab" aria-selected={app === a} onClick={() => pickApp(a)}
+              className={clsx('inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[13px] font-semibold', app === a ? 'text-white' : 'text-slate-500 hover:text-slate-800')}
+              style={app === a ? { background: BRANDS[a].color } : undefined}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={BRANDS[a].logo} alt="" className="w-5 h-5 rounded-md bg-white" />
+              {BRANDS[a].short}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-[22px] font-black text-slate-900">Email Registry Prep users</h1>
+            <h1 className="text-[22px] font-black text-slate-900">Email {BRAND.short} users</h1>
             <p className="text-[13px] text-slate-500">From {BRAND.from.replace(/</g, '‹').replace(/>/g, '›')}. Replies go to your hello@ inbox.{status?.total != null && ` ${status.total.toLocaleString()} people can be emailed.`}</p>
           </div>
           {counts && (
@@ -136,11 +163,12 @@ export default function EmailPage() {
         {loadError && <Card><p className="text-[14px] text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{loadError}</p></Card>}
         {status && <Setup s={status} />}
 
-        {status && tab === 'emails' && <Library s={status} api={api} reload={load} ready={ready} canSend={canSend} testTo={testTo} setTestTo={rememberTest} sendTest={sendTest} />}
-        {status && tab === 'auto' && <Automatic s={status} api={api} reload={load} canSend={canSend} testTo={testTo} setTestTo={rememberTest} sendTest={sendTest} />}
-        {status && tab === 'sent' && <History campaigns={status.campaigns} webhook={status.webhook} api={api} />}
+        {status && tab === 'emails' && <Library key={app} s={status} api={api} reload={load} ready={ready} canSend={canSend} testTo={testTo} setTestTo={rememberTest} sendTest={sendTest} />}
+        {status && tab === 'auto' && <Automatic key={app} s={status} api={api} reload={load} canSend={canSend} testTo={testTo} setTestTo={rememberTest} sendTest={sendTest} />}
+        {status && tab === 'sent' && <History key={app} campaigns={status.campaigns} webhook={status.webhook} api={api} />}
       </main>
     </div>
+    </AppCtx.Provider>
   );
 }
 
@@ -154,13 +182,14 @@ type SendTest = (subject: string, body: string) => Promise<{ ok: boolean; text: 
 function Library({ s, api, reload, ready, canSend, testTo, setTestTo, sendTest }: {
   s: Status; api: Api; reload: () => Promise<void>; ready: boolean; canSend: boolean; testTo: string; setTestTo: (v: string) => void; sendTest: SendTest;
 }) {
+  const { brand: BRAND } = useApp();
   const [emails, setEmails] = useState<SavedEmail[]>(s.emails);
   const [selected, setSelected] = useState<string | null>(s.emails.find((e) => e.status !== 'sent')?.id ?? s.emails[0]?.id ?? null);
   const [picking, setPicking] = useState(s.emails.length === 0);
   useEffect(() => { setEmails(s.emails); }, [s.emails]);
   const current = emails.find((e) => e.id === selected) ?? null;
 
-  const create = async (t: (typeof TEMPLATES)[number]) => {
+  const create = async (t: Template) => {
     const { res, b } = await api({ action: 'saveEmail', email: { name: t.id === 'blank' ? 'Untitled email' : t.name, subject: t.subject, body: t.body, audience: ALL } });
     if (res.ok && b.email) { setEmails((l) => [b.email, ...l]); setSelected(b.email.id); setPicking(false); }
   };
@@ -185,7 +214,7 @@ function Library({ s, api, reload, ready, canSend, testTo, setTestTo, sendTest }
   return (
     <div className="grid lg:grid-cols-[280px_1fr] gap-5 items-start">
       <Card className="p-3 space-y-3">
-        <button onClick={() => setPicking(true)} className="w-full flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[14px] font-bold text-white" style={{ background: BRAND.green }}>
+        <button onClick={() => setPicking(true)} className="w-full flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[14px] font-bold text-white" style={{ background: BRAND.color }}>
           <Plus className="w-4 h-4" />New email
         </button>
         {emails.length === 0 && <p className="text-[13px] text-slate-500 px-1">No emails yet. Start one from a template.</p>}
@@ -216,7 +245,8 @@ function Library({ s, api, reload, ready, canSend, testTo, setTestTo, sendTest }
   );
 }
 
-function TemplatePicker({ onPick, onCancel }: { onPick: (t: (typeof TEMPLATES)[number]) => void; onCancel?: () => void }) {
+function TemplatePicker({ onPick, onCancel }: { onPick: (t: Template) => void; onCancel?: () => void }) {
+  const { templates: TEMPLATES } = useApp();
   const [busy, setBusy] = useState<string | null>(null);
   return (
     <Card className="space-y-4">
@@ -242,6 +272,7 @@ function Editor({ email, s, api, reload, ready, canSend, testTo, setTestTo, send
   email: SavedEmail; s: Status; api: Api; reload: () => Promise<void>; ready: boolean; canSend: boolean; testTo: string; setTestTo: (v: string) => void;
   sendTest: SendTest; onChange: (e: SavedEmail) => void; onDuplicate: (e: SavedEmail) => void; onDelete: (e: SavedEmail) => void;
 }) {
+  const { brand: BRAND } = useApp();
   const locked = email.status === 'sent';
   const [name, setName] = useState(email.name);
   const [subject, setSubject] = useState(email.subject);
@@ -281,7 +312,7 @@ function Editor({ email, s, api, reload, ready, canSend, testTo, setTestTo, send
     return () => clearTimeout(t);
   }, [audience, ready, locked, api]);
 
-  const preview = useMemo(() => renderEmail({ subject, body, name: 'Alex', unsubscribeUrl: '#', address: 'Your mailing address' }), [subject, body]);
+  const preview = useMemo(() => renderEmail({ subject, body, name: 'Alex', unsubscribeUrl: '#', address: 'Your mailing address', brand: BRAND }), [subject, body, BRAND]);
   const hasContent = !!subject.trim() && !!body.trim();
 
   const doTest = async () => { setBusy('test'); setNote(null); setNote(await sendTest(subject, body)); setBusy(null); };
@@ -356,7 +387,7 @@ function Editor({ email, s, api, reload, ready, canSend, testTo, setTestTo, send
             )}
             {!locked && (
               <button onClick={() => setConfirming(true)} disabled={!canSend || !reach?.count || !hasContent || busy !== null}
-                className="w-full flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-bold text-white disabled:opacity-40" style={{ background: BRAND.green }}>
+                className="w-full flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-bold text-white disabled:opacity-40" style={{ background: BRAND.color }}>
                 <Send className="w-4 h-4" />{reach?.count ? `Send now to ${reach.count.toLocaleString()} ${reach.count === 1 ? 'person' : 'people'}…` : 'Send now…'}
               </button>
             )}
@@ -389,6 +420,7 @@ function Automatic({ s, api, reload, canSend, testTo, setTestTo, sendTest }: {
 }) {
   const [running, setRunning] = useState(false);
   const [note, setNote] = useState<Note>(null);
+  const { automations: AUTOMATIONS } = useApp();
   const anyOn = AUTOMATIONS.some((a) => s.automations.configs[a.id]?.enabled);
   const runNow = async () => {
     setRunning(true); setNote(null);
@@ -422,6 +454,8 @@ function Automatic({ s, api, reload, canSend, testTo, setTestTo, sendTest }: {
 function AutoCard({ id, s, api, canSend, testTo, setTestTo, sendTest }: {
   id: AutomationId; s: Status; api: Api; canSend: boolean; testTo: string; setTestTo: (v: string) => void; sendTest: SendTest;
 }) {
+  const { brand: BRAND } = useApp();
+  const { automations: AUTOMATIONS } = useApp();
   const meta = AUTOMATIONS.find((a) => a.id === id)!;
   const [cfg, setCfg] = useState<AutoConfig>(s.automations.configs[id]);
   const [open, setOpen] = useState(false);
@@ -432,7 +466,7 @@ function AutoCard({ id, s, api, canSend, testTo, setTestTo, sendTest }: {
   const dirty = subject !== cfg.subject || body !== cfg.body;
   const due = s.automations.due[id] ?? 0;
   const total = s.automations.totals[id] ?? 0;
-  const preview = useMemo(() => renderEmail({ subject, body, name: 'Alex', unsubscribeUrl: '#', address: 'Your mailing address' }), [subject, body]);
+  const preview = useMemo(() => renderEmail({ subject, body, name: 'Alex', unsubscribeUrl: '#', address: 'Your mailing address', brand: BRAND }), [subject, body, BRAND]);
 
   const save = async (patch: Partial<AutoConfig>, kind: 'toggle' | 'save') => {
     setBusy(kind); setNote(null);
@@ -474,7 +508,7 @@ function AutoCard({ id, s, api, canSend, testTo, setTestTo, sendTest }: {
             </Field>
             <div className="flex flex-wrap gap-2">
               <button onClick={() => save({ subject, body }, 'save')} disabled={!dirty || busy !== null}
-                className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-[14px] font-bold text-white disabled:opacity-40" style={{ background: BRAND.green }}>
+                className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-[14px] font-bold text-white disabled:opacity-40" style={{ background: BRAND.color }}>
                 {busy === 'save' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}Save changes
               </button>
               <button onClick={() => { setSubject(meta.subject); setBody(meta.body); }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-[14px] font-semibold text-slate-700 hover:bg-slate-50">Reset to default</button>
@@ -534,6 +568,7 @@ function TestRow({ testTo, setTestTo, busy, disabled, onTest }: { testTo: string
 }
 
 function AudiencePicker({ audience, setAudience, registries }: { audience: Audience; setAudience: (a: Audience) => void; registries: { id: string; count: number }[] }) {
+  const { app } = useApp();
   return (
     <>
       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1.5"><Users className="w-3.5 h-3.5" />Who gets it</p>
@@ -545,9 +580,11 @@ function AudiencePicker({ audience, setAudience, registries }: { audience: Audie
           </button>
         ))}
       </div>
-      <div className="grid sm:grid-cols-3 gap-2">
-        <Select label="Registry" value={audience.registry} onChange={(v) => setAudience({ ...audience, registry: v })}
-          options={[['all', 'Any registry'], ...registries.map((r) => [r.id, `${r.id.toUpperCase()} (${r.count})`] as [string, string])]} />
+      <div className={clsx('grid gap-2', app === 'prep' ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
+        {app === 'prep' && (
+          <Select label="Registry" value={audience.registry} onChange={(v) => setAudience({ ...audience, registry: v })}
+            options={[['all', 'Any registry'], ...registries.map((r) => [r.id, `${r.id.toUpperCase()} (${r.count})`] as [string, string])]} />
+        )}
         <Select label="Signed up" value={String(audience.signedUpWithin)} onChange={(v) => setAudience({ ...audience, signedUpWithin: Number(v) })}
           options={[['0', 'Any time'], ['1', 'Last 24 hours'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days']]} />
         <Select label="Last active" value={String(audience.inactiveFor)} onChange={(v) => setAudience({ ...audience, inactiveFor: Number(v) })}
@@ -569,6 +606,7 @@ function Select({ label, value, onChange, options }: { label: string; value: str
 }
 
 function ConfirmSend({ count, subject, description, busy, onCancel, onSend }: { count: number; subject: string; description: string; busy: boolean; onCancel: () => void; onSend: () => void }) {
+  const { brand: BRAND } = useApp();
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
@@ -580,7 +618,7 @@ function ConfirmSend({ count, subject, description, busy, onCancel, onSend }: { 
         <p className="text-[13px] text-slate-500">This can’t be undone. Each person gets their own copy, with their own unsubscribe link.</p>
         <div className="flex gap-2 pt-1">
           <button onClick={onCancel} disabled={busy} className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-[14px] font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-          <button onClick={onSend} disabled={busy} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[14px] font-bold text-white" style={{ background: BRAND.green }}>
+          <button onClick={onSend} disabled={busy} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[14px] font-bold text-white" style={{ background: BRAND.color }}>
             {busy ? <><Loader2 className="w-4 h-4 animate-spin" />Sending…</> : 'Send now'}
           </button>
         </div>
@@ -595,6 +633,7 @@ const LABELS: Record<string, string> = {
 };
 
 function Setup({ s }: { s: Status }) {
+  const { brand: BRAND } = useApp();
   const [copied, setCopied] = useState(false);
   const steps: React.ReactNode[] = [];
   if (s.missing.length) {
@@ -608,7 +647,7 @@ function Setup({ s }: { s: Status }) {
   if (s.needsFunction && s.sql) {
     steps.push(
       <div key="sql">
-        <p className="font-semibold text-slate-900">Run this once in SonoBuddy Registry Prep’s Supabase → SQL Editor:</p>
+        <p className="font-semibold text-slate-900">Run this once in {BRAND.name}’s Supabase → SQL Editor:</p>
         <p className="text-slate-500 text-[13px]">It lets admin accounts (including the analytics reader) list who can be emailed. Read-only; test and admin accounts are left out.</p>
         <div className="relative mt-2">
           <pre className="bg-slate-900 text-slate-100 text-[12px] leading-relaxed rounded-xl p-4 max-h-56 overflow-auto">{s.sql}</pre>

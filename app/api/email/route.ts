@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gate, noStore } from '@/lib/social/gate';
 import { missingVars } from '@/lib/suite/remote';
+import { BRANDS, cleanApp } from '@/lib/email/apps';
 import {
-  AUDIENCE_SQL, campaignRecipients, cleanAudience, cleanDraft, describeAudience, listCampaigns, loadMembers, postalAddress,
+  audienceSql, campaignRecipients, cleanAudience, cleanDraft, describeAudience, listCampaigns, loadMembers, postalAddress,
   resolveAudience, sendAll, type Member,
 } from '@/lib/email/server';
 import {
@@ -22,17 +23,18 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export async function GET(req: NextRequest) {
   const g = await gate(req);
   if (g.error) return g.error;
+  const app = cleanApp(req.nextUrl.searchParams.get('app'));
   const missing = [
     ...(process.env.RESEND_API_KEY ? [] : ['RESEND_API_KEY']),
     ...(postalAddress() ? [] : ['EMAIL_POSTAL_ADDRESS']),
-    ...missingVars('prep'),
+    ...missingVars(app),
   ];
   let members: Member[] | null = null;
   let audienceError: string | null = null;
   let needsFunction = false;
-  if (!missingVars('prep').length) {
+  if (!missingVars(app).length) {
     try {
-      members = await loadMembers(g.cfg);
+      members = await loadMembers(g.cfg, app);
     } catch (e) {
       if (msg(e) === 'missing-function') needsFunction = true;
       else audienceError = msg(e);
@@ -44,16 +46,18 @@ export async function GET(req: NextRequest) {
         .map(([id, count]) => ({ id, count }))
     : [];
   const [campaigns, emails, configs, totals, preview] = await Promise.all([
-    listCampaigns(g.cfg).catch(() => []),
-    listEmails(g.cfg).catch(() => []),
-    automationConfigs(g.cfg),
-    automationTotals(g.cfg).catch(() => ({})),
-    members ? runAutomations(g.cfg, { dryRun: true, members }).catch(() => null) : Promise.resolve(null),
+    listCampaigns(g.cfg, app).catch(() => []),
+    listEmails(g.cfg, app).catch(() => []),
+    automationConfigs(g.cfg, app),
+    automationTotals(g.cfg, app).catch(() => ({})),
+    members ? runAutomations(g.cfg, { dryRun: true, members, app }).catch(() => null) : Promise.resolve(null),
   ]);
   return json({
+    app,
+    from: BRANDS[app].from,
     missing,
     needsFunction,
-    sql: needsFunction ? AUDIENCE_SQL : undefined,
+    sql: needsFunction ? audienceSql(app) : undefined,
     audienceError,
     total: members?.length ?? null,
     registries,
@@ -82,6 +86,7 @@ export async function POST(req: NextRequest) {
   if (g.error) return g.error;
   const b = await req.json().catch(() => ({}));
   const action = String(b?.action ?? '');
+  const app = cleanApp(b?.app);
   try {
     switch (action) {
       case 'test': {
@@ -91,50 +96,50 @@ export async function POST(req: NextRequest) {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return json({ error: 'Enter the email address to send the test to.' }, 400);
         const address = postalAddress() ?? '(Your mailing address goes here: set EMAIL_POSTAL_ADDRESS in Vercel)';
         // Sent exactly as people will get it: a "[Test]" subject reads as spam to filters.
-        const { ids, error } = await sendAll(draft, [{ email: to, name: null }], 'test', address);
+        const { ids, error } = await sendAll(draft, [{ email: to, name: null }], 'test', address, app);
         if (!ids[0]) return json({ error: error || 'Resend didn’t accept the email.' }, 502);
         return json({ ok: true });
       }
       case 'count': {
         const audience = cleanAudience(b.audience);
-        const { reach, skippedUnsubscribed } = await resolveAudience(g.cfg, audience);
-        return json({ count: reach.length, unsubscribed: skippedUnsubscribed, description: describeAudience(audience) });
+        const { reach, skippedUnsubscribed } = await resolveAudience(g.cfg, audience, undefined, app);
+        return json({ count: reach.length, unsubscribed: skippedUnsubscribed, description: describeAudience(audience, app) });
       }
       case 'saveEmail':
-        return json({ email: await saveEmail(g.cfg, b.email ?? {}) });
+        return json({ email: await saveEmail(g.cfg, b.email ?? {}, app) });
       case 'deleteEmail':
-        await deleteEmail(g.cfg, String(b.id ?? ''));
+        await deleteEmail(g.cfg, String(b.id ?? ''), app);
         return json({ ok: true });
       case 'schedule':
-        return json({ email: await scheduleEmail(g.cfg, String(b.id ?? ''), b.sendOn ? String(b.sendOn) : null) });
+        return json({ email: await scheduleEmail(g.cfg, String(b.id ?? ''), b.sendOn ? String(b.sendOn) : null, app) });
       case 'sendEmail': {
-        const e = await getEmail(g.cfg, String(b.id ?? ''));
+        const e = await getEmail(g.cfg, String(b.id ?? ''), app);
         if (!e) return json({ error: 'Email not found.' }, 404);
         if (!postalAddress()) return json({ error: 'Add your mailing address first (EMAIL_POSTAL_ADDRESS in Vercel). The law requires it in marketing email.' }, 400);
-        const members = await loadMembers(g.cfg);
-        const { reach } = await resolveAudience(g.cfg, e.audience, members);
+        const members = await loadMembers(g.cfg, app);
+        const { reach } = await resolveAudience(g.cfg, e.audience, members, app);
         if (!reach.length) return json({ error: 'Nobody matches this email’s audience.' }, 400);
         // The confirm step showed a number; refuse if the audience changed a lot since.
         const expect = Number(b.expect);
         if (!Number.isFinite(expect) || Math.abs(reach.length - expect) > Math.max(5, expect * 0.1)) {
           return json({ error: `The audience is now ${reach.length} people. Check it and confirm again.`, count: reach.length }, 409);
         }
-        const r = await sendSavedEmail(g.cfg, e.id, members);
+        const r = await sendSavedEmail(g.cfg, e.id, members, app);
         if (r.count && r.failed === r.count) return json({ error: r.error || 'Resend didn’t accept the emails.' }, 502);
         return json({ ok: true, sent: r.sent, failed: r.failed, error: r.error });
       }
       case 'saveAutomation':
-        return json({ config: await saveAutomation(g.cfg, String(b.id ?? '') as AutomationId, b) });
+        return json({ config: await saveAutomation(g.cfg, String(b.id ?? '') as AutomationId, b, app) });
       case 'recipients': {
-        const list = await campaignRecipients(g.cfg, String(b.campaign ?? ''));
+        const list = await campaignRecipients(g.cfg, String(b.campaign ?? ''), app);
         if (!list) return json({ recipients: null });
         // Add first names where the person is still in the audience list.
         const names = new Map<string, string | null>();
-        try { for (const m of await loadMembers(g.cfg)) names.set(m.email.trim().toLowerCase(), m.name); } catch { /* names are optional */ }
+        try { for (const m of await loadMembers(g.cfg, app)) names.set(m.email.trim().toLowerCase(), m.name); } catch { /* names are optional */ }
         return json({ recipients: list.map((r) => ({ ...r, name: names.get(r.email) ?? null })) });
       }
       case 'runAutomations':
-        return json({ result: await runAutomations(g.cfg) });
+        return json({ result: await runAutomations(g.cfg, { app }) });
       default:
         return json({ error: 'Unknown action' }, 400);
     }
