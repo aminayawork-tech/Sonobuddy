@@ -6,6 +6,7 @@ import DayBars from '@/components/admin/DayBars';
 import { FULL_PRICE, salePriceOn } from '@/lib/sale';
 import { net, STORE_CUT } from '@/lib/storeCut';
 import MonthlyRevenueChart, { type MonthPoint } from '@/components/admin/MonthlyRevenueChart';
+import TopCountries, { mergeCountries, type CountryRow } from '@/components/admin/TopCountries';
 
 
 /**
@@ -25,6 +26,7 @@ interface SurfaceInsights {
   months: MonthTotals[];
   purchasesByDay?: { day: string; full: number; sale: number }[];
   sessionsByDay?: { day: string; sessions: number; views: number }[];
+  countries?: CountryRow[];
 }
 
 const SURFACES = [
@@ -200,6 +202,9 @@ export default function ReferenceAll({ token, api, onPick }: { token: string; ap
           </div>
         </Box>
       </div>
+      <Box title="Top countries" sub="iPhone, Android and website together">
+        <TopCountries rows={mergeCountries(list.map((s) => s.ins.countries))} />
+      </Box>
     </div>
   );
 }

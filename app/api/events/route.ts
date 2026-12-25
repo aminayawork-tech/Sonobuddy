@@ -53,6 +53,10 @@ function hourKey(ts: number): string {
 
 const TRAIL_MAX = 40;
 
+// Named events also counted per country: enough to see paywall views and
+// purchases by country, without multiplying every counter by country.
+const COUNTRY_EVENTS = new Set(['paywall:shown', 'paywall:completed:purchase', 'paywall:completed:purchaseDiscount']);
+
 // Keys this warm instance has already given a TTL, so a busy key isn't sent
 // EXPIRE again while the same server instance keeps handling taps.
 const ttlDone = new Set<string>();
@@ -138,6 +142,11 @@ export async function POST(req: NextRequest) {
     // more and buy nothing.
     const cmds: string[][] = [];
     const days = new Set<string>();
+    // Country of the request, from Vercel's edge (a 2-letter code). Only the
+    // country is kept, never the IP or city, to see where users are for
+    // country pricing. Empty when Vercel doesn't send it (local dev).
+    const rawCountry = req.headers.get('x-vercel-ip-country') ?? '';
+    const country = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : '';
 
     for (const e of events) {
       const surface = clean(e.surface, 12);
@@ -184,6 +193,9 @@ export async function POST(req: NextRequest) {
       if (e.type === 'event' && label) {
         // Named milestones (paywall funnel steps and similar).
         cmds.push(['HINCRBY', `named:${day}:${surface}`, label, '1']);
+        if (country && COUNTRY_EVENTS.has(label)) {
+          cmds.push(['HINCRBY', `ctrynamed:${day}:${surface}`, `${country}|${label}`, '1']);
+        }
         continue;
       }
 
@@ -212,6 +224,7 @@ export async function POST(req: NextRequest) {
         }
         if (session) {
           cmds.push(['SADD', `sessions:${day}:${surface}`, session]);
+          if (country) cmds.push(['SADD', `ctrysess:${day}:${surface}`, `${country}|${session}`]);
           // The ordered path through the app for this session. Trimmed so a
           // long session can't grow without bound.
           const trailKey = `trail:${day}:${surface}:${session}`;
