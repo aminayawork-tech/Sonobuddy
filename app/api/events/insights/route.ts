@@ -103,6 +103,26 @@ export async function GET(req: NextRequest) {
       webOnly ? redisPipeline(cfg, goalsCmds) : Promise.resolve([] as unknown[]),
       webOnly ? redisPipeline(cfg, landingCmds) : Promise.resolve([] as unknown[]),
     ]);
+    // Countries: unique sessions ("CC|session" members) and paywall events
+    // ("CC|event") per day, recorded from Dec 2026 on.
+    const [ctrySessResults, ctryNamedResults] = await Promise.all([
+      redisPipeline(cfg, allDays.map((d) => ['SMEMBERS', `ctrysess:${d}:${surface}`])),
+      redisPipeline(cfg, allDays.map((d) => ['HGETALL', `ctrynamed:${d}:${surface}`])),
+    ]);
+    const ctry = new Map<string, { sessions: number; paywall: number; purchases: number }>();
+    const row = (c: string) => { const r = ctry.get(c) ?? { sessions: 0, paywall: 0, purchases: 0 }; ctry.set(c, r); return r; };
+    allDays.forEach((_, i) => {
+      const members = Array.isArray(ctrySessResults[i]) ? (ctrySessResults[i] as unknown[]) : [];
+      for (const m of members) row(String(m).split('|')[0]).sessions += 1;
+      for (const p of toPairs(ctryNamedResults[i])) {
+        const [c, ev] = p.name.split('|');
+        if (ev === 'paywall:shown') row(c).paywall += p.count;
+        else row(c).purchases += p.count;
+      }
+    });
+    const countries = Array.from(ctry, ([country, r]) => ({ country, ...r }))
+      .sort((a, b) => b.sessions - a.sessions || b.paywall - a.paywall);
+
     // Searches that found nothing, all time (term, and "page|term" for the
     // search box it was typed in, recorded from Dec 2026 on).
     const [missResults, missWhereResults] = await Promise.all([
@@ -252,6 +272,7 @@ export async function GET(req: NextRequest) {
         months,
         monthOverMonth,
         traffic,
+        countries,
         searchMisses: topN(allMisses, 60),
         searchMissWhere: topN(allMissWhere, 60),
       },
