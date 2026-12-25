@@ -11,6 +11,12 @@ import PaywallModal from '@/components/PaywallModal';
 import { isJobDay } from '@/lib/tips';
 import { getJobLocation } from '@/lib/notify';
 import { fetchJobs, findSavedJob, peekJobs } from '@/lib/jobsCache';
+import { recordEvent } from '@/lib/tap-tracking';
+import { getSpecialties } from '@/lib/workspace';
+import {
+  JOB_SPECIALTIES, JOB_TYPES, SPECIALTY_LABEL, TYPE_LABEL, jobSpecialtyFor, tagsFor,
+  type JobSpecialty, type JobType,
+} from '@/lib/jobTags';
 
 const API_BASE = 'https://www.sonobuddy.com';
 
@@ -82,6 +88,56 @@ function formatSalary(min: number | null, max: number | null, estimated: boolean
   return `${prefix}${fmt(lo ?? hi!)}/yr`;
 }
 
+/* ── Filters ──────────────────────────────────────────────────────────────
+   Kept for the browsing session so they survive opening a job and coming
+   back. The first visit starts on the specialty chosen in "My specialty". */
+interface Filters { spec: JobSpecialty | null; type: JobType | null; pay: boolean; fromProfile?: boolean }
+const FILTER_KEY = 'sb_jobs_filters';
+function loadFilters(): Filters {
+  try {
+    const raw = sessionStorage.getItem(FILTER_KEY);
+    if (raw) return JSON.parse(raw) as Filters;
+  } catch { /* storage blocked */ }
+  const spec = jobSpecialtyFor(getSpecialties());
+  return { spec, type: null, pay: false, fromProfile: !!spec };
+}
+function saveFilters(f: Filters) {
+  try { sessionStorage.setItem(FILTER_KEY, JSON.stringify(f)); } catch { /* storage blocked */ }
+}
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={on}
+      className={`shrink-0 px-3 py-1.5 rounded-full text-[12px] font-semibold border transition-colors ${
+        on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 active:bg-slate-50'
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Specialty, job type and credential badges read from the listing. */
+function JobBadges({ job, size = 'sm' }: { job: Job; size?: 'sm' | 'md' }) {
+  const t = tagsFor(job);
+  const cls = size === 'md' ? 'text-[11px] px-2.5 py-1' : 'text-[10px] px-2 py-0.5';
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {t.specialties.map((x) => (
+        <span key={x} className={`${cls} rounded-full font-bold bg-sky-50 text-sky-700`}>{SPECIALTY_LABEL[x]}</span>
+      ))}
+      {t.types.map((x) => (
+        <span key={x} className={`${cls} rounded-full font-semibold bg-slate-100 text-slate-600`}>{TYPE_LABEL[x]}</span>
+      ))}
+      {t.credentials.map((c) => (
+        <span key={c} title={`${c} is mentioned in this listing`} className={`${cls} rounded-full font-bold border border-violet-200 text-violet-700 bg-white`}>{c}</span>
+      ))}
+    </div>
+  );
+}
+
 /* ── Route shell — reads ?id= to decide list vs detail ────────────────────── */
 function JobsRouter() {
   const searchParams = useSearchParams();
@@ -123,6 +179,9 @@ function JobList() {
   const [locationJobs, setLocationJobs] = useState<{ q: string; jobs: Job[] } | null>(null);
   const router = useRouter();
   const { isPremium } = usePremium();
+  const [filters, setFilters] = useState<Filters>({ spec: null, type: null, pay: false });
+  useEffect(() => { setFilters(loadFilters()); }, []);
+  const update = (f: Filters, event: string) => { setFilters(f); saveFilters(f); recordEvent(`jobs:filter:${event}`); };
 
   // Which job is free today — only meaningful on a job day, since that's the
   // only day the home screen actually features one. Kept out of the static
@@ -210,6 +269,15 @@ function JobList() {
         }
         return Array.from(byId.values()).sort((a, b) => (a.created < b.created ? 1 : -1));
       })();
+  const anyFilter = !!(filters.spec || filters.type || filters.pay);
+  const filteredJobs = visibleJobs && anyFilter
+    ? visibleJobs.filter((j) => {
+        const t = tagsFor(j);
+        return (!filters.spec || t.specialties.includes(filters.spec))
+          && (!filters.type || t.types.includes(filters.type))
+          && (!filters.pay || t.hasPay);
+      })
+    : visibleJobs;
 
   return (
     <div className="min-h-screen bg-white pb-nav">
@@ -244,6 +312,31 @@ function JobList() {
           )}
           </form>
         </div>
+
+        <div className="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Specialty">
+          <Chip on={!filters.spec} onClick={() => update({ ...filters, spec: null, fromProfile: false }, 'spec:all')}>All</Chip>
+          {JOB_SPECIALTIES.map((x) => (
+            <Chip key={x.id} on={filters.spec === x.id}
+              onClick={() => update({ ...filters, spec: filters.spec === x.id ? null : x.id, fromProfile: false }, `spec:${x.id}`)}>
+              {x.label}
+            </Chip>
+          ))}
+        </div>
+        <div className="mt-2 -mx-5 px-5 flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Job type">
+          {JOB_TYPES.map((x) => (
+            <Chip key={x.id} on={filters.type === x.id}
+              onClick={() => update({ ...filters, type: filters.type === x.id ? null : x.id }, `type:${x.id}`)}>
+              {x.label}
+            </Chip>
+          ))}
+          <Chip on={filters.pay} onClick={() => update({ ...filters, pay: !filters.pay }, 'pay')}>Shows pay</Chip>
+        </div>
+        {filters.fromProfile && filters.spec && (
+          <p className="text-[11px] text-slate-400 mt-2">
+            Showing {SPECIALTY_LABEL[filters.spec]} jobs from My specialty ·{' '}
+            <button onClick={() => update({ ...filters, spec: null, fromProfile: false }, 'spec:all')} className="text-sky-500 font-semibold">Show all</button>
+          </p>
+        )}
       </div>
 
       <div className="px-4 pt-4 space-y-3">
@@ -279,13 +372,20 @@ function JobList() {
           </p>
         )}
 
+        {!error && jobs && !searching && !!visibleJobs?.length && filteredJobs?.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-slate-400 text-sm mb-3">No openings match these filters{trimmedQuery ? ` near "${query.trim()}"` : ''}.</p>
+            <button onClick={() => update({ spec: null, type: null, pay: false }, 'clear')} className="text-sky-500 text-sm font-semibold">Clear filters</button>
+          </div>
+        )}
+
         {!error && jobs && jobs.length > 0 && !searching && visibleJobs?.length === 0 && (
           <p className="text-slate-400 text-sm text-center py-12">
             No openings match &quot;{query.trim()}&quot; — try a different word.
           </p>
         )}
 
-        {visibleJobs?.map((job) => {
+        {filteredJobs?.map((job) => {
           const salary = formatSalary(job.salaryMin, job.salaryMax, job.salaryEstimated);
           const isFreeToday = job.id === freeJobId;
           const unlocked = isPremium || isFreeToday;
@@ -338,6 +438,7 @@ function JobList() {
                 <p className="text-[13px] text-slate-500 leading-relaxed line-clamp-2">
                   {job.description}
                 </p>
+                <div className="mt-2"><JobBadges job={job} /></div>
               </div>
               {unlocked ? (
                 <ChevronRight size={16} className="text-slate-300 shrink-0 mt-1" />
@@ -348,7 +449,7 @@ function JobList() {
           );
         })}
 
-        {visibleJobs && visibleJobs.length > 0 && (
+        {filteredJobs && filteredJobs.length > 0 && (
           <p className="text-slate-300 text-[11px] text-center pt-2 pb-4">
             Tap a listing to see full details
           </p>
@@ -467,6 +568,8 @@ function JobDetail({ id }: { id: string }) {
             {job.company}
           </p>
 
+          <div className="mb-3"><JobBadges job={job} size="md" /></div>
+
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-5 pb-5 border-b border-slate-100">
             {job.location && (
               <span className="inline-flex items-center gap-1.5 text-[13px] text-slate-500">
@@ -486,7 +589,10 @@ function JobDetail({ id }: { id: string }) {
                 {job.description || 'No further details provided for this listing.'}
               </p>
               <button
-                onClick={() => window.open(job.redirectUrl, '_blank', 'noopener,noreferrer')}
+                onClick={() => {
+                  recordEvent(job.direct ? 'jobs:apply:direct' : 'jobs:apply');
+                  window.open(job.redirectUrl, '_blank', 'noopener,noreferrer');
+                }}
                 className="w-full bg-[#0EA5E9] hover:bg-sky-400 active:scale-[0.98] text-white font-bold py-4 rounded-2xl text-base transition-all shadow-lg shadow-sky-200/60"
               >
                 Apply Now
