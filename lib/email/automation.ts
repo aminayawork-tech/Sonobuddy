@@ -112,6 +112,8 @@ const AUTO = (app: EmailApp) => keyOf(app, 'auto');
 const STATS = (app: EmailApp) => keyOf(app, 'auto:sent');
 const PRO_SEEN = (app: EmailApp) => keyOf(app, 'auto:proseen');
 const PRO_SEEDED = (app: EmailApp) => keyOf(app, 'auto:proseeded');
+/** user id → when the daily run first saw them as Pro (for the feedback email). */
+const PRO_SINCE = (app: EmailApp) => keyOf(app, 'auto:prosince');
 /** One automatic email per person every few days, so nobody gets several in a row. */
 const COOLDOWN_DAYS = 3;
 
@@ -152,7 +154,7 @@ const dayOf = (iso: string | null) => (iso ? iso.slice(0, 10) : 'never');
  * Who each automatic email is due for today, as [person, once-only key].
  * The key makes each email go to a person once (or once per inactive stretch / exam date).
  */
-function due(id: AutomationId, m: Member, cfg: AutomationConfig, now: number, today: string, proSeen: Set<string> | null): string | null {
+function due(id: AutomationId, m: Member, cfg: AutomationConfig, now: number, today: string, proSeen: Set<string> | null, proSince: Map<string, number>): string | null {
   const signed = Date.parse(m.signed_up);
   const last = Date.parse(m.last_active ?? m.signed_up);
   const idle = (now - last) / DAY;
@@ -170,6 +172,13 @@ function due(id: AutomationId, m: Member, cfg: AutomationConfig, now: number, to
       return idle >= 7 && idle < 30 ? `${m.user_id}:${dayOf(m.last_active)}` : null;
     case 'nudge3':
       return !m.pro && now - signed >= 3 * DAY && idle >= 3 && idle < 7 ? `${m.user_id}:${dayOf(m.last_active)}` : null;
+    case 'feedback': {
+      // A week into Pro (7 to 45 days, so a missed morning still catches them), and still using the app.
+      const since = proSince.get(m.user_id);
+      if (!m.pro || !since) return null;
+      const days = (now - since) / DAY;
+      return days >= 7 && days <= 45 && idle <= 14 ? m.user_id : null;
+    }
     case 'firstscan':
       // SonoBuddy AI: signed up 2 to 14 days ago, free, and hasn't studied an image yet.
       return !m.pro && m.scans === 0 && now - signed >= 2 * DAY && now - signed <= 14 * DAY ? m.user_id : null;
@@ -211,6 +220,20 @@ export async function runAutomations(redis: Cfg, opts: { dryRun?: boolean; membe
     }
   }
 
+  // When each person became Pro, as first seen by this daily check. Everyone
+  // already Pro the first time counts from that day.
+  const proSince = new Map<string, number>();
+  if (configs.feedback?.enabled) {
+    const flat = ((await redisCommand(redis, ['HGETALL', PRO_SINCE(app)])) as string[] | null) ?? [];
+    for (let i = 0; i < flat.length; i += 2) proSince.set(flat[i], Date.parse(flat[i + 1]));
+    const fresh = members.filter((m) => m.pro && !proSince.has(m.user_id));
+    if (fresh.length && !opts.dryRun) {
+      const iso = new Date(now).toISOString();
+      await redisCommand(redis, ['HSET', PRO_SINCE(app), ...fresh.flatMap((m) => [m.user_id, iso])]);
+      fresh.forEach((m) => proSince.set(m.user_id, now));
+    }
+  }
+
   const off = await suppressed(redis, members.map((m) => m.email), app);
   const eligible = members.filter((m) => !off.has(m.email.trim().toLowerCase()));
 
@@ -221,7 +244,7 @@ export async function runAutomations(redis: Cfg, opts: { dryRun?: boolean; membe
   for (const a of active) {
     for (const m of eligible) {
       if (taken.has(m.user_id)) continue;
-      const key = due(a.id, m, configs[a.id], now, today, proSeen);
+      const key = due(a.id, m, configs[a.id], now, today, proSeen, proSince);
       if (key) candidates.push({ a: a.id, m, key });
     }
     // A person due for a higher-priority email isn't considered for lower ones today.
@@ -235,7 +258,7 @@ export async function runAutomations(redis: Cfg, opts: { dryRun?: boolean; membe
   candidates.forEach((c, i) => {
     if (Number(sentFlags[i]) === 1) return;
     // Thank-yous and welcomes go out regardless of the cooldown; nudges respect it.
-    if (Number(cool[i]) === 1 && (c.a === 'nudge3' || c.a === 'nudge7' || c.a === 'exam' || c.a === 'firstscan')) return;
+    if (Number(cool[i]) === 1 && (c.a === 'nudge3' || c.a === 'nudge7' || c.a === 'exam' || c.a === 'firstscan' || c.a === 'feedback')) return;
     const list = picks.get(c.a) ?? [];
     list.push({ m: c.m, key: c.key });
     picks.set(c.a, list);

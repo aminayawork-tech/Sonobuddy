@@ -72,7 +72,7 @@ The SonoBuddy team`,
   },
 ];
 
-export type AutomationId = 'welcome' | 'nudge3' | 'nudge7' | 'upgraded' | 'exam' | 'firstscan';
+export type AutomationId = 'welcome' | 'nudge3' | 'nudge7' | 'upgraded' | 'exam' | 'firstscan' | 'feedback';
 
 export interface AutomationMeta { id: AutomationId; name: string; when: string; subject: string; body: string }
 
@@ -104,6 +104,23 @@ Make it a habit and the material sticks. Here's today's:
 [[Start your first Quick 10](${OPEN}?to=quick10)]
 
 Questions? Just reply to this email.
+The SonoBuddy team`,
+  },
+  {
+    id: 'feedback', name: 'Pro feedback', when: 'About a week after someone becomes Pro, if they’ve used the app in the last 2 weeks',
+    subject: 'Quick question, {{name}}',
+    body: `Hi {{name}},
+
+You've had SonoBuddy Registry Prep Pro for about a week, and we'd love to hear how it's going.
+
+Two quick questions, if you have a minute:
+
+**1.** What's been most useful so far?
+**2.** What's one thing you wish it did?
+
+Just hit reply. We read every answer, and it shapes what we build next.
+
+Thanks for supporting SonoBuddy,
 The SonoBuddy team`,
   },
   {
@@ -231,6 +248,23 @@ Welcome! Here's how to get the most out of SonoBuddy AI:
 [[Try your first scan](${AI_SCAN})]
 
 SonoBuddy AI is an educational study tool, not medical advice. Questions? Just reply to this email.
+The SonoBuddy team`,
+  },
+  {
+    id: 'feedback', name: 'Pro feedback', when: 'About a week after someone becomes Pro, if they’ve used the app in the last 2 weeks',
+    subject: 'Quick question, {{name}}',
+    body: `Hi {{name}},
+
+You've had SonoBuddy AI Pro for about a week, and we'd love to hear how it's going.
+
+Two quick questions, if you have a minute:
+
+**1.** What's been most useful so far?
+**2.** What's one thing you wish it did?
+
+Just hit reply. We read every answer, and it shapes what we build next.
+
+Thanks for supporting SonoBuddy,
 The SonoBuddy team`,
   },
   {
