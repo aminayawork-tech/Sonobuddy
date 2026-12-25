@@ -13,10 +13,7 @@ import { getJobLocation } from '@/lib/notify';
 import { fetchJobs, findSavedJob, peekJobs } from '@/lib/jobsCache';
 import { recordEvent } from '@/lib/tap-tracking';
 import { getSpecialties } from '@/lib/workspace';
-import {
-  JOB_SPECIALTIES, JOB_TYPES, SPECIALTY_LABEL, TYPE_LABEL, jobSpecialtyFor, tagsFor,
-  type JobSpecialty, type JobType,
-} from '@/lib/jobTags';
+import { JOB_SPECIALTIES, JOB_TYPES, SPECIALTY_LABEL, TYPE_LABEL, jobSpecialtyFor, tagsFor } from '@/lib/jobTags';
 
 const API_BASE = 'https://www.sonobuddy.com';
 
@@ -63,6 +60,9 @@ const STATE_ABBREVIATIONS: Record<string, string> = {
 function matchesLocation(location: string, query: string): boolean {
   const loc = location.toLowerCase();
   if (loc.includes(query)) return true;
+  // "newyork" should still find "New York".
+  const squash = (t: string) => t.replace(/[\s.,-]+/g, '');
+  if (query.length > 3 && squash(loc).includes(squash(query))) return true;
   const expanded = STATE_ABBREVIATIONS[query];
   return expanded ? loc.includes(expanded) : false;
 }
@@ -91,19 +91,27 @@ function formatSalary(min: number | null, max: number | null, estimated: boolean
 /* ── Filters ──────────────────────────────────────────────────────────────
    Kept for the browsing session so they survive opening a job and coming
    back. The first visit starts on the specialty chosen in "My specialty". */
-interface Filters { spec: JobSpecialty | null; type: JobType | null; pay: boolean; fromProfile?: boolean }
-const FILTER_KEY = 'sb_jobs_filters';
+// One choice at a time ("Echo" or "PRN"), so a combination can't leave a
+// near-empty list. A chip only shows when it has at least MIN_JOBS openings
+// in the current results.
+interface Filters { pick: string | null; fromProfile?: boolean }
+const FILTER_KEY = 'sb_jobs_filter';
+const MIN_JOBS = 3;
 function loadFilters(): Filters {
   try {
     const raw = sessionStorage.getItem(FILTER_KEY);
     if (raw) return JSON.parse(raw) as Filters;
   } catch { /* storage blocked */ }
   const spec = jobSpecialtyFor(getSpecialties());
-  return { spec, type: null, pay: false, fromProfile: !!spec };
+  return { pick: spec ? `spec:${spec}` : null, fromProfile: !!spec };
 }
 function saveFilters(f: Filters) {
   try { sessionStorage.setItem(FILTER_KEY, JSON.stringify(f)); } catch { /* storage blocked */ }
 }
+const FILTER_OPTIONS: { id: string; label: string; test: (j: Job) => boolean }[] = [
+  ...JOB_SPECIALTIES.map((x) => ({ id: `spec:${x.id}`, label: x.label, test: (j: Job) => tagsFor(j).specialties.includes(x.id) })),
+  ...JOB_TYPES.map((x) => ({ id: `type:${x.id}`, label: x.label, test: (j: Job) => tagsFor(j).types.includes(x.id) })),
+];
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -179,7 +187,7 @@ function JobList() {
   const [locationJobs, setLocationJobs] = useState<{ q: string; jobs: Job[] } | null>(null);
   const router = useRouter();
   const { isPremium } = usePremium();
-  const [filters, setFilters] = useState<Filters>({ spec: null, type: null, pay: false });
+  const [filters, setFilters] = useState<Filters>({ pick: null });
   useEffect(() => { setFilters(loadFilters()); }, []);
   const update = (f: Filters, event: string) => { setFilters(f); saveFilters(f); recordEvent(`jobs:filter:${event}`); };
 
@@ -269,15 +277,13 @@ function JobList() {
         }
         return Array.from(byId.values()).sort((a, b) => (a.created < b.created ? 1 : -1));
       })();
-  const anyFilter = !!(filters.spec || filters.type || filters.pay);
-  const filteredJobs = visibleJobs && anyFilter
-    ? visibleJobs.filter((j) => {
-        const t = tagsFor(j);
-        return (!filters.spec || t.specialties.includes(filters.spec))
-          && (!filters.type || t.types.includes(filters.type))
-          && (!filters.pay || t.hasPay);
-      })
-    : visibleJobs;
+  // Chips worth showing for these results (plus the chosen one, so it can be turned off).
+  const counts = new Map(FILTER_OPTIONS.map((o) => [o.id, (visibleJobs ?? []).filter(o.test).length]));
+  // The My specialty default only applies when it has enough openings.
+  const pick = filters.fromProfile && (counts.get(filters.pick ?? '') ?? 0) < MIN_JOBS ? null : filters.pick;
+  const chips = FILTER_OPTIONS.filter((o) => (counts.get(o.id) ?? 0) >= MIN_JOBS || o.id === pick);
+  const option = FILTER_OPTIONS.find((o) => o.id === pick);
+  const filteredJobs = visibleJobs && option ? visibleJobs.filter(option.test) : visibleJobs;
 
   return (
     <div className="min-h-screen bg-white pb-nav">
@@ -303,6 +309,9 @@ function JobList() {
           />
           {query && (
             <button
+              // type="button": a plain <button> in a form is a submit button,
+              // so the keyboard's Search key "pressed" it and cleared the search.
+              type="button"
               onClick={() => setQuery('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 active:text-slate-500"
               aria-label="Clear search"
@@ -313,28 +322,21 @@ function JobList() {
           </form>
         </div>
 
-        <div className="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Specialty">
-          <Chip on={!filters.spec} onClick={() => update({ ...filters, spec: null, fromProfile: false }, 'spec:all')}>All</Chip>
-          {JOB_SPECIALTIES.map((x) => (
-            <Chip key={x.id} on={filters.spec === x.id}
-              onClick={() => update({ ...filters, spec: filters.spec === x.id ? null : x.id, fromProfile: false }, `spec:${x.id}`)}>
-              {x.label}
-            </Chip>
-          ))}
-        </div>
-        <div className="mt-2 -mx-5 px-5 flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Job type">
-          {JOB_TYPES.map((x) => (
-            <Chip key={x.id} on={filters.type === x.id}
-              onClick={() => update({ ...filters, type: filters.type === x.id ? null : x.id }, `type:${x.id}`)}>
-              {x.label}
-            </Chip>
-          ))}
-          <Chip on={filters.pay} onClick={() => update({ ...filters, pay: !filters.pay }, 'pay')}>Shows pay</Chip>
-        </div>
-        {filters.fromProfile && filters.spec && (
+        {jobs && chips.length > 0 && (
+          <div className="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Filter jobs">
+            <Chip on={!pick} onClick={() => update({ pick: null }, 'all')}>All</Chip>
+            {chips.map((o) => (
+              <Chip key={o.id} on={pick === o.id}
+                onClick={() => update({ pick: pick === o.id ? null : o.id }, o.id)}>
+                {o.label}
+              </Chip>
+            ))}
+          </div>
+        )}
+        {filters.fromProfile && option && (
           <p className="text-[11px] text-slate-400 mt-2">
-            Showing {SPECIALTY_LABEL[filters.spec]} jobs from My specialty ·{' '}
-            <button onClick={() => update({ ...filters, spec: null, fromProfile: false }, 'spec:all')} className="text-sky-500 font-semibold">Show all</button>
+            Showing {option.label} jobs from My specialty ·{' '}
+            <button onClick={() => update({ pick: null }, 'all')} className="text-sky-500 font-semibold">Show all</button>
           </p>
         )}
       </div>
@@ -374,8 +376,8 @@ function JobList() {
 
         {!error && jobs && !searching && !!visibleJobs?.length && filteredJobs?.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-slate-400 text-sm mb-3">No openings match these filters{trimmedQuery ? ` near "${query.trim()}"` : ''}.</p>
-            <button onClick={() => update({ spec: null, type: null, pay: false }, 'clear')} className="text-sky-500 text-sm font-semibold">Clear filters</button>
+            <p className="text-slate-400 text-sm mb-3">No {option?.label ?? ''} openings{trimmedQuery ? ` near "${query.trim()}"` : ''}.</p>
+            <button onClick={() => update({ pick: null }, 'clear')} className="text-sky-500 text-sm font-semibold">Show all jobs</button>
           </div>
         )}
 
