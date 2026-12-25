@@ -163,7 +163,6 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
           <p className="text-[11px] font-bold text-[#0EA5E9] uppercase tracking-widest mb-2">Indications</p>
           <p className="text-[15px] text-[#f1f5f9] leading-relaxed">{protocol.indication}</p>
         </div>
-        <SourceList kind="protocol" id={protocol.id} category={protocol.category} name={protocol.name} />
       </div>
 
       {locked ? (
@@ -379,6 +378,11 @@ export default function ProtocolDetailClient({ id }: { id: string }) {
       </div>
       </>
       )}
+
+      {/* Sources at the bottom, so the tabs sit right under the header. */}
+      <div className="px-4 pb-6">
+        <SourceList kind="protocol" id={protocol.id} category={protocol.category} name={protocol.name} />
+      </div>
     </div>
   );
 }
