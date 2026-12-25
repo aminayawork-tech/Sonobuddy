@@ -5,6 +5,7 @@ import { guessNormalPosts, GUESS_REPLACES } from './guessNormal';
 import { explainerPosts } from './explainers';
 import { problemSolutionPosts, problemSolutionYouTubePosts, PREP_PRICE_REPLACES } from './problemSolution';
 import { blogVideoPosts, blogVideoPosts2 } from './blogVideos';
+import { aiDemoPosts } from './aiDemo';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -34,4 +35,5 @@ export const PACKS: Pack[] = [
   },
   { id: 'pack-blog-videos', posts: blogVideoPosts },
   { id: 'pack-blog-videos-2', posts: blogVideoPosts2 },
+  { id: 'pack-ai-demo', posts: aiDemoPosts },
 ];
