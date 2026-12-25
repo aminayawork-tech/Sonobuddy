@@ -36,4 +36,8 @@ export const PACKS: Pack[] = [
   { id: 'pack-blog-videos', posts: blogVideoPosts },
   { id: 'pack-blog-videos-2', posts: blogVideoPosts2 },
   { id: 'pack-ai-demo', posts: aiDemoPosts },
+  // Loads the AI demo again for a planner that marked pack-ai-demo as loaded
+  // without the post. Adds nothing if it's already there (posts are added
+  // with HSETNX, keyed by id).
+  { id: 'pack-ai-demo-2', posts: aiDemoPosts },
 ];
