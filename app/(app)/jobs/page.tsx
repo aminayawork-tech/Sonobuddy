@@ -63,6 +63,9 @@ const STATE_ABBREVIATIONS: Record<string, string> = {
 function matchesLocation(location: string, query: string): boolean {
   const loc = location.toLowerCase();
   if (loc.includes(query)) return true;
+  // "newyork" should still find "New York".
+  const squash = (t: string) => t.replace(/[\s.,-]+/g, '');
+  if (query.length > 3 && squash(loc).includes(squash(query))) return true;
   const expanded = STATE_ABBREVIATIONS[query];
   return expanded ? loc.includes(expanded) : false;
 }
@@ -303,6 +306,9 @@ function JobList() {
           />
           {query && (
             <button
+              // type="button": a plain <button> in a form is a submit button,
+              // so the keyboard's Search key "pressed" it and cleared the search.
+              type="button"
               onClick={() => setQuery('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 active:text-slate-500"
               aria-label="Clear search"
