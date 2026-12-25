@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpRight, Loader2 } from 'lucide-react';
 import { net, STORE_CUT } from '@/lib/storeCut';
 import MonthlyRevenueChart from '@/components/admin/MonthlyRevenueChart';
+import TopCountries, { type CountryRow } from '@/components/admin/TopCountries';
 
 export type SuiteAppId = 'prep' | 'ai';
 
@@ -39,12 +40,22 @@ interface Day {
   activity: { what: string; count: number }[]; journeys: string[][];
 }
 
+function SuiteCountries({ rows }: { rows: CountryRow[] | null | undefined }) {
+  if (rows === undefined) return <p className="text-sm text-slate-500">Loading…</p>;
+  if (rows === null) {
+    return <p className="text-sm text-slate-500">Turns on once the country SQL has been run in this app&apos;s Supabase (SQL Editor).</p>;
+  }
+  return <TopCountries rows={rows} />;
+}
+
 export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token: string }) {
   const meta = APP[app];
   const [platform, setPlatform] = useState<(typeof PLATFORMS)[number][0]>('all');
   const [ov, setOv] = useState<Overview | null>(null);
   // undefined = loading, null = this app doesn't record purchases
   const [rev, setRev] = useState<Revenue | null | undefined>(undefined);
+  // undefined = loading, null = the app's country SQL hasn't been run yet
+  const [countries, setCountries] = useState<CountryRow[] | null | undefined>(undefined);
   const [days, setDays] = useState<string[]>([]);
   const [day, setDay] = useState<string>('');
   const [dd, setDd] = useState<Day | null>(null);
@@ -65,6 +76,8 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
     let live = true;
     setLoading(true); setError(null); setConnected(true); setOv(null); setDd(null); setRev(undefined);
     get('kind=revenue').then((r) => live && r && setRev(r.revenue)).catch(() => live && setRev(null));
+    setCountries(undefined);
+    get('kind=countries').then((r) => live && r && setCountries(r.countries)).catch(() => live && setCountries(null));
     Promise.all([get('kind=overview'), get('kind=days')])
       .then(([o, d]) => {
         if (!live) return;
@@ -171,6 +184,10 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
               {ov.sources.length ? <Rows rows={ov.sources.map((r) => [r.source, r.sessions])} /> : <p className="text-sm text-slate-500">No referrers recorded.</p>}
             </Card>
           </div>
+
+          <Card title="Top countries" sub={platform === 'all' ? 'All platforms' : undefined}>
+            <SuiteCountries rows={countries} />
+          </Card>
 
           <Card title="Day" sub={ov.first_day ? `Data since ${ov.first_day}` : undefined}>
             {days.length === 0 ? <p className="text-sm text-slate-500">No days with data yet.</p> : (

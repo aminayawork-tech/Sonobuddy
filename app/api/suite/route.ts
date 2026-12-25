@@ -17,6 +17,7 @@ interface Overview {
   paywall_triggers: { trigger: string | null; views: number }[];
   sources: { source: string; sessions: number }[];
 }
+interface CountryRow { country: string; sessions: number; paywall: number; purchases: number }
 interface Day {
   sessions: number; views: number; taps: number; paywall: Num;
   activity: { what: string | null; count: number }[];
@@ -73,6 +74,21 @@ export async function GET(req: NextRequest) {
       const rows = await purchaseRows(app, g.cfg);
       if (!rows) return NextResponse.json({ connected: true, revenue: null }, { headers: noStore });
       return NextResponse.json({ connected: true, revenue: summarizeRevenue(rows.filter((r) => (platforms as string[]).includes(r.platform)).map((r) => withListPrice(app, r))) }, { headers: noStore });
+    }
+    if (kind === 'countries') {
+      // Needs the app's analytics_countries SQL; null until it has been run.
+      try {
+        const lists = await Promise.all(platforms.map((p) => rpc<CountryRow[]>(app, g.cfg, 'analytics_countries', { p_platform: p, p_env: 'prod' })));
+        const m = new Map<string, CountryRow>();
+        for (const r of lists.flat()) {
+          const t = m.get(r.country) ?? { country: r.country, sessions: 0, paywall: 0, purchases: 0 };
+          t.sessions += Number(r.sessions) || 0; t.paywall += Number(r.paywall) || 0; t.purchases += Number(r.purchases) || 0;
+          m.set(r.country, t);
+        }
+        return NextResponse.json({ connected: true, countries: Array.from(m.values()).sort((a, b) => b.sessions - a.sessions) }, { headers: noStore });
+      } catch {
+        return NextResponse.json({ connected: true, countries: null }, { headers: noStore });
+      }
     }
     const os = await Promise.all(platforms.map((p) => rpc<Overview>(app, g.cfg, 'analytics_overview', { p_platform: p, p_env: 'prod' })));
     const firsts = os.map((o) => o.first_day).filter(Boolean).sort() as string[];
