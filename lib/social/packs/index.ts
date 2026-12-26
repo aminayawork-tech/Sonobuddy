@@ -7,6 +7,7 @@ import { problemSolutionPosts, problemSolutionYouTubePosts, PREP_PRICE_REPLACES 
 import { blogVideoPosts, blogVideoPosts2 } from './blogVideos';
 import { aiDemoPosts } from './aiDemo';
 import { storyVideoPosts } from './storyVideos';
+import { threeAppsPosts } from './threeApps';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -42,4 +43,5 @@ export const PACKS: Pack[] = [
   // with HSETNX, keyed by id).
   { id: 'pack-ai-demo-2', posts: aiDemoPosts },
   { id: 'pack-story-videos', posts: storyVideoPosts },
+  { id: 'pack-three-apps', posts: threeAppsPosts },
 ];
