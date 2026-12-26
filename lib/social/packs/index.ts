@@ -6,6 +6,7 @@ import { explainerPosts } from './explainers';
 import { problemSolutionPosts, problemSolutionYouTubePosts, PREP_PRICE_REPLACES } from './problemSolution';
 import { blogVideoPosts, blogVideoPosts2 } from './blogVideos';
 import { aiDemoPosts } from './aiDemo';
+import { storyVideoPosts } from './storyVideos';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -40,4 +41,5 @@ export const PACKS: Pack[] = [
   // without the post. Adds nothing if it's already there (posts are added
   // with HSETNX, keyed by id).
   { id: 'pack-ai-demo-2', posts: aiDemoPosts },
+  { id: 'pack-story-videos', posts: storyVideoPosts },
 ];
