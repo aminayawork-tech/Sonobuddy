@@ -110,8 +110,10 @@ jobs:
             # main can move while this job builds (another merge lands); a
             # plain push is then rejected and the bundle silently never
             # ships. Rebase onto the latest main and retry instead.
+            # --autostash: the build regenerates tracked files outside the
+            # bundle, and git refuses to rebase over uncommitted changes.
             for attempt in 1 2 3; do
-              git pull --rebase origin main && git push origin main && exit 0
+              git pull --rebase --autostash origin main && git push origin main && exit 0
               sleep 5
             done
             exit 1
