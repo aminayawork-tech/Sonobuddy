@@ -1,1 +1,4 @@
-s=open('course.js').read();m='/*KNOB*/';a,_,b=s.split(m);open('course.js','w').write(a+m+open('knob.js').read()+m+b)
+s=open('course.js').read()
+for m,f in (('/*KNOB*/','knob.js'),('/*RVT1*/','rvt1.js')):
+    a,_,b=s.split(m);s=a+m+open(f).read()+m+b
+open('course.js','w').write(s)

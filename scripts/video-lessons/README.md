@@ -11,3 +11,7 @@ These make the explainer videos in the Knobology course (and the Registry Prep s
 Lesson ids: `why` is Gain vs TGC, `color` is Color Doppler, `tardus` is the Registry Prep sample.
 
 `eng-bundle.js` and `sim-bundle.js` are built from the app's own image simulator, so the pictures match the trainer. Rebuild them if the simulator changes.
+
+## Registry Prep: RVT Module 1
+
+Scenes are in `rvt1.js` (inserted into `course.js` by `ins.py`). Lessons: `canat`, `cprot`, `csten`, `cplaq`, `steal`, `tcd`. Scripts and sources: `docs/video-scripts-rvt.md`.
