@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { rng } from './sim';
 import { LessonShell, useLessonRunner, type LessonStep } from './LessonShell';
 
-type Probe = 'curvi' | 'linear' | 'phased' | 'endo';
+export type Probe = 'curvi' | 'linear' | 'phased' | 'endo';
 type Preset = 'abdomen' | 'smallparts' | 'vascular' | 'cardiac' | 'obgyn' | 'msk';
 type Picks = Record<string, { probe?: Probe; preset?: Preset }>;
 
@@ -64,7 +64,7 @@ const STEPS: LessonStep<Picks>[] = SCENARIOS.map((sc) => ({
 }));
 
 /** Sketch of the image shape each probe makes. */
-function ProbePreview({ probe }: { probe?: Probe }) {
+export function ProbePreview({ probe }: { probe?: Probe }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     const c = ref.current;

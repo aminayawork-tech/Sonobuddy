@@ -2,7 +2,8 @@
 
 import { useCallback, useState } from 'react';
 import { Minus, Plus, Snowflake } from 'lucide-react';
-import { GB, PV, fromPolar, hash, optimizedBMode, pvDist, velColor, type BMode, type Geometry, type Rgb } from './sim';
+import { GB, PV, optimizedBMode, type BMode, type Geometry, type Rgb } from './sim';
+import { BOX_A, BOX_R, NOISE, drawColorBox, flowColor } from './colorFlow';
 import { Choices, KeyButton, LessonShell, Panel, UsCanvas, useLessonRunner, type LessonStep, type TapPoint } from './LessonShell';
 
 interface S {
@@ -13,11 +14,6 @@ interface S {
   cgain: number;   // colour gain
   answer: 'toward' | 'away' | null;
 }
-
-const BOX_R = 1.4;   // half-height of the colour box along the beam (cm)
-const BOX_A = 0.3;   // half-width across the sector (−1…1 units)
-const VPEAK = 22;    // portal vein centre-stream velocity toward the probe (cm/s)
-const NOISE = 2.3;   // colour gain above which noise appears in tissue
 
 const fresh = (): S => ({ b: optimizedBMode(13, PV.r), colorOn: false, box: { r: GB.r, a: GB.a }, scale: 8, cgain: 0.7, answer: null });
 const boxOnVessel = (s: S) => Math.abs(s.box.r - PV.r) <= BOX_R - 0.55 && Math.abs(s.box.a - PV.a) <= BOX_A - 0.12;
@@ -75,48 +71,12 @@ export default function DopplerLesson({ onBack }: { onBack: () => void }) {
   // Changing a control unfreezes, as on a real machine.
   const set = (patch: Partial<S>) => setS((c) => ({ ...c, ...patch, b: { ...c.b, frozen: false } }));
 
-  const color = useCallback((r: number, a: number, t: number): Rgb | null => {
-    if (!s.colorOn || Math.abs(r - s.box.r) > BOX_R || Math.abs(a - s.box.a) > BOX_A) return null;
-    const d = pvDist(r, a);
-    const ci = Math.floor(r * 30), cj = Math.floor(a * 260);
-    if (d < 1) {
-      const prof = 1 - d * d;                                  // laminar: fastest in the middle
-      if (s.cgain * (0.3 + 0.7 * prof) < 0.5) return null;     // too little gain to detect the slow edges
-      let v = VPEAK * prof * (1 + 0.08 * Math.sin(t * 0.6));
-      if (v < s.scale * 0.08) return null;                     // wall filter removes the slowest flow
-      v = ((v + s.scale) % (2 * s.scale)) - s.scale;           // aliasing: wraps past the scale
-      return velColor(v / s.scale);
-    }
-    if (hash(ci, cj, t) * s.cgain > NOISE) return velColor(hash(cj, ci, t + 7) * 2 - 1); // colour noise
-    return null;
-  }, [s.colorOn, s.box, s.scale, s.cgain]);
+  const color = useCallback((r: number, a: number, t: number): Rgb | null => (
+    s.colorOn ? flowColor(s.box, s.scale, s.cgain, r, a, t) : null
+  ), [s.colorOn, s.box, s.scale, s.cgain]);
 
   const overlay = useCallback((ctx: CanvasRenderingContext2D, g: Geometry) => {
-    if (!s.colorOn) return;
-    // Colour box: follows the sector's shape (two arcs, two radial sides).
-    const pts: { px: number; py: number }[] = [];
-    const r0 = s.box.r - BOX_R, r1 = s.box.r + BOX_R, a0 = s.box.a - BOX_A, a1 = s.box.a + BOX_A;
-    for (let k = 0; k <= 16; k++) { const w = fromPolar(r0, a0 + ((a1 - a0) * k) / 16); pts.push(g.toPx(w.x, w.y)); }
-    for (let k = 0; k <= 16; k++) { const w = fromPolar(r1, a1 - ((a1 - a0) * k) / 16); pts.push(g.toPx(w.x, w.y)); }
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    pts.forEach((p, k) => (k ? ctx.lineTo(p.px, p.py) : ctx.moveTo(p.px, p.py)));
-    ctx.closePath(); ctx.stroke();
-
-    // Colour bar with scale labels.
-    const x = 8, y0 = 34, h = 96;
-    for (let k = 0; k < h; k++) {
-      const [R, G, B] = velColor(1 - (2 * k) / (h - 1));
-      ctx.fillStyle = `rgb(${R},${G},${B})`;
-      ctx.fillRect(x, y0 + k, 9, 1);
-    }
-    ctx.fillStyle = 'rgba(0,0,0,0.9)'; ctx.fillRect(x, y0 + h / 2, 9, 1);
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.font = '10px system-ui, sans-serif';
-    ctx.fillText(`+${s.scale}`, x + 13, y0 + 8);
-    ctx.fillText(`−${s.scale}`, x + 13, y0 + h);
-    ctx.fillText('cm/s', x + 13, y0 + h / 2 + 4);
+    if (s.colorOn) drawColorBox(ctx, g, s.box, s.scale);
   }, [s.colorOn, s.box, s.scale]);
 
   const onTap = (p: TapPoint) => {
