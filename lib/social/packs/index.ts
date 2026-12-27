@@ -8,6 +8,7 @@ import { blogVideoPosts, blogVideoPosts2 } from './blogVideos';
 import { aiDemoPosts } from './aiDemo';
 import { storyVideoPosts } from './storyVideos';
 import { threeAppsPosts } from './threeApps';
+import { janNotePosts } from './janNotes';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -44,4 +45,5 @@ export const PACKS: Pack[] = [
   { id: 'pack-ai-demo-2', posts: aiDemoPosts },
   { id: 'pack-story-videos', posts: storyVideoPosts },
   { id: 'pack-three-apps', posts: threeAppsPosts },
+  { id: 'pack-notes-jan-2027', posts: janNotePosts },
 ];
