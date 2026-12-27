@@ -194,9 +194,11 @@ export const COURSE: CourseLesson[] = [
   },
   // ── 5 ─────────────────────────────────────────────────────────────────────
   {
-    id: 'color', title: 'Color Doppler', blurb: 'Box, scale, color gain and what the colors mean.', mins: '5 min',
+    id: 'color', title: 'Color Doppler', blurb: 'Box, scale, color gain and what the colors mean.', mins: '6 min',
     practice: ['doppler', 'color2'],
     steps: [
+      { id: 'watch', title: 'Why is there *no color?*', visual: { kind: 'video', file: 'color-doppler' },
+        body: 'Watch this first. It explains why an open vein can show no color, what the scale and angle really do, and what to check before you say there is no flow.' },
       { id: 'bar', title: 'Color means *direction*', visual: { kind: 'sim', label: 'ABD · Portal vein', image: () => ({ b: good(13, PV.r), color: { box: onVein, scale: 30, gain: 2 } }) },
         when: 'Every time you turn color on.',
         why: 'If you assume red means artery, a flipped bar can make normal flow look reversed.',
