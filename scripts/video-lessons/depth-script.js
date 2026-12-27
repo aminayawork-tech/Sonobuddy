@@ -22,5 +22,9 @@ module.exports=[
  {
   "id": "when",
   "text": "So do it in this order. Find your target. Set the depth. Then put the focus at the target, or just below it. And check the focus again each time you move."
+ },
+ {
+  "id": "try",
+  "text": "Now you try it. Tap next, and change the depth until the gallbladder fills the screen."
  }
-]
+];

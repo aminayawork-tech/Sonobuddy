@@ -22,5 +22,9 @@ module.exports=[
  {
   "id": "when",
   "text": "So, haze in fluid? Try harmonics. Hunting for a shadow? Compounding off. Image flat? Lower the dynamic range. Motion smeared? Lower the persistence. And zoom before you freeze, not after."
+ },
+ {
+  "id": "try",
+  "text": "Now you try it. Tap next, and switch each control on and off yourself."
  }
-]
+];

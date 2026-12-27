@@ -18,5 +18,9 @@ module.exports=[
  {
   "id": "when",
   "text": "So before every exam, think depth first, then probe, then the preset that matches. If you can't reach it, go to a lower frequency."
+ },
+ {
+  "id": "try",
+  "text": "Now you try it. Tap next, and see what each probe does best."
  }
-]
+];

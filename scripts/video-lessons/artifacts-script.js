@@ -22,5 +22,9 @@ module.exports=[
  {
   "id": "when",
   "text": "So when something looks odd, change your angle. If it moves or disappears, think artifact. And before you dismiss a shadow or a bright area, ask what caused it."
+ },
+ {
+  "id": "try",
+  "text": "Now you try it. Tap next, and learn to spot each artifact on its own."
  }
-]
+];

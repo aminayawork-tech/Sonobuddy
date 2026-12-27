@@ -22,5 +22,9 @@ module.exports=[
  {
   "id": "when",
   "text": "So check it before every velocity. Gate in the center. Cursor parallel. Sixty or less. Then measure."
+ },
+ {
+  "id": "try",
+  "text": "Now you try it. Tap next, and set the gate, the angle and the scale yourself."
  }
-]
+];

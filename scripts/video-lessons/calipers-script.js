@@ -22,5 +22,9 @@ module.exports=[
  {
   "id": "when",
   "text": "So, every time: zoom in, freeze, find the true plane, then measure the way your lab does. If the calipers are wrong, measure again. Never adjust the number by guessing."
+ },
+ {
+  "id": "try",
+  "text": "Now you try it. Tap next, and see where the calipers go on a duct, an aorta and a kidney."
  }
-]
+];

@@ -116,8 +116,9 @@ function DialControl({ dial, v, onChange }: { dial: Dial; v: number; onChange: (
 /**
  * Narrated explainer. The iPhone app is a bundled copy of the site without
  * /social, so it falls through to the live site; both need a connection.
+ * Nothing downloads until play is tapped (preload="none").
  */
-function Explainer({ file }: { file: string }) {
+function Explainer({ file, onDone }: { file: string; onDone?: () => void }) {
   const [failed, setFailed] = useState(false);
   const path = `/social/course/${file}`;
   if (failed) {
@@ -130,8 +131,8 @@ function Explainer({ file }: { file: string }) {
     );
   }
   return (
-    <video controls playsInline preload="metadata" poster={`/images/course/${file}.jpg`} aria-label="Explainer video with voice and captions"
-      onPlay={() => recordEvent(`course:video:${file}`)} onEnded={() => recordEvent(`course:video-end:${file}`)}
+    <video controls playsInline preload="none" poster={`/images/course/${file}.jpg`} aria-label="Explainer video with voice and captions"
+      onPlay={() => recordEvent(`course:video:${file}`)} onEnded={() => { recordEvent(`course:video-end:${file}`); onDone?.(); }}
       className="mx-auto block w-auto max-w-full max-h-[62vh] aspect-[720/1106] rounded-2xl bg-slate-50">
       <source src={`${path}.mp4`} type="video/mp4" />
       <source src={`https://www.sonobuddy.com${path}.mp4`} type="video/mp4" onError={() => setFailed(true)} />
@@ -139,7 +140,7 @@ function Explainer({ file }: { file: string }) {
   );
 }
 
-function VisualView({ visual }: { visual: Visual }) {
+function VisualView({ visual, onDone }: { visual: Visual; onDone?: () => void }) {
   const dial = 'dial' in visual ? visual.dial : undefined;
   const { v, set } = useDial(dial);
   const [tab, setTab] = useState(0);
@@ -150,7 +151,7 @@ function VisualView({ visual }: { visual: Visual }) {
   const color = useCallback((r: number, a: number, t: number) => flowColor({ r: boxR, a: boxA }, scale, cgain, r, a, t), [boxR, boxA, scale, cgain]);
   const overlay = useCallback((ctx: CanvasRenderingContext2D, g: Geometry) => drawColorBox(ctx, g, { r: boxR, a: boxA }, scale), [boxR, boxA, scale]);
 
-  if (visual.kind === 'video') return <Explainer file={visual.file} />;
+  if (visual.kind === 'video') return <Explainer file={visual.file} onDone={onDone} />;
   if (visual.kind === 'probe') return <ProbePreview probe={visual.probe} />;
   if (visual.kind === 'toggle') {
     const o = visual.options[Math.min(tab, visual.options.length - 1)];
@@ -201,6 +202,8 @@ export default function CoursePlayer({ lesson, number, next, practice, onBack, o
 }) {
   const [i, setI] = useState(0);
   const [answer, setAnswer] = useState<string | null>(null);
+  // The video just finished: Next lights up as "Next: try it", as the video says to tap it
+  const [watched, setWatched] = useState(false);
   const { muted, play, stop, toggle } = useNarration();
   const st = lesson.steps[i];
   const end = i >= lesson.steps.length;
@@ -218,6 +221,7 @@ export default function CoursePlayer({ lesson, number, next, practice, onBack, o
 
   const go = (n: number) => {
     setAnswer(null);
+    setWatched(false);
     if (n >= lesson.steps.length) { stop(); markLearned(lesson.id); recordEvent(`course:done:${lesson.id}`); }
     setI(Math.max(0, n));
   };
@@ -247,7 +251,7 @@ export default function CoursePlayer({ lesson, number, next, practice, onBack, o
 
       {st && visual ? (
         <div key={st.id}>
-          <VisualView key={right ? 'after' : 'before'} visual={visual} />
+          <VisualView key={right ? 'after' : 'before'} visual={visual} onDone={() => setWatched(true)} />
           <div className="mt-5"><Headline text={st.title} /></div>
           <p className="mt-2.5 text-[16px] leading-relaxed text-white/80">{st.body}</p>
           {(st.when || st.why) && (
@@ -298,8 +302,8 @@ export default function CoursePlayer({ lesson, number, next, practice, onBack, o
           <div className="max-w-md mx-auto px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] flex gap-2.5">
             {i > 0 && <button onClick={() => go(i - 1)} className="min-h-[50px] rounded-2xl bg-white/10 px-5 font-bold text-[15px]">Back</button>}
             <button onClick={() => go(i + 1)} disabled={!!st.check && !right}
-              className="flex-1 min-h-[50px] rounded-2xl bg-sky-500 text-slate-950 font-bold text-[16px] disabled:bg-white/10 disabled:text-white/50">
-              {st.check && !right ? 'Pick an answer' : i + 1 >= lesson.steps.length ? 'Finish' : 'Next'}
+              className={`flex-1 min-h-[50px] rounded-2xl bg-sky-500 text-slate-950 font-bold text-[16px] disabled:bg-white/10 disabled:text-white/50 ${watched ? 'ring-4 ring-sky-300/50 motion-safe:animate-pulse' : ''}`}>
+              {st.check && !right ? 'Pick an answer' : i + 1 >= lesson.steps.length ? 'Finish' : watched ? 'Next: try it' : 'Next'}
             </button>
           </div>
         </div>

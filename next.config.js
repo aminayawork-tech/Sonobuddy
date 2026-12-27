@@ -18,6 +18,8 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/.well-known/apple-app-site-association', headers: [{ key: 'Content-Type', value: 'application/json' }] },
+      // Lesson videos stay in the browser for a week, so replays don't download again
+      { source: '/social/course/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
     ];
   },
   images: {
