@@ -1,0 +1,3 @@
+# mix.sh <video in> <bed.wav> <out>: soft music under the voice, dipped while someone is speaking.
+# Holds the last picture for 2 seconds so the final chord can ring out (bed.wav = video length + 2 s).
+ffmpeg -v error -y -i "$1" -i "$2" -filter_complex "[0:v]tpad=stop_mode=clone:stop_duration=2[p];[0:a]apad=pad_dur=2,asplit=2[v][k];[1:a]loudnorm=I=-22.5:TP=-5:LRA=9,aresample=48000[m];[m][k]sidechaincompress=threshold=0.025:ratio=2.6:attack=120:release=900:makeup=1,asplit=2[d][solo];[v][d]amix=inputs=2:duration=shortest:normalize=0,alimiter=limit=0.84:level=false,volume=1.2dB[a]" -map "[p]" -map "[a]" -c:v libx264 -preset fast -crf 20 -threads 2 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart "$3" -map "[solo]" "${3%.mp4}-music.wav"

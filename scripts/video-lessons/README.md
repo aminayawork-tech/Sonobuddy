@@ -16,3 +16,9 @@ Lesson ids: `why` is Gain vs TGC, `color` is Color Doppler, `tardus` is the Regi
 
 Scenes are in `rvt1.js` (inserted into `course.js` by `ins.py`). Lessons: `canat`, `cprot`, `csten`, `cplaq`, `steal`, `tcd`. Scripts and sources: `docs/video-scripts-rvt.md`.
 Study path part 1 (Doppler basics) is in `rvt2.js`: `dop`, `alias`, `broad`, `cpow`, `index`, in that order. Each ends by leading into the next.
+
+Study path part 2 starts in `rvt3.js`: `arch`, `abdo`, `legs` (Arterial Anatomy), in that order.
+
+## Music (marketing videos only)
+
+`music/think.py <seconds> bed.wav` writes an original piano-and-pad track (no samples, nothing to license). `music/mix.sh <video> bed.wav <out>` puts it under the voice, dips it during speech, and holds the last picture for 2 seconds so it can ring out. Make the track 2 seconds longer than the video. App lesson videos stay voice only.
