@@ -115,12 +115,14 @@ function DialControl({ dial, v, onChange }: { dial: Dial; v: number; onChange: (
 
 /**
  * Narrated explainer. The iPhone app is a bundled copy of the site without
- * /social, so it falls through to the live site; both need a connection.
+ * /social, so it plays from the live site; both need a connection.
  * Nothing downloads until play is tapped (preload="none").
  */
 function Explainer({ file, onDone }: { file: string; onDone?: () => void }) {
   const [failed, setFailed] = useState(false);
-  const path = `/social/course/${file}`;
+  // The iPhone app runs from bundled files that leave the videos out, so it
+  // streams straight from the site instead of trying a missing file first.
+  const host = typeof window !== 'undefined' && !window.location.protocol.startsWith('http') ? 'https://www.sonobuddy.com' : '';
   if (failed) {
     return (
       <div className="rounded-2xl bg-white/[0.06] border border-white/10 px-5 py-8 text-center">
@@ -134,8 +136,7 @@ function Explainer({ file, onDone }: { file: string; onDone?: () => void }) {
     <video controls playsInline preload="none" poster={`/images/course/${file}.jpg`} aria-label="Explainer video with voice and captions"
       onPlay={() => recordEvent(`course:video:${file}`)} onEnded={() => { recordEvent(`course:video-end:${file}`); onDone?.(); }}
       className="mx-auto block w-auto max-w-full max-h-[62vh] aspect-[720/1106] rounded-2xl bg-slate-50">
-      <source src={`${path}.mp4`} type="video/mp4" />
-      <source src={`https://www.sonobuddy.com${path}.mp4`} type="video/mp4" onError={() => setFailed(true)} />
+      <source src={`${host}/social/course/${file}.mp4`} type="video/mp4" onError={() => setFailed(true)} />
     </video>
   );
 }
