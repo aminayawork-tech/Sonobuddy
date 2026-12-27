@@ -4,8 +4,7 @@ import { APPS, type AppId } from '../strategy';
 /**
  * Story explainers in the style of "Why ultrasound is so hard to learn", two per
  * app. Each has a vertical cut (TikTok, Reels, Shorts) and a wide YouTube cut.
- * Voice only, except the history video, which has its own original music
- * (scripts/video-lessons/music). Files in public/social/pack-story-videos/.
+ * Voice only: add a trending sound in the app if wanted. Files in public/social/pack-story-videos/.
  */
 const DIR = '/social/pack-story-videos';
 

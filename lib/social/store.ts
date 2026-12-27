@@ -2,6 +2,7 @@ import { redisCommand } from '@/lib/redis';
 import { seedPosts } from './seed';
 import { PACKS } from './packs';
 import { CAPTIONS, CAPTIONS_VERSION } from './captions';
+import { MUSIC_VERSION, withMusic } from './music';
 import type { PlannedPost, PlannerSettings } from './types';
 
 type Cfg = { url: string; token: string };
@@ -13,6 +14,7 @@ const SEEDED = 'social:seeded';
 const SETTINGS = 'social:settings';
 const PACKS_KEY = 'social:packs';
 const CAPTIONS_KEY = 'social:captions-version';
+const MUSIC_KEY = 'social:music-version';
 
 const DEFAULT_SETTINGS: PlannerSettings = { defaultChannels: [], fallbackTime: '19:00' };
 
@@ -42,6 +44,7 @@ export async function listPosts(cfg: Cfg): Promise<PlannedPost[]> {
     }
   }
   await refreshCaptions(cfg);
+  await addMusic(cfg);
   const flat = (await redisCommand(cfg, ['HGETALL', POSTS])) as string[] | null;
   const out: PlannedPost[] = [];
   for (let i = 1; flat && i < flat.length; i += 2) {
@@ -70,6 +73,19 @@ async function refreshCaptions(cfg: Cfg) {
     await redisCommand(cfg, ['HSET', POSTS, id, JSON.stringify({ ...post, caption })]);
   }
   await redisCommand(cfg, ['SET', CAPTIONS_KEY, CAPTIONS_VERSION]);
+}
+
+/** One time per music version: swap voice-only videos for their music version, with its credit. */
+async function addMusic(cfg: Cfg) {
+  if ((await redisCommand(cfg, ['GET', MUSIC_KEY])) === MUSIC_VERSION) return;
+  const now = new Date().toISOString();
+  const flat = (await redisCommand(cfg, ['HGETALL', POSTS])) as string[] | null;
+  for (let i = 1; flat && i < flat.length; i += 2) {
+    let next: PlannedPost | null;
+    try { next = withMusic(JSON.parse(flat[i]), now); } catch { continue; }
+    if (next) await redisCommand(cfg, ['HSET', POSTS, next.id, JSON.stringify(next)]);
+  }
+  await redisCommand(cfg, ['SET', MUSIC_KEY, MUSIC_VERSION]);
 }
 
 export async function getPost(cfg: Cfg, id: string): Promise<PlannedPost | null> {

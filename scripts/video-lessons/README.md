@@ -21,4 +21,6 @@ Study path part 2 starts in `rvt3.js`: `arch`, `abdo`, `legs` (Arterial Anatomy)
 
 ## Music (marketing videos only)
 
-`music/think.py <seconds> bed.wav` writes an original piano-and-pad track (no samples, nothing to license). `music/mix.sh <video> bed.wav <out>` puts it under the voice, dips it during speech, and holds the last picture for 2 seconds so it can ring out. Make the track 2 seconds longer than the video. App lesson videos stay voice only.
+`music/song.sh <original video> <picture source> <song.mp3> <out> [start second] [loudness]` puts a recorded track under the voice, dips it during speech and fades it out. `music/batch.sh "<video>|<song>|<start>"` does a whole video, holding the last picture for 2 seconds. Marketing videos use -26.5 for loudness.
+
+The tracks are from Lee Rosevere's "Music for Podcasts" albums (archive.org), free for commercial use with a credit. Which video uses which track, and the credit line, is in `lib/social/music.ts`. App lesson videos stay voice only.
