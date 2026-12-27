@@ -18,9 +18,27 @@ def gen(p):
     if not os.path.exists(f):
         a,_=k.create(q,voice=vo,speed=sp,is_phonemes=True,trim=False);np.save(f,np.asarray(a,np.float32).ravel())
     a=np.load(f);nz=np.where(abs(a)>.01)[0];return a[max(0,nz[0]-int(.03*sr)):nz[-1]+int(.09*sr)]
+# "Now you try it." is said slowly, in one breath with the sentence after it (the take the owner picked)
+TRY='Now you try it.';GAP=[.54]
+def pair(nxt):
+    q='nˈaʊ, jˈuː tɹˈaɪ ɪt. '+ph(nxt.strip());f='c/'+hashlib.md5(f'{vo}try.85{q}'.encode()).hexdigest()+'.npy'
+    if not os.path.exists(f):
+        a,_=k.create(q,voice=vo,speed=.85,is_phonemes=True,trim=False);np.save(f,np.asarray(a,np.float32).ravel())
+    a=np.load(f);nz=np.where(abs(a)>.01)[0];a=a[max(0,nz[0]-int(.03*sr)):nz[-1]+int(.09*sr)]
+    e=[np.sqrt((a[i:i+480]**2).mean()) for i in range(0,int(2.2*sr),480)];b=(0,0);i=0
+    while i<len(e):
+        j=i
+        while j<len(e) and e[j]<.012:j+=1
+        if j-i>b[1]:b=(i,j-i)
+        i=max(j,i+1)
+    assert .7<b[0]*.02<1.5 and b[1]*.02>.3,b
+    GAP[0]=b[1]*.02-.07;return a[:b[0]*480+int(.05*sr)],a[(b[0]+b[1])*480-int(.02*sr):]
 allp=[p for P in PARTS for p in P];phs=[ph(p.strip()) for p in allp]
 open(f'ph-{L}.txt','w').write('\n'.join(a.strip()+' | '+b for a,b in zip(allp,phs)))
-with ThreadPoolExecutor(4) as ex: clips=iter(list(ex.map(gen,allp)))
+with ThreadPoolExecutor(4) as ex: clips=list(ex.map(gen,allp))
+for i,p in enumerate(allp):
+    if p.strip()==TRY: clips[i],clips[i+1]=pair(allp[i+1])
+clips=iter(clips)
 out=[];st=[];en=[];now=0
 def sil(s):
     global now
@@ -30,7 +48,7 @@ for i,P in enumerate(PARTS):
         a=next(clips);dur=len(a)/sr;w=[1+(5 if c in ',:' else 0) for c in p.rstrip()];tot=sum(w);c=now
         for x in w: st.append(c);c+=dur*x/tot;en.append(c)
         for _ in range(len(p)-len(p.rstrip())): st.append(c);en.append(c)
-        out.append(a);now+=dur;sil(.32 if j<len(P)-1 else .6)
+        out.append(a);now+=dur;sil(GAP[0] if p.strip()==TRY else .32 if j<len(P)-1 else .6)
     if i<len(S)-1: st.append(now-.01);en.append(now-.01)
 x=np.concatenate(out);x=(x/abs(x).max()*.9*32767).astype(np.int16);os.makedirs(Y+f'au-{L}',exist_ok=True)
 with wave.open(f'o-{L}.wav','wb') as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(sr);f.writeframes(x.tobytes())
