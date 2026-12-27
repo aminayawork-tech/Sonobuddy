@@ -15,3 +15,4 @@ Lesson ids: `why` is Gain vs TGC, `color` is Color Doppler, `tardus` is the Regi
 ## Registry Prep: RVT Module 1
 
 Scenes are in `rvt1.js` (inserted into `course.js` by `ins.py`). Lessons: `canat`, `cprot`, `csten`, `cplaq`, `steal`, `tcd`. Scripts and sources: `docs/video-scripts-rvt.md`.
+Study path part 1 (Doppler basics) is in `rvt2.js`: `dop`, `alias`, `broad`, `cpow`, `index`, in that order. Each ends by leading into the next.
