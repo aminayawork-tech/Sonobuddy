@@ -17,11 +17,11 @@ module.exports=[
  },
  {
   "id": "pzt",
-  "text": "The crystal has a name to remember. P Z T. It's man-made. In the factory, they heat it up inside a strong electric field. That's what turns the effect on."
+  "text": "The crystal has a name to remember: P, Z, T. It's man-made. In the factory, they heat it up inside a strong electric field. That's what turns the effect on."
  },
  {
   "id": "heat",
-  "text": "The special temperature is called the Curie point. Heat the crystal past it again, and the effect is gone for good. So never heat sterilize a probe."
+  "text": "The special temperature is called the Curie point. Heat the crystal past it again, and the effect is gone for good. So never sterilize a probe with heat."
  },
  {
   "id": "traps",
