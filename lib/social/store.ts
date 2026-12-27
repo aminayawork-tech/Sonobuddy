@@ -163,6 +163,7 @@ export function cleanPost(input: unknown, existing: PlannedPost | null): Planned
     status,
     buffer: existing?.buffer,
     postedManually: typeof b.postedManually === 'string' && !Number.isNaN(Date.parse(b.postedManually)) ? b.postedManually : b.postedManually === null ? undefined : existing?.postedManually,
+    tiktokPosted: typeof b.tiktokPosted === 'string' && !Number.isNaN(Date.parse(b.tiktokPosted)) ? b.tiktokPosted : b.tiktokPosted === null ? undefined : existing?.tiktokPosted,
     audio: cleanAudio(b.audio, existing?.audio),
     sourceMedia: Array.isArray(b.sourceMedia) ? cleanMedia(b.sourceMedia) : b.sourceMedia === null ? undefined : existing?.sourceMedia,
     createdAt: existing?.createdAt ?? now,

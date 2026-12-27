@@ -48,10 +48,17 @@ export async function POST(req: NextRequest) {
       const origin = process.env.SOCIAL_MEDIA_ORIGIN || 'https://www.sonobuddy.com';
       const assetIds: string[] = [];
       for (const m of post.media) assetIds.push(await uploadFromUrl(m.url.startsWith('/') ? origin + m.url : m.url, org));
+      // Instagram's feed rejects 9:16 images, so the older tall Notes cards go there in their 4:5 size.
+      const forInstagram = post.media.map((m) => m.url.replace(/^\/social\/(notes-\d+-[^/]+)\.png$/, '/social/notes-ig/$1.jpg'));
+      let instagramIds = assetIds;
+      if (todo.some((c) => c.service === 'instagram') && forInstagram.some((u, i) => u !== post.media[i].url)) {
+        instagramIds = [];
+        for (const u of forInstagram) instagramIds.push(await uploadFromUrl(u.startsWith('/') ? origin + u : u, org));
+      }
       for (const ch of todo) {
         const at = new Date().toISOString();
         try {
-          const postId = await createScheduledPost({ channel: ch, text: post.caption, dueAt: post.dueAt, media: post.media, assetIds, title: post.title });
+          const postId = await createScheduledPost({ channel: ch, text: post.caption, dueAt: post.dueAt, media: post.media, assetIds: ch.service === 'instagram' ? instagramIds : assetIds, title: post.title });
           results[ch.id] = { ok: true, postId, at };
         } catch (e) {
           results[ch.id] = { ok: false, error: e instanceof Error ? e.message : 'Buffer error', at };

@@ -18,6 +18,7 @@ import type { PublishedPost } from '@/lib/social/blog';
 import BlogView from './BlogView';
 import SoundPanel from './SoundPanel';
 import WeekSound from './WeekSound';
+import { MonthPlan, TikTokList } from './MonthPlan';
 import { APPS, FORMATS, GRID, SLOTS, type AppId, type Slot } from '@/lib/social/strategy';
 
 const TOKEN_KEY = 'sb_analytics_token';
@@ -158,6 +159,11 @@ export default function PlannerClient({ published }: { published: PublishedPost[
     const { post } = await api('/api/social/posts/', { method: 'POST', body: JSON.stringify({ post: p }) });
     setPosts((all) => [...all.filter((x) => x.id !== post.id), post]);
     return post as PlannedPost;
+  }, [api]);
+
+  const removePost = useCallback(async (id: string) => {
+    await api(`/api/social/posts/?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    setPosts((all) => all.filter((x) => x.id !== id));
   }, [api]);
 
   const schedule = useCallback(async (p: PlannedPost) => {
@@ -455,6 +461,10 @@ export default function PlannerClient({ published }: { published: PublishedPost[
             <p className="mt-1.5 flex justify-between text-[10px] text-slate-400 pl-3"><span>7 AM</span><span>3 PM</span><span>10 PM</span></p>
           </section>
         </div>
+
+        <MonthPlan posts={posts} hours={hours} channels={buffer?.channels ?? []} defaultChannels={settings.defaultChannels} disabled={busy !== null || loading}
+          savePost={savePost} removePost={removePost} flash={flash} />
+        <TikTokList posts={posts} channels={buffer?.channels ?? []} savePost={savePost} flash={flash} download={downloadMedia} fileName={fileName} />
 
         <div className="flex items-center gap-2">
           {([['calendar', 'Calendar', CalendarDays], ['library', 'All posts', LayoutGrid]] as const).map(([id, label, Icon]) => (
@@ -1038,6 +1048,10 @@ function PostYourself({ post, onPosted }: { post: PlannedPost; onPosted: () => v
             <Download size={14} /> {post.media.length > 1 ? `File ${i + 1}` : `Download ${m.type}`}
           </button>
         ))}
+        {post.media[0]?.url.startsWith('/social/notes-ig/') && (
+          <button onClick={() => { const tall = { ...post.media[0], url: post.media[0].url.replace('/notes-ig/', '/') }; void downloadMedia(tall, `tall-${fileName(post, tall, 0)}`); }}
+            className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[13px] font-semibold px-3 py-1.5"><Download size={14} /> Tall size (stories, TikTok)</button>
+        )}
         {canShareFiles && post.media.length > 0 && (
           <button onClick={() => void share()} disabled={sharing} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[13px] font-semibold px-3 py-1.5 disabled:opacity-50">
             {sharing ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />} Share to app
