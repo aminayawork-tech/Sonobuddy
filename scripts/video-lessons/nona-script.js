@@ -17,7 +17,7 @@ module.exports=[
  },
  {
   "id": "buer",
-  "text": "Then Buerger disease. Young men who smoke. It hits the small arteries, far down the arms and legs, and the detours look like corkscrews. The treatment that matters most is to stop smoking."
+  "text": "Then Buerger's disease. Young men who smoke. It hits the small arteries, far down the arms and legs, and the detours look like corkscrews. The treatment that matters most is to stop smoking."
  },
  {
   "id": "trap2",
