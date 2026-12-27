@@ -21,6 +21,6 @@ Study path part 2 starts in `rvt3.js`: `arch`, `abdo`, `legs` (Arterial Anatomy)
 
 ## Music (marketing videos only)
 
-`music/song.sh <original video> <picture source> <song.mp3> <out> [start second] [loudness]` puts a recorded track under the voice, dips it during speech and fades it out. `music/batch.sh "<video>|<song>|<start>"` does a whole video, holding the last picture for 2 seconds. Marketing videos use -26.5 for loudness.
+The sound is ticking and plucky, "something's about to happen", not emotional. It's "Puzzle Pieces" by Lee Rosevere (Music for Podcasts 2, archive.org, CC BY 3.0: commercial use is fine with a credit). `music/clock.py out.wav` makes the version used on most videos: 10% quicker, two semitones up, with a clock ticking in time, looped on the bar line.
 
-The tracks are from Lee Rosevere's "Music for Podcasts" albums (archive.org), free for commercial use with a credit. Which video uses which track, and the credit line, is in `lib/social/music.ts`. App lesson videos stay voice only.
+`music/song.sh <original video> <picture source> <song> <out> [start second] [loudness]` puts it under the voice, dips it during speech and fades it out. Use -26 for loudness, start each video on a different 8-bar section (every 16.16 s), and use a picture source that holds the last frame 2 seconds longer. The credit line and the list of videos are in `lib/social/music.ts`. App lesson videos stay voice only.
