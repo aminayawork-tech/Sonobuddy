@@ -15,13 +15,13 @@ const P = '#registryprep #sonographystudent #ARDMS #ultrasoundtech';
 const A = '#sonographystudent #ultrasoundtech #learnultrasound #sonographer';
 
 export const JAN_NOTES: NoteCard[] = [
-  { n: 24, day: '2026-12-28', app: 'reference', time: 'Today at 7:12 AM', title: 'things i’m leaving in 2026',
+  { n: 24, day: '2026-12-29', app: 'reference', time: 'Today at 7:12 AM', title: 'things i’m leaving in 2026',
     lines: ['scanning with my shoulder by my ear', 'saying “quick add-on” like it’s real', 'skipping lunch to catch up', 'holding my own bladder for 6 hours', 'pretending my wrist is fine'],
     caption: `scanning with my shoulder by my ear, skipping lunch to catch up, pretending my wrist is fine. all of it stays in 2026 👋 what are you leaving behind? ${R}` },
-  { n: 25, day: '2026-12-29', app: 'reference', time: 'Today at 12:41 PM', title: 'my 2026, in ultrasound',
+  { n: 25, day: '2026-12-30', app: 'reference', time: 'Today at 12:41 PM', title: 'my 2026, in ultrasound',
     lines: ['gallbladders scanned: lost count', '“deep breath in”: at least a million', 'bottles of gel: yes', 'lunches eaten warm: 4', 'patients who made my day: so many'],
     caption: `gallbladders: lost count. bottles of gel: yes. lunches eaten warm: 4. patients who made my day: so many 💙 sum up your 2026 in one line 👇 ${R}` },
-  { n: 26, day: '2026-12-30', app: 'prep', time: 'Today at 9:03 PM', title: 'if 2027 is your registry year',
+  { n: 26, day: '2027-01-09', app: 'prep', time: 'Today at 9:03 PM', title: 'if 2027 is your registry year',
     lines: ['pick the date first, then study', 'physics before everything', '20 questions a day beats 200 on Sunday', 'read why you got it wrong', 'you don’t have to feel ready to start'],
     caption: `pick the date first. physics before everything. 20 questions a day beats 200 on sunday 📚 which exam are you taking in 2027? we’ll cheer for you 👇 ${P}` },
   { n: 27, day: '2026-12-31', app: 'reference', time: 'Today at 5:58 PM', title: 'new year’s eve, working edition',
@@ -51,7 +51,7 @@ export const JAN_NOTES: NoteCard[] = [
   { n: 35, day: '2027-01-08', app: 'reference', time: 'Today at 4:57 PM', title: 'friday at 4:57',
     lines: ['my coat is on', 'the machine is wiped down', 'the phone rings', '“are you still here?”', 'i am, unfortunately, still here'],
     caption: `coat on. machine wiped down. the phone rings. “are you still here?” ☎️ tell me your worst friday add-on 👇 ${R}` },
-  { n: 36, day: '2027-01-09', app: 'reference', time: 'Today at 11:08 AM', title: 'what my family thinks i do',
+  { n: 36, day: '2026-12-28', app: 'reference', time: 'Today at 11:08 AM', title: 'what my family thinks i do',
     lines: ['mom: “she’s basically a doctor”', 'uncle: “can you check my knee?”', 'grandma: “the baby pictures!”', 'friends: “so, x-rays?”', 'me: tiny math in a dark room'],
     caption: `mom: basically a doctor. friends: so, x-rays? me: tiny math in a dark room 🧮 what does your family think you do? ${R}` },
   { n: 37, day: '2027-01-10', app: 'prep', time: 'Today at 6:30 PM', title: 'physics, translated',

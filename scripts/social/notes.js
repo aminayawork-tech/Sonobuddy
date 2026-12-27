@@ -14,7 +14,6 @@ const html = (c, tall) => `<style>*{margin:0;box-sizing:border-box}
 body{width:1080px;height:${tall ? 1920 : 1350}px;background:#FBF8EF;font-family:Inter;color:#1d1d1f;position:relative;-webkit-font-smoothing:antialiased}
 .m{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace}
 .top{position:absolute;left:62px;right:80px;top:${tall ? 168 : 62}px;display:flex;justify-content:space-between;align-items:center;font-size:36px;font-weight:600;color:#D9A11E;letter-spacing:-.8px}
-.top .m{font-size:24px;font-weight:400;color:#a3a29c;letter-spacing:1px}
 .d{position:absolute;top:${tall ? 275 : 152}px;width:100%;text-align:center;font-size:25px;color:#9b9a94}
 .b{position:absolute;left:80px;right:80px;top:${tall ? 338 : 212}px}
 h1{font-size:${tall ? 64 : 74}px;line-height:1.1;font-weight:800;letter-spacing:-3px;color:#0F172A;text-wrap:balance}
@@ -22,7 +21,7 @@ li{list-style:none;display:flex;font-size:${tall ? 35 : 43}px;font-weight:500;le
 ul{padding:0;margin-top:${tall ? 62 : 68}px}li i{width:18px;height:3px;background:#b4b3ad;margin:${tall ? 22 : 27}px 28px 0 0;flex:none}
 .f{position:absolute;left:80px;right:80px;bottom:${tall ? 100 : 62}px;display:flex;justify-content:space-between;align-items:center;font-size:${tall ? 54 : 48}px;font-weight:800;letter-spacing:-2.5px;color:#0F172A}
 .f b{font-weight:800}.f .m{font-size:24px;font-weight:400;letter-spacing:0;color:#6b6a65}</style>
-<div class=top><span>‹ Notes</span><span class=m>No. ${c.n}</span></div><div class=d>${c.time}</div>
+<div class=top><span>‹ Notes</span></div><div class=d>${c.time}</div>
 <div class=b><h1>${c.title}</h1><ul>${c.lines.map((l) => `<li><i></i><span>${l}</span></li>`).join('')}</ul></div>
 <div class=f><span>${BRAND[c.app][0]}</span><span class=m>${BRAND[c.app][1]}</span></div>`;
 
