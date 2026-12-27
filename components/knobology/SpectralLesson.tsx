@@ -100,6 +100,9 @@ const STEPS: LessonStep<S>[] = [
   },
 ];
 
+/** The duplex image for a given setup (also used by the course). */
+export const spectralScene = (patch: Partial<S>): SceneSpec => scene({ ...fresh(), ...patch });
+
 function scene(s: S): SceneSpec {
   const vessel: Shape = { kind: 'tube', pts: [[P0[0] - 0.5, yAt(P0[0] - 0.5)], [P1[0] + 0.5, yAt(P1[0] + 0.5)]], radius: R, echo: 0.02, wall: { echo: 1.0, width: 0.09 }, flow: { dir: 1 } };
   const psv = shownPSV(s), edv = shownEDV(s);
