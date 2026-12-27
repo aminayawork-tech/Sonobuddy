@@ -113,6 +113,32 @@ function DialControl({ dial, v, onChange }: { dial: Dial; v: number; onChange: (
   );
 }
 
+/**
+ * Narrated explainer. The iPhone app is a bundled copy of the site without
+ * /social, so it falls through to the live site; both need a connection.
+ */
+function Explainer({ file }: { file: string }) {
+  const [failed, setFailed] = useState(false);
+  const path = `/social/course/${file}`;
+  if (failed) {
+    return (
+      <div className="rounded-2xl bg-white/[0.06] border border-white/10 px-5 py-8 text-center">
+        <p className="text-[15px] font-bold">The video needs an internet connection</p>
+        <p className="mt-1 text-[14px] text-white/70">You can still do the lesson. Tap Next.</p>
+        <button onClick={() => setFailed(false)} className="mt-4 min-h-[44px] rounded-xl bg-white/10 px-5 text-[14px] font-bold">Try again</button>
+      </div>
+    );
+  }
+  return (
+    <video controls playsInline preload="metadata" poster={`/images/course/${file}.jpg`} aria-label="Explainer video with voice and captions"
+      onPlay={() => recordEvent(`course:video:${file}`)} onEnded={() => recordEvent(`course:video-end:${file}`)}
+      className="mx-auto block w-auto max-w-full max-h-[62vh] aspect-[720/1106] rounded-2xl bg-slate-50">
+      <source src={`${path}.mp4`} type="video/mp4" />
+      <source src={`https://www.sonobuddy.com${path}.mp4`} type="video/mp4" onError={() => setFailed(true)} />
+    </video>
+  );
+}
+
 function VisualView({ visual }: { visual: Visual }) {
   const dial = 'dial' in visual ? visual.dial : undefined;
   const { v, set } = useDial(dial);
@@ -124,6 +150,7 @@ function VisualView({ visual }: { visual: Visual }) {
   const color = useCallback((r: number, a: number, t: number) => flowColor({ r: boxR, a: boxA }, scale, cgain, r, a, t), [boxR, boxA, scale, cgain]);
   const overlay = useCallback((ctx: CanvasRenderingContext2D, g: Geometry) => drawColorBox(ctx, g, { r: boxR, a: boxA }, scale), [boxR, boxA, scale]);
 
+  if (visual.kind === 'video') return <Explainer file={visual.file} />;
   if (visual.kind === 'probe') return <ProbePreview probe={visual.probe} />;
   if (visual.kind === 'toggle') {
     const o = visual.options[Math.min(tab, visual.options.length - 1)];
@@ -223,6 +250,12 @@ export default function CoursePlayer({ lesson, number, next, practice, onBack, o
           <VisualView key={right ? 'after' : 'before'} visual={visual} />
           <div className="mt-5"><Headline text={st.title} /></div>
           <p className="mt-2.5 text-[16px] leading-relaxed text-white/80">{st.body}</p>
+          {(st.when || st.why) && (
+            <dl className="mt-4 rounded-2xl bg-white/[0.06] border border-white/10 p-4 space-y-3 text-[15px] leading-relaxed">
+              {st.when && <div><dt className="font-bold text-sky-300">When</dt><dd className="text-white/85">{st.when}</dd></div>}
+              {st.why && <div><dt className="font-bold text-emerald-300">Why it matters</dt><dd className="text-white/85">{st.why}</dd></div>}
+            </dl>
+          )}
           {st.check && (
             <div ref={checkRef} className={`mt-5 scroll-mb-28 rounded-2xl border p-4 ${right ? 'bg-emerald-500/15 border-emerald-400/40' : 'bg-white/[0.06] border-white/10'}`}>
               <p className="text-[15px] font-bold leading-snug">{st.check.question}</p>

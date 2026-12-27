@@ -24,13 +24,19 @@ export type Visual =
   | { kind: 'scene'; dial: Dial; scene: (v: number) => SceneSpec }
   /** two or more images to switch between, e.g. off / on */
   | { kind: 'toggle'; options: { label: string; scene?: SceneSpec; sim?: BMode }[]; labels?: boolean }
-  | { kind: 'probe'; probe: Probe };
+  | { kind: 'probe'; probe: Probe }
+  /** a narrated explainer in public/social/course (streamed, not in the app bundle) */
+  | { kind: 'video'; file: string };
 
 export interface CourseStep {
   id: string;
   /** *stars* mark the accent-colored words */
   title: string;
   body: string;
+  /** why it matters for the exam or the patient */
+  why?: string;
+  /** the moment to reach for it */
+  when?: string;
   visual: Visual;
   /** narration, /audio/knobology/<audio>.mp3 */
   audio?: string;
