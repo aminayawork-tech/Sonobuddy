@@ -1,7 +1,7 @@
 pack-story-videos/ultrasound-artifacts-lying|v2-07-evening-glow|0
 pack-story-videos/how-to-read-an-ultrasound|v5-12-not-my-problem|0
-pack-story-videos/doppler-color-wrong|v6-05-making-it-look-easy|0
-pack-story-videos/bat-ultrasound-physics|v1-09-biking-in-the-park|0
+pack-story-videos/doppler-color-wrong|v6-05-making-it-look-easy|0|52
+pack-story-videos/bat-ultrasound-physics|v1-09-biking-in-the-park|0|62
 pack-story-videos/ultrasound-animal-signs|v4-04-new-day|0
 pack-blog-videos-2/scrotal-ultrasound|v1-12-content|0
 pack-blog-videos-2/sonographer-benefits|v1-13-credit-roll|0
