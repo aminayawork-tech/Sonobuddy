@@ -29,7 +29,7 @@ module.exports=[
  },
  {
   "id": "traps",
-  "text": "Two exam traps. Frequency isn't an acoustic variable. It's a parameter, a way to describe the wave. And if a question asks what you can change, it's never the speed. You can't change the patient's tissue."
+  "text": "Two exam traps. Frequency is not an acoustic variable. It's a parameter, a way to describe the wave. And if a question asks what you can change, it's never the speed. You can't change the patient's tissue."
  },
  {
   "id": "remember",

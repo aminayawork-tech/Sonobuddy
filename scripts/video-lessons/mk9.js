@@ -6,7 +6,7 @@ swave:[['question',"In space, an explosion would make no sound at all. You could
 ['three',"Three things change as it passes. Pressure, density, and distance. If one of those is changing, it's sound. Those are the acoustic variables."],
 ['ultra',"People can hear up to twenty thousand hertz. Anything above that is ultrasound. We scan at about two to fifteen million."],
 ['who',"Now the exam favorite. Who's in charge? The machine sets the frequency, the period, the amplitude, the power and the intensity. The tissue sets the speed. And only one needs both. The wavelength."],
-['traps',"Two exam traps. Frequency isn't an acoustic variable. It's a parameter, a way to describe the wave. And if a question asks what you can change, it's never the speed. You can't change the patient's tissue."],
+['traps',"Two exam traps. Frequency is not an acoustic variable. It's a parameter, a way to describe the wave. And if a question asks what you can change, it's never the speed. You can't change the patient's tissue."],
 ['remember',"Here's the line to remember. The source sets five, the tissue sets speed, and wavelength needs both. Now try the quick check. Next, why a sharp picture can't go deep."]],
 fpw:[['question',"You pick a high frequency probe, and the picture looks beautiful. Then you try to see a deep kidney, and it's gone. Same machine, same patient. What did you trade away?"],
 ['why',"Think of waves in the ocean. Frequency is how many waves pass you every second. Period is how long you wait for one wave. More waves each second means less waiting. So when frequency goes up, period goes down."],
