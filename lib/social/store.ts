@@ -75,7 +75,7 @@ async function refreshCaptions(cfg: Cfg) {
   await redisCommand(cfg, ['SET', CAPTIONS_KEY, CAPTIONS_VERSION]);
 }
 
-/** One time per music version: swap voice-only videos for their music version, with its credit. */
+/** One time per music version: put the music version of each video in the planner, with its credit. */
 async function addMusic(cfg: Cfg) {
   if ((await redisCommand(cfg, ['GET', MUSIC_KEY])) === MUSIC_VERSION) return;
   const now = new Date().toISOString();
@@ -83,7 +83,9 @@ async function addMusic(cfg: Cfg) {
   for (let i = 1; flat && i < flat.length; i += 2) {
     let next: PlannedPost | null;
     try { next = withMusic(JSON.parse(flat[i]), now); } catch { continue; }
-    if (next) await redisCommand(cfg, ['HSET', POSTS, next.id, JSON.stringify(next)]);
+    if (!next) continue;
+    // Updating the same post replaces it; a new post never overwrites one that's there.
+    await redisCommand(cfg, [next.id === flat[i - 1] ? 'HSET' : 'HSETNX', POSTS, next.id, JSON.stringify(next)]);
   }
   await redisCommand(cfg, ['SET', MUSIC_KEY, MUSIC_VERSION]);
 }
@@ -113,8 +115,9 @@ export async function saveSettings(cfg: Cfg, s: PlannerSettings): Promise<void> 
 const okUrl = (v: unknown) => typeof v === 'string' && (v.startsWith('https://') || v.startsWith('/')) ? v.slice(0, 500) : undefined;
 function cleanMedia(list: unknown[]) {
   return list
-    .filter((m): m is { url: string; type: string } => !!m && typeof (m as { url?: unknown }).url === 'string')
-    .map((m) => ({ url: m.url.slice(0, 500), type: m.type === 'video' ? ('video' as const) : ('image' as const) }))
+    .filter((m): m is { url: string; type: string; wide?: unknown } => !!m && typeof (m as { url?: unknown }).url === 'string')
+    // `wide` keeps a YouTube video off the vertical-video accounts, so it has to survive a save.
+    .map((m) => ({ url: m.url.slice(0, 500), type: m.type === 'video' ? ('video' as const) : ('image' as const), ...(m.wide === true ? { wide: true } : {}) }))
     .filter((m) => m.url.startsWith('/') || m.url.startsWith('https://'))
     .slice(0, 10);
 }
@@ -140,11 +143,7 @@ export function cleanPost(input: unknown, existing: PlannedPost | null): Planned
   const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
   const id = existing?.id ?? (str(b.id, 80).replace(/[^a-z0-9-]/gi, '') || `post-${Date.now().toString(36)}`);
   const media = Array.isArray(b.media)
-    ? b.media
-        .filter((m): m is { url: string; type: string } => !!m && typeof (m as { url?: unknown }).url === 'string')
-        .map((m) => ({ url: m.url.slice(0, 500), type: m.type === 'video' ? ('video' as const) : ('image' as const) }))
-        .filter((m) => m.url.startsWith('/') || m.url.startsWith('https://'))
-        .slice(0, 10)
+    ? cleanMedia(b.media)
     : existing?.media ?? [];
   const channels = Array.isArray(b.channels) ? b.channels.filter((c): c is string => typeof c === 'string').slice(0, 20) : existing?.channels ?? [];
   const dueAt = typeof b.dueAt === 'string' && !isNaN(Date.parse(b.dueAt)) ? new Date(b.dueAt).toISOString() : b.dueAt === null ? null : existing?.dueAt ?? null;

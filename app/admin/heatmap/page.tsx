@@ -127,7 +127,8 @@ const SUITE: { id: SuiteChoice; label: string }[] = [
 const SUITE_KEY = 'sb_analytics_app';
 
 export default function HeatmapAdminPage() {
-  const [token, setToken] = useState('');
+  // null until the saved token has been read, so the sign-in box doesn't flash on every page.
+  const [token, setToken] = useState<string | null>(null);
   // Which app of the suite is shown. SonoBuddy uses this page's own data;
   // the others come from their own analytics through /api/suite.
   const [suiteApp, setSuiteApp] = useState<SuiteChoice>('sonobuddy');
@@ -171,9 +172,8 @@ export default function HeatmapAdminPage() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(TOKEN_KEY);
-      if (saved) setToken(saved);
-    } catch { /* storage blocked */ }
+      setToken(localStorage.getItem(TOKEN_KEY) || '');
+    } catch { setToken(''); /* storage blocked */ }
   }, []);
 
   const load = useCallback(async () => {
@@ -193,9 +193,9 @@ export default function HeatmapAdminPage() {
         referrerPolicy: 'no-referrer',
       });
       if (res.status === 401 || res.status === 429) {
-        // Wrong or locked out: forget the token so it isn't retried on every
-        // refresh, and send the user back to the sign-in box.
-        try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+        // Back to the sign-in box. Forget a wrong token so it isn't retried on
+        // every refresh; a lockout (429) is temporary, so a saved token stays.
+        if (res.status === 401) { try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ } }
         setToken('');
         setData(null);
         setInsights(null);
@@ -699,7 +699,7 @@ export default function HeatmapAdminPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-5 py-6 sm:py-8">
-        {!token ? (
+        {token === null ? null : !token ? (
           <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-8 mt-10 shadow-sm">
             <h1 className="text-xl font-black text-slate-900 mb-1">Sign in</h1>
             <p className="text-sm text-slate-500 mb-4">Enter your access token.</p>

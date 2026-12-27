@@ -80,7 +80,8 @@ const fromInput = (v: string) => {
 };
 
 export default function PlannerClient({ published }: { published: PublishedPost[] }) {
-  const [token, setToken] = useState('');
+  // null until the saved token has been read, so the sign-in box doesn't flash on every page.
+  const [token, setToken] = useState<string | null>(null);
   const [tokenInput, setTokenInput] = useState('');
   const [posts, setPosts] = useState<PlannedPost[]>([]);
   const [settings, setSettings] = useState<PlannerSettings>({ defaultChannels: [], fallbackTime: '19:00' });
@@ -115,7 +116,7 @@ export default function PlannerClient({ published }: { published: PublishedPost[
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  useEffect(() => { try { setToken(localStorage.getItem(TOKEN_KEY) || ''); } catch { /* ignore */ } }, []);
+  useEffect(() => { try { setToken(localStorage.getItem(TOKEN_KEY) || ''); } catch { setToken(''); } }, []);
 
   const api = useCallback(async (path: string, init?: RequestInit) => {
     const res = await fetch(path, {
@@ -124,7 +125,8 @@ export default function PlannerClient({ published }: { published: PublishedPost[
       referrerPolicy: 'no-referrer',
     });
     const body = await res.json().catch(() => ({}));
-    if (res.status === 401 || res.status === 429) {
+    // Wrong token: ask again. A temporary lockout (429) keeps it and shows the error.
+    if (res.status === 401) {
       try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
       setToken('');
     }
@@ -323,18 +325,20 @@ export default function PlannerClient({ published }: { published: PublishedPost[
   };
 
   /* ── Login ── */
+  if (token === null) return <div className="min-h-screen bg-[#F3F5F8]" />;
   if (!token) {
     return (
       <div className="min-h-screen bg-[#F3F5F8] flex items-center justify-center px-4">
         <form
           className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 p-6 space-y-4"
-          onSubmit={(e) => { e.preventDefault(); const t = tokenInput.trim(); if (!t) return; try { localStorage.setItem(TOKEN_KEY, t); } catch { /* ignore */ } setToken(t); }}
+          onSubmit={(e) => { e.preventDefault(); const t = tokenInput.trim(); if (!t) return; setError(null); try { localStorage.setItem(TOKEN_KEY, t); } catch { /* ignore */ } setToken(t); }}
         >
           <p className="text-lg font-black tracking-tight"><span>Sono</span><span className="text-sky-500">Buddy</span> Planner</p>
           <p className="text-sm text-slate-500">Use the same access token as the analytics dashboard.</p>
           <input type="password" value={tokenInput} onChange={(e) => setTokenInput(e.target.value)} placeholder="Access token" autoComplete="current-password"
             className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-sky-200" />
           <button className="w-full rounded-xl bg-slate-900 text-white font-semibold py-2.5 text-sm">Open planner</button>
+          {error && <p className="text-red-600 text-sm">{error === 'Unauthorized' ? 'That token didn’t work. Check it and try again.' : error}</p>}
         </form>
       </div>
     );
