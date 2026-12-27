@@ -16,3 +16,11 @@ Lesson ids: `why` is Gain vs TGC, `color` is Color Doppler, `tardus` is the Regi
 
 Scenes are in `rvt1.js` (inserted into `course.js` by `ins.py`). Lessons: `canat`, `cprot`, `csten`, `cplaq`, `steal`, `tcd`. Scripts and sources: `docs/video-scripts-rvt.md`.
 Study path part 1 (Doppler basics) is in `rvt2.js`: `dop`, `alias`, `broad`, `cpow`, `index`, in that order. Each ends by leading into the next.
+
+Study path part 2 starts in `rvt3.js`: `arch`, `abdo`, `legs` (Arterial Anatomy), in that order.
+
+## Music (marketing videos only)
+
+The sound is ticking and plucky, "something's about to happen", not emotional. It's "Puzzle Pieces" by Lee Rosevere (Music for Podcasts 2, archive.org, CC BY 3.0: commercial use is fine with a credit). `music/clock.py out.wav` makes the version used on most videos: 10% quicker, two semitones up, with a clock ticking in time, looped on the bar line.
+
+`music/song.sh <original video> <picture source> <song> <out> [start second] [loudness]` puts it under the voice, dips it during speech and fades it out. Use -26 for loudness, start each video on a different 8-bar section (every 16.16 s), and use a picture source that holds the last frame 2 seconds longer. The credit line and the list of videos are in `lib/social/music.ts`. App lesson videos stay voice only.
