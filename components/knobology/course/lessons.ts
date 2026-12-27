@@ -45,9 +45,11 @@ const onVein = { r: PV.r, a: PV.a };
 export const COURSE: CourseLesson[] = [
   // ── 1 ─────────────────────────────────────────────────────────────────────
   {
-    id: 'probe', title: 'Pick the right probe', blurb: 'Four probes, one question: how deep is it?', mins: '4 min', free: true,
+    id: 'probe', title: 'Pick the right probe', blurb: 'Four probes, one question: how deep is it?', mins: '5 min', free: true,
     practice: ['presets'],
     steps: [
+      { id: 'watch', title: 'Why one probe *can’t do it all*', visual: { kind: 'video', file: 'pick-the-probe' },
+        body: 'Watch this first. It explains why detail and depth are always a trade, and how to choose a probe by asking one question.' },
       { id: 'trade', title: 'Detail or *depth*?', visual: { kind: 'probe', probe: 'linear' },
         when: 'Before every exam, before you pick up a probe.',
         why: 'The wrong probe can’t be fixed with gain. If the sound never gets there, there is no echo to brighten.',
@@ -82,9 +84,11 @@ export const COURSE: CourseLesson[] = [
   },
   // ── 2 ─────────────────────────────────────────────────────────────────────
   {
-    id: 'depth', title: 'Depth and focus', blurb: 'Fill the screen, then sharpen what matters.', mins: '4 min',
+    id: 'depth', title: 'Depth and focus', blurb: 'Fill the screen, then sharpen what matters.', mins: '5 min',
     practice: ['optimize', 'optimize2'],
     steps: [
+      { id: 'watch', title: 'Why deeper is *slower*', visual: { kind: 'video', file: 'depth-and-focus' },
+        body: 'Watch this first. It explains why the machine has to wait for deep echoes, and what the focus really does to the beam.' },
       { id: 'small', title: 'Set *depth* first', visual: { kind: 'sim', label: 'ABD · Gallbladder', image: () => ({ b: good(20) }) },
         when: 'First, as soon as you find your target.',
         why: 'A tiny target is hard to judge and hard to measure. A small caliper slip becomes a big error.',
@@ -156,9 +160,11 @@ export const COURSE: CourseLesson[] = [
   },
   // ── 4 ─────────────────────────────────────────────────────────────────────
   {
-    id: 'polish', title: 'Clean up the image', blurb: 'Harmonics, compounding, dynamic range, persistence and zoom.', mins: '5 min',
+    id: 'polish', title: 'Clean up the image', blurb: 'Harmonics, compounding, dynamic range, persistence and zoom.', mins: '6 min',
     practice: ['optimize2'],
     steps: [
+      { id: 'watch', title: 'Why is there *gray in fluid?*', visual: { kind: 'video', file: 'clean-up-the-image' },
+        body: 'Watch this first. It explains where false echoes come from, and why a stone’s shadow can disappear.' },
       { id: 'harmonics', title: 'Haze? *Harmonics*', visual: pair(OPTIMIZE2_LESSON, 'harmonics', 'Harmonics off', 'Harmonics on'),
         when: 'Fluid that should be black looks gray, or the patient is hard to image.',
         why: 'False echoes inside a gallbladder or bladder can look like sludge, debris or a mass.',
@@ -234,9 +240,11 @@ export const COURSE: CourseLesson[] = [
   },
   // ── 6 ─────────────────────────────────────────────────────────────────────
   {
-    id: 'spectral', title: 'Spectral Doppler', blurb: 'Gate, angle, baseline and scale, in the order you set them.', mins: '5 min',
+    id: 'spectral', title: 'Spectral Doppler', blurb: 'Gate, angle, baseline and scale, in the order you set them.', mins: '6 min',
     practice: ['spectral', 'waveforms'],
     steps: [
+      { id: 'watch', title: 'Two sonographers, *two speeds*', visual: { kind: 'video', file: 'spectral-doppler' },
+        body: 'Watch this first. It explains why the angle you set changes the speed on the screen, and how to set up a waveform you can trust.' },
       { id: 'what', title: 'Color shows *where*. Spectral shows *how fast*.', visual: { kind: 'scene', dial: { label: 'Gate position', from: 0, to: 1, min: 0, max: 1, step: 0.1, format: (v) => (v > 0.75 ? 'Center of the vessel' : 'On the near wall'), ends: ['Wall', 'Center'] }, scene: (v) => spectralScene({ gate: [0.2, 1.33 + v * 0.58], size: 1.5, cursor: 10, baseline: 0.2, scale: 80 }) },
         when: 'You need a number, not just a picture of flow.',
         why: 'Stenosis is graded by speed. Sample slow flow at the wall and you can underestimate it.',
@@ -271,9 +279,11 @@ export const COURSE: CourseLesson[] = [
   },
   // ── 7 ─────────────────────────────────────────────────────────────────────
   {
-    id: 'calipers', title: 'Calipers', blurb: 'Where each measurement starts and stops.', mins: '4 min',
+    id: 'calipers', title: 'Calipers', blurb: 'Where each measurement starts and stops.', mins: '5 min',
     practice: ['measure', 'measure2'],
     steps: [
+      { id: 'watch', title: 'One duct, *two sizes*', visual: { kind: 'video', file: 'calipers' },
+        body: 'Watch this first. It explains why where you put the calipers changes the number, and why your slice matters.' },
       { id: 'zoom', title: 'Zoom, *then measure*', visual: { kind: 'toggle', options: [{ label: 'Bile duct, zoomed', scene: measured('cbd', 'CBD') }] },
         when: 'The structure is only a few millimeters.',
         why: 'One millimeter off on a 6 mm duct is a big error. The same slip on a kidney barely matters.',
@@ -306,9 +316,11 @@ export const COURSE: CourseLesson[] = [
   },
   // ── 8 ─────────────────────────────────────────────────────────────────────
   {
-    id: 'artifacts', title: 'Artifacts', blurb: 'When the image shows something that isn’t there.', mins: '4 min', free: true,
+    id: 'artifacts', title: 'Artifacts', blurb: 'When the image shows something that isn’t there.', mins: '5 min', free: true,
     practice: ['artifacts'],
     steps: [
+      { id: 'watch', title: 'Why it draws *what isn’t there*', visual: { kind: 'video', file: 'artifacts' },
+        body: 'Watch this first. It explains the three things the machine assumes, and what you see when the body breaks one.' },
       { id: 'shadow', title: 'Shadow: sound *can’t get through*', visual: labeled(ARTIFACTS_LESSON, 'shadow'),
         when: 'You see a bright spot and wonder what it is.',
         why: 'The shadow is evidence. It suggests something hard, such as a stone or calcification.',

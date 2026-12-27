@@ -1,6 +1,6 @@
 # Video scripts: draft for your review
 
-Nothing here has been voiced yet. **Bold** labels are for planning only; the voice reads just the text beneath. *On screen* is what I'd draw.
+The seven Knobology scripts are now videos in the course. The making tools are in `scripts/video-lessons`. **Bold** labels are for planning only; the voice reads just the text beneath. *On screen* is what I'd draw.
 
 Each script follows the same path: the question, why it happens, how to use it, why it matters, when to use it.
 
@@ -248,7 +248,7 @@ So, every time: zoom in, freeze, find the true plane, then measure the way your 
 
 **The question**
 
-There’s a piece of liver up here, above the diaphragm, where the lung should be. It isn’t really there. So why did the machine draw it?
+There’s a piece of liver here, on the far side of the diaphragm, where the lung should be. It isn’t really there. So why did the machine draw it?
 
 *On screen: Mirror image across the diaphragm.*
 
