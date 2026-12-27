@@ -7,11 +7,11 @@
  * hand, so TikTokList keeps the list of videos still to upload.
  */
 import { useMemo, useState } from 'react';
-import { CalendarDays, Check, ChevronDown, Copy, Download, Loader2, Music2 } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, Copy, Download, Loader2, Music2, Undo2 } from 'lucide-react';
 import type { BufferChannel, PlannedMedia, PlannedPost } from '@/lib/social/types';
 import { APPS } from '@/lib/social/strategy';
 import { limitHashtags } from '@/lib/social/hashtags';
-import { buildMonthPlan, planChannels, PLAN_END, tiktokTodo } from '@/lib/social/monthPlan';
+import { buildMonthPlan, planChannels, PLAN_END, tiktokTodo, undoPosted } from '@/lib/social/monthPlan';
 
 const TZ = 'America/New_York';
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ });
@@ -32,6 +32,10 @@ export function MonthPlan({ posts, hours, channels, defaultChannels, disabled, s
   const to = planChannels(channels, defaultChannels);
   if (today >= PLAN_END || !posts.length) return null;
 
+  // Marked by hand in the last two weeks, newest first, so a wrong tap can be taken back.
+  const marked = posts
+    .filter((p) => p.status === 'posted' && p.postedManually && Date.now() - Date.parse(p.postedManually) < 14 * 86400000)
+    .sort((a, b) => b.postedManually!.localeCompare(a.postedManually!));
   const notes = plan.items.filter((i) => i.kind === 'note').length;
   const videos = plan.items.length - notes;
   const names = (ids: string[]) => Array.from(new Set(channels.filter((c) => ids.includes(c.id)).map((c) => ({ instagram: 'Instagram', youtube: 'YouTube' }[c.service] ?? c.service)))).join(' + ');
@@ -90,6 +94,23 @@ export function MonthPlan({ posts, hours, channels, defaultChannels, disabled, s
           </div>
           {!to.note.length && <p className="mt-2 text-[13px] text-amber-700">Connect Instagram in Buffer first, then reload this page.</p>}
           {plan.moved.length > 0 && <p className="mt-2 text-[13px] text-slate-500">{plan.moved.length} other unsent post{plan.moved.length === 1 ? '' : 's'} in these weeks will go back to All posts. Anything already in Buffer stays.</p>}
+          {marked.length > 0 && (
+            <div className="mt-4 rounded-xl bg-slate-50 px-3 py-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Marked as posted by you</p>
+              <ul>
+                {marked.map((p) => (
+                  <li key={p.id} className="flex items-center gap-2.5 py-1.5">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-semibold text-slate-800 truncate">{p.title.replace(' (new music)', '')}</span>
+                      <span className="block text-[12px] text-slate-500">Marked {new Date(p.postedManually!).toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET</span>
+                    </span>
+                    <button disabled={!!saving} onClick={() => savePost(undoPosted(p)).then(() => flash('Undone. It’s not posted anymore.'), (e) => flash(e instanceof Error ? e.message : 'Could not save'))}
+                      className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 text-[13px] font-semibold px-3 py-1.5"><Undo2 size={14} /> Undo</button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-4">
             {weeks.map((w) => (
               <div key={w.label} className="min-w-0">
@@ -106,7 +127,7 @@ export function MonthPlan({ posts, hours, channels, defaultChannels, disabled, s
                         <span className="block text-[13px] font-semibold text-slate-800 truncate">{i.post.title.replace(' (new music)', '')}</span>
                       </span>
                       {i.kind === 'video' && (
-                        <button disabled={!!saving} onClick={() => savePost({ ...i.post, status: 'posted', postedManually: new Date().toISOString() }).catch((e) => flash(e instanceof Error ? e.message : 'Could not save'))}
+                        <button disabled={!!saving} onClick={() => savePost({ ...i.post, status: 'posted', postedManually: new Date().toISOString() }).then(() => flash('Marked as posted. To undo, use the list at the top of the plan.'), (e) => flash(e instanceof Error ? e.message : 'Could not save'))}
                           className="shrink-0 text-[12px] font-semibold text-slate-500 hover:text-slate-900 underline">Already posted</button>
                       )}
                     </li>
