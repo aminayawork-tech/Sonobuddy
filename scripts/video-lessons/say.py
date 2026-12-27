@@ -2,7 +2,7 @@
 import sys,json,re,subprocess,os,hashlib,numpy as np,wave
 from concurrent.futures import ThreadPoolExecutor
 from kokoro_onnx import Kokoro
-L,vo,sp=sys.argv[1],sys.argv[2],float(sys.argv[3]);Y=os.path.dirname(os.path.abspath(__file__))+'/'
+L,vo,sp=sys.argv[1],sys.argv[2],float(sys.argv[3]);Y='/tmp/claude-0/s/198637314403/scratchpad/yt/'
 FIXES=json.load(open('fixes.json')) if os.path.exists('fixes.json') else {}
 S=json.loads(subprocess.check_output(['node','-e',f"console.log(JSON.stringify(require('{Y}{L}-script.js')))"]));sr=24000
 import onnxruntime as ort;o=ort.SessionOptions();o.intra_op_num_threads=1
@@ -19,7 +19,7 @@ def gen(p):
         a,_=k.create(q,voice=vo,speed=sp,is_phonemes=True,trim=False);np.save(f,np.asarray(a,np.float32).ravel())
     a=np.load(f);nz=np.where(abs(a)>.01)[0];return a[max(0,nz[0]-int(.03*sr)):nz[-1]+int(.09*sr)]
 allp=[p for P in PARTS for p in P];phs=[ph(p.strip()) for p in allp]
-open('ph.txt','w').write('\n'.join(a.strip()+' | '+b for a,b in zip(allp,phs)))
+open(f'ph-{L}.txt','w').write('\n'.join(a.strip()+' | '+b for a,b in zip(allp,phs)))
 with ThreadPoolExecutor(4) as ex: clips=iter(list(ex.map(gen,allp)))
 out=[];st=[];en=[];now=0
 def sil(s):
@@ -33,6 +33,6 @@ for i,P in enumerate(PARTS):
         out.append(a);now+=dur;sil(.32 if j<len(P)-1 else .6)
     if i<len(S)-1: st.append(now-.01);en.append(now-.01)
 x=np.concatenate(out);x=(x/abs(x).max()*.9*32767).astype(np.int16);os.makedirs(Y+f'au-{L}',exist_ok=True)
-with wave.open('o.wav','wb') as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(sr);f.writeframes(x.tobytes())
-subprocess.run(['ffmpeg','-v','error','-y','-i','o.wav','-ar','44100','-b:a','160k',Y+f'au-{L}/all.mp3'],check=True)
+with wave.open(f'o-{L}.wav','wb') as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(sr);f.writeframes(x.tobytes())
+subprocess.run(['ffmpeg','-v','error','-y','-i',f'o-{L}.wav','-ar','44100','-b:a','160k',Y+f'au-{L}/all.mp3'],check=True)
 json.dump({'character_start_times_seconds':st,'character_end_times_seconds':en},open(Y+f'au-{L}/all.json','w'));print(len(st),round(now,1),'s')
