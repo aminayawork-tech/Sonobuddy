@@ -41,7 +41,7 @@ export interface PlannedPost {
   status: PostStatus;
   buffer?: Record<string, ChannelResult>;
   /** Posted by hand (downloaded and uploaded in the app), not through Buffer. */
-  postedManually?: string;
+  postedManually?: string | null;
   /** When this was uploaded to TikTok by hand (posts whose accounts leave TikTok out). */
   tiktokPosted?: string;
   /** Sound mixed into the post (music and/or a voiceover). */

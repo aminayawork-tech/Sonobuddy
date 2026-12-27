@@ -27,6 +27,12 @@ export interface MonthPlanResult {
 }
 
 export const isUnsent = (p: PlannedPost) => p.status === 'idea' || p.status === 'ready';
+/** Take back "posted" on a post marked by hand. null tells the server to clear the mark. */
+export function undoPosted(p: PlannedPost): PlannedPost {
+  const sent = Object.values(p.buffer ?? {});
+  const status = sent.length ? (sent.some((r) => r.ok) ? 'scheduled' : 'failed') : p.dueAt ? 'ready' : 'idea';
+  return { ...p, status, postedManually: null };
+}
 const dowOf = (day: string) => new Date(`${day}T12:00:00Z`).getUTCDay();
 const nextDay = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
 

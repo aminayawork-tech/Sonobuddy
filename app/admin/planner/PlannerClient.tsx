@@ -12,6 +12,7 @@ import Link from 'next/link';
 import {
   ArrowLeft, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Image as ImageIcon, LayoutGrid,
   Copy, Download, Loader2, Plus, Send, Share2, Sparkles, Trash2, Video, X,
+  Undo2,
 } from 'lucide-react';
 import type { BufferChannel, PlannedMedia, PlannedPost, PlannerSettings, PostStatus } from '@/lib/social/types';
 import type { PublishedPost } from '@/lib/social/blog';
@@ -19,6 +20,7 @@ import BlogView from './BlogView';
 import SoundPanel from './SoundPanel';
 import WeekSound from './WeekSound';
 import { MonthPlan, TikTokList } from './MonthPlan';
+import { undoPosted } from '@/lib/social/monthPlan';
 import { APPS, FORMATS, GRID, SLOTS, type AppId, type Slot } from '@/lib/social/strategy';
 
 const TOKEN_KEY = 'sb_analytics_token';
@@ -942,7 +944,7 @@ function Editor(p: {
               </div>
             )}
 
-            {(d.media.length > 0 || d.caption.trim()) && <PostYourself post={d} onPosted={() => p.onSave({ ...d, status: 'posted', postedManually: new Date().toISOString() })} />}
+            {(d.media.length > 0 || d.caption.trim()) && <PostYourself post={d} onPosted={() => p.onSave({ ...d, status: 'posted', postedManually: new Date().toISOString() })} onUndo={() => p.onSave(undoPosted(d))} />}
 
             <div className="flex flex-wrap gap-2 pt-2">
               {!locked && (
@@ -1001,7 +1003,7 @@ async function downloadMedia(m: PlannedMedia, name: string) {
   }
 }
 
-function PostYourself({ post, onPosted }: { post: PlannedPost; onPosted: () => void }) {
+function PostYourself({ post, onPosted, onUndo }: { post: PlannedPost; onPosted: () => void; onUndo: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const canShareFiles = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function';
@@ -1059,6 +1061,9 @@ function PostYourself({ post, onPosted }: { post: PlannedPost; onPosted: () => v
         )}
         {post.status !== 'posted' && post.id && (
           <button onClick={onPosted} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 text-white text-[13px] font-semibold px-3 py-1.5"><Check size={14} /> Mark as posted</button>
+        )}
+        {post.status === 'posted' && post.postedManually && (
+          <button onClick={onUndo} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 text-[13px] font-semibold px-3 py-1.5"><Undo2 size={14} /> Not posted, undo</button>
         )}
       </div>
       {msg && <p className="text-[12px] text-slate-600">{msg}</p>}
