@@ -113,6 +113,10 @@ function DialControl({ dial, v, onChange }: { dial: Dial; v: number; onChange: (
   );
 }
 
+// Phones keep a video for a week. Raise this when a video is replaced under the
+// same name, so nobody keeps hearing the old one.
+const VIDEO_VERSION = 2;
+
 /**
  * Narrated explainer. The iPhone app is a bundled copy of the site without
  * /social, so it plays from the live site; both need a connection.
@@ -136,7 +140,7 @@ function Explainer({ file, onDone }: { file: string; onDone?: () => void }) {
     <video controls playsInline preload="none" poster={`/images/course/${file}.jpg`} aria-label="Explainer video with voice and captions"
       onPlay={() => recordEvent(`course:video:${file}`)} onEnded={() => { recordEvent(`course:video-end:${file}`); onDone?.(); }}
       className="mx-auto block w-auto max-w-full max-h-[62vh] aspect-[720/1106] rounded-2xl bg-slate-50">
-      <source src={`${host}/social/course/${file}.mp4`} type="video/mp4" onError={() => setFailed(true)} />
+      <source src={`${host}/social/course/${file}.mp4?v=${VIDEO_VERSION}`} type="video/mp4" onError={() => setFailed(true)} />
     </video>
   );
 }
