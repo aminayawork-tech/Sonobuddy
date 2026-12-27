@@ -5,7 +5,7 @@ module.exports=[
  },
  {
   "id": "why",
-  "text": "It comes down to the wall. An artery wall has three layers. In a true aneurysm, all three stretch together. It counts when the artery is at least fifty percent wider than normal. In a pseudoaneurysm, there's a hole. Blood leaks out, and the tissue around it holds it in. No real wall. It usually happens where a needle went in, like the groin."
+  "text": "It comes down to the wall. An artery wall has three layers. In a true aneurysm, all three stretch together. It counts when the artery is at least fifty percent wider than normal. In a pseudoaneurysm, there's a hole. Blood leaks out, and the tissue around it holds it in. There's no wall here. It usually happens where a needle went in, like the groin."
  },
  {
   "id": "aorta",
