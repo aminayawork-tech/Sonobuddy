@@ -302,7 +302,7 @@ export default function CoursePlayer({ lesson, number, next, practice, onBack, o
           <div className="max-w-md mx-auto px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] flex gap-2.5">
             {i > 0 && <button onClick={() => go(i - 1)} className="min-h-[50px] rounded-2xl bg-white/10 px-5 font-bold text-[15px]">Back</button>}
             <button onClick={() => go(i + 1)} disabled={!!st.check && !right}
-              className={`flex-1 min-h-[50px] rounded-2xl bg-sky-500 text-slate-950 font-bold text-[16px] disabled:bg-white/10 disabled:text-white/50 ${watched ? 'ring-4 ring-sky-300/50 motion-safe:animate-pulse' : ''}`}>
+              className={`flex-1 min-h-[50px] rounded-2xl bg-sky-500 text-slate-950 font-bold text-[16px] disabled:bg-white/10 disabled:text-white/50 ${watched ? 'ring-4 ring-sky-300/60 shadow-lg shadow-sky-500/50' : ''}`}>
               {st.check && !right ? 'Pick an answer' : i + 1 >= lesson.steps.length ? 'Finish' : watched ? 'Next: try it' : 'Next'}
             </button>
           </div>
