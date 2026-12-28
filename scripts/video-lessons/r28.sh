@@ -1,0 +1,1 @@
+printf '%s\n' "brpos br-patient-positioning" "brclk br-clock-face-labeling" "brrad br-radial-and-antiradial-scanning" "brtrn br-transducer-and-focal-zone-optimization" "brcmp br-spatial-compounding-and-harmonics" "brela br-breast-elastography" "brdop br-breast-doppler-settings" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r28.log 2>&1; echo ALLDONE >> r28.log
