@@ -9,7 +9,7 @@ module.exports=[
  },
  {
   "id": "order",
-  "text": "Exit one is the celiac. It splits into the arteries for the liver, the spleen, and the stomach. From the side, it looks like a seagull. Exit two is the SMA. It feeds the bowel. Then come the two renal arteries, one for each kidney."
+  "text": "Exit one is the celiac. It splits into the arteries for the liver, the spleen, and the stomach. On a cross cut, it looks like a seagull. Exit two is the SMA. It feeds the bowel. Then come the two renal arteries, one for each kidney."
  },
  {
   "id": "size",
