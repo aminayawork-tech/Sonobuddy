@@ -1,0 +1,1 @@
+printf '%s\n' "splna ab-normal-spleen-and-variants" "spbig ab-splenomegaly" "spinf ab-splenic-infarct-and-trauma" "spfoc ab-focal-splenic-lesions" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r20.log 2>&1; echo ALLDONE >> r20.log
