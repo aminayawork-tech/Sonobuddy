@@ -13,7 +13,7 @@ module.exports=[
  },
  {
   "id": "cyst",
-  "text": "Next, a cyst. It's black, and bright behind. If the wall has calcium, or it's messy inside, think of an old injury."
+  "text": "Next, the cyst. It's black, and bright behind. If the wall has calcium, or it's messy inside, think of an old injury."
  },
  {
   "id": "heman",
