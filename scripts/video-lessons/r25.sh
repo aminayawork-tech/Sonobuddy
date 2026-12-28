@@ -1,0 +1,1 @@
+printf '%s\n' "thyan ab-thyroid-anatomy-and-thyroiditis" "thynd ab-thyroid-nodules-and-ti-rads" "prtnk ab-parathyroid-neck-nodes-and-salivary-glands" "acscr ab-acute-scrotum" "tstms ab-testicular-masses-and-varicocele" "prost ab-prostate-basics" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r25.log 2>&1; echo ALLDONE >> r25.log
