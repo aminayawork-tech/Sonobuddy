@@ -29,6 +29,6 @@ module.exports=[
  },
  {
   "id": "remember",
-  "text": "Here's the line to remember. Wall, three. Duct, six. Now try the quick check. Next, gallstones."
+  "text": "Here's the line to remember. Three for the wall. Six for the duct. Now try the quick check. Next, gallstones."
  }
 ]

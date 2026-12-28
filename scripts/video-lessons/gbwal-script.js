@@ -29,6 +29,6 @@ module.exports=[
  },
  {
   "id": "remember",
-  "text": "Here's the line to remember. Comet tails are harmless. A polyp, think ten. Now try the quick check. Next, a blocked bile duct."
+  "text": "Here's the line to remember. Comet tails are harmless. For polyps, the number is ten. Now try the quick check. Next, a blocked bile duct."
  }
 ]
