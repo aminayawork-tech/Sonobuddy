@@ -1,0 +1,1 @@
+printf '%s\n' "ptprp ab-patient-preparation-and-infection-control" "biopy ab-ultrasound-guided-biopsy-and-paracentesis" "ceusb ab-contrast-enhanced-ultrasound-basics" "scpro ab-scanning-protocols-and-measurement-technique" "crits ab-critical-findings-communication" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r26.log 2>&1; echo ALLDONE >> r26.log

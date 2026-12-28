@@ -1,0 +1,1 @@
+printf '%s\n' "bmsus br-suspicious-sonographic-features" "bmidc br-invasive-ductal-carcinoma" "bmilc br-invasive-lobular-carcinoma" "bmdcs br-ductal-carcinoma-in-situ" "bmibc br-inflammatory-breast-cancer" "bmcir br-circumscribed-carcinomas" "bmstg br-staging-basics" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r30.log 2>&1; echo ALLDONE >> r30.log

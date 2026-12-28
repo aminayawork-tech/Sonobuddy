@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/198637314403/scratchpad/tts; for i in bncys bncpx bnfib bnfcc bnpap bnmas bnfat bngyn; do ve/bin/python say.py $i af_heart 0.95; ffmpeg -v error -y -i ../yt/au-$i/all.mp3 -ar 16000 -ac 1 x-$i.wav; ffmpeg -v error -y -i ../yt/au-$i/all.mp3 -af loudnorm=I=-16 -b:a 96k ../voice-$i.mp3; done > v27.log 2>&1; echo VOICEDONE >> v27.log

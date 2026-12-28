@@ -1,0 +1,1 @@
+printf '%s\n' "bncys br-simple-cyst" "bncpx br-complicated-and-complex-cystic-masses" "bnfib br-fibroadenoma" "bnfcc br-fibrocystic-change" "bnpap br-intraductal-papilloma" "bnmas br-mastitis-abscess-and-galactocele" "bnfat br-fat-necrosis-and-lipoma" "bngyn br-gynecomastia" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r29.log 2>&1; echo ALLDONE >> r29.log

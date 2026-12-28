@@ -1,0 +1,1 @@
+printf '%s\n' "gbana ab-normal-biliary-anatomy" "stonz ab-gallstones-and-sludge" "cholec ab-acute-cholecystitis" "gbwal ab-gallbladder-wall-lesions" "obstr ab-biliary-obstruction" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r18.log 2>&1; echo ALLDONE >> r18.log

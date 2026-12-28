@@ -1,0 +1,1 @@
+printf '%s\n' "kdnor ab-normal-kidney-and-congenital-variants" "kdcys ab-renal-cysts-and-bosniak" "kdhyd ab-hydronephrosis-and-urolithiasis" "kdmed ab-medical-renal-disease" "kdmas ab-solid-renal-masses" "kdtx ab-renal-transplant-complications" "bladr ab-bladder-and-adrenal-masses" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r21.log 2>&1; echo ALLDONE >> r21.log

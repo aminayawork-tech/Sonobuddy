@@ -1,0 +1,1 @@
+printf '%s\n' "couin ab-couinaud-liver-segments" "difliv ab-diffuse-liver-disease" "benliv ab-benign-liver-masses" "malliv ab-malignant-liver-lesions" "porthy ab-portal-hypertension-and-tips" "livtx ab-liver-transplant-doppler" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r17.log 2>&1; echo ALLDONE >> r17.log

@@ -1,0 +1,1 @@
+printf '%s\n' "pnana ab-pancreatic-anatomy" "pnacu ab-acute-pancreatitis" "pnchr ab-chronic-pancreatitis-and-pseudocyst" "pnca ab-pancreatic-adenocarcinoma" "pncys ab-pancreatic-cystic-and-neuroendocrine-tumors" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r19.log 2>&1; echo ALLDONE >> r19.log

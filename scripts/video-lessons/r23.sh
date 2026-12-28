@@ -1,0 +1,1 @@
+printf '%s\n' "aobra ab-aorta-and-visceral-branches" "aoaaa ab-aortic-aneurysm-and-dissection" "ivchv ab-ivc-and-hepatic-veins" "rasdp ab-renal-artery-stenosis-doppler" "retro ab-retroperitoneal-masses-and-fibrosis" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r23.log 2>&1; echo ALLDONE >> r23.log

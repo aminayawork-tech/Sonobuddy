@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PJ;src:url(pj.woff2);font-weight:200 800}*{box-sizing:border-box;margin:0}
+html,body{width:100vw;height:100vh;overflow:hidden;background:#0D1626}
+.stage{position:absolute;left:50%;top:0;width:var(--w);height:var(--h);transform-origin:top center;transform:translateX(-50%) scale(var(--s));font-family:PJ;color:#fff;overflow:hidden}
+.glow{position:absolute;left:50%;margin-left:-360px;top:420px;width:720px;height:720px;border-radius:50%;background:radial-gradient(circle,#17305a 0%,#12223D 52%,rgba(13,22,38,0) 72%)}
+.badge{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;background:rgba(58,188,131,.14);border:1px solid rgba(58,188,131,.35);color:#7EE0B0;font-weight:700;font-size:13px;white-space:nowrap}
+h1{position:absolute;width:100%;text-align:center;font-weight:800;font-size:46px;line-height:1.04;letter-spacing:-.035em}h1 span{color:#5FD39C}
+p{position:absolute;width:100%;text-align:center;color:#AEB8C8;font-size:16.5px;line-height:1.45;font-weight:500}
+.phone{position:absolute;left:50%;transform:translateX(-50%);background:#05080F;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 1.5px #2A3346}
+.screen{width:100%;height:100%;overflow:hidden;position:relative;background:linear-gradient(#E3F5EA 50%,#fff 50%)}.screen>img{width:100%;display:block;margin-top:20px}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:84px;height:25px;border-radius:20px;background:#05080F;z-index:2}
+.tile{position:absolute;width:132px;border-radius:16px;box-shadow:0 22px 44px -12px rgba(0,0,0,.65)}.tile img{width:100%;display:block;border-radius:16px}
+.tile b{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);background:#2FA874;font-weight:800;font-size:15px;padding:5px 14px;border-radius:99px;white-space:nowrap}
+.play{position:absolute;left:50%;top:52%;width:38px;height:38px;margin:-19px;border-radius:50%;background:#2FA874;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+</style></head><body><div class="stage"><div class="glow"></div>
+<div class="badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="#7EE0B0"><path d="M6 4v16l14-8z"/></svg>New: video lessons</div>
+<h1>Watch it.<br><span>Finally get it.</span></h1><p class="sub">Short videos in plain English, for every<br>RVT, SPI and Abdomen lesson.</p>
+<div class="phone"><div class="screen"><div class="island"></div><img id="m"></div></div>
+<div class="tile" id="a"><img src="fr/mir/120.jpg"><i class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg></i><b>SPI</b></div>
+<div class="tile" id="b"><img src="fr/apt/110.jpg"><i class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg></i><b>Abdomen</b></div></div>
+<script>
+const r=innerWidth/innerHeight,$=s=>document.querySelector(s),L=r>.7?'pad':r>.55?'play':'tall',W=L=='pad'?620:430,H=W/r,st=$('.stage').style;st.setProperty('--w',W+'px');st.setProperty('--h',H+'px');st.setProperty('--s',innerWidth/W);
+const c={tall:{b:52,h:92,p:205,t:292,w:296,ph:640,ro:50,pd:9,ay:610,by:682},play:{b:36,h:74,p:184,t:262,w:296,ph:640,ro:50,pd:9,ay:500,by:530},pad:{b:36,h:74,p:186,t:262,w:440,ph:590,ro:28,pd:10,ay:470,by:560}}[L];
+$('.badge').style.top=c.b+'px';$('h1').style.top=c.h+'px';$('p').style.top=c.p+'px';Object.assign($('.phone').style,{top:c.t+'px',width:c.w+'px',height:c.ph+'px',borderRadius:c.ro+'px',padding:c.pd+'px'});$('.screen').style.borderRadius=(c.ro-8)+'px';
+if(L=='pad'){$('.island').remove();$('h1').innerHTML='Watch it. <span>Finally get it.</span>';$('h1').style.fontSize='48px';$('h1').style.top='78px';$('p').style.top='142px';$('.phone').style.top='212px';$('.phone').style.height='640px';for(const e of['#a','#b'])$(e).style.width='150px'}
+$('#m').src=L=='pad'?'ipad-play2.png':'play2.png';
+Object.assign($('#a').style,{left:'10px',top:c.ay+'px',transform:'rotate(-5deg)'});Object.assign($('#b').style,{right:'10px',top:c.by+'px',transform:'rotate(5deg)'});
+</script></body></html>
