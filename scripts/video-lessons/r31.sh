@@ -1,0 +1,1 @@
+printf '%s\n' "bides br-bi-rads-mass-descriptors" "biass br-associated-features-and-special-cases" "bicat br-bi-rads-assessment-categories" "bimam br-mammographic-correlation" "bimri br-mri-correlation-and-second-look-ultrasound" "birep br-reporting-and-follow-up" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r31.log 2>&1; echo ALLDONE >> r31.log
