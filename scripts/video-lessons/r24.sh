@@ -1,0 +1,1 @@
+printf '%s\n' "bwlay ab-bowel-wall-layers-and-ibd" "appdx ab-acute-appendicitis" "pylor ab-hypertrophic-pyloric-stenosis" "intus ab-intussusception" "ascit ab-ascites-and-abscess" "herni ab-abdominal-wall-hernias-and-masses" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r24.log 2>&1; echo ALLDONE >> r24.log
