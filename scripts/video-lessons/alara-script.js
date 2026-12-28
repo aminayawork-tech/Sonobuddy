@@ -17,7 +17,7 @@ module.exports=[
  },
  {
   "id": "int",
-  "text": "The exam also asks about intensity. There are many ways to measure it. S P T P is the biggest. S A T A is the smallest. And S P T A is the one linked to heat."
+  "text": "The exam also asks about intensity. There are many ways to measure it. The biggest is S P T P. The smallest is S A T A. And the one linked to heat is S P T A."
  },
  {
   "id": "duty",

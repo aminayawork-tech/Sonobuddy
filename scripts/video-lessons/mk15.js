@@ -2,7 +2,7 @@ const fs=require('fs');const S={
 pflow:[['question',"You make a pipe half as wide. How much harder is it to push water through? Twice as hard? Four times? It's sixteen times. Why so much?"],
 ['why',"Think of drinking a milkshake. With a big straw, it's easy. With a tiny straw, you pull and pull, and almost nothing comes. The straw is fighting you. That fight is called resistance."],
 ['push',"Blood needs a push. It always goes from high pressure to low pressure. A bigger push means more flow. More resistance means less flow."],
-['three',"Three things make resistance go up. A longer vessel. Thicker blood. And a smaller vessel. Double the length, and the resistance doubles. But cut the radius in half, and it goes up sixteen times."],
+['three',"Three things make resistance go up. A longer vessel. Blood that is thicker. And a smaller vessel. Double the length, and the resistance doubles. But cut the radius in half, and it goes up sixteen times."],
 ['body',"So size matters most. That's why your tiniest arteries, the arterioles, are in charge. They open and close, to decide where the blood goes."],
 ['roads',"Now think of roads. One road after another adds up. But open more roads side by side, and it gets easier. That's what happens when you exercise. More vessels open, and the resistance drops."],
 ['traps',"Two exam traps. Flow is how much blood. Velocity is how fast. They are not the same. And if the radius is cut in half, the flow drops to one sixteenth."],
@@ -51,7 +51,7 @@ alara:[['question',"Your picture is too dark. You can turn up the power, or turn
 ['why',"Think of a friend who is hard to hear. You can make them shout. Or you can turn up your hearing aid. The hearing aid doesn't bother anyone. That's your gain."],
 ['alara',"So turn up the gain first. Power puts more sound into your patient. Gain doesn't. This rule is called ALARA. It means, as low as reasonably achievable."],
 ['how',"Here's how you do it. Gain before power. Scan only as long as you need to. Watch your T I and your M I. And be extra careful with a baby before birth, and with the eye."],
-['int',"The exam also asks about intensity. There are many ways to measure it. S P T P is the biggest. S A T A is the smallest. And S P T A is the one linked to heat."],
+['int',"The exam also asks about intensity. There are many ways to measure it. The biggest is S P T P. The smallest is S A T A. And the one linked to heat is S P T A."],
 ['duty',"Why is the average so small? Because your probe is quiet most of the time. It sends a tiny pulse, and then it listens."],
 ['traps',"Two exam traps. For a dark picture, the first step is gain, not power. And for heat, the answer is S P T A, even though S P T P is bigger."],
 ['remember',"Here's the line to remember. Gain first. Power last. Now try the quick check. Next, how do you know your machine is right?"]],
@@ -70,6 +70,6 @@ stats:[['question',"Your test says there's a clot. But is it right? Tests can be
 ['pred',"Predictive value turns it around. It starts with your answer. You said positive. How often were you right? That's positive predictive value. You said negative. How often were you right? That's negative predictive value."],
 ['calc',"Let's try one. A hundred people have a clot. Your test finds ninety, and misses ten. So the sensitivity is ninety percent."],
 ['acc',"Accuracy is the easy one. Take every right answer, and divide by everyone you tested."],
-['traps',"Two exam traps. A false negative is a missed disease. A false positive is a false alarm. Don't mix them up. And when a disease is more common, sensitivity does not change, but positive predictive value goes up."],
+['traps',"Two exam traps. A false negative means you missed the disease. A false positive means a false alarm. Don't mix them up. And when a disease is more common, sensitivity does not change, but positive predictive value goes up."],
 ['remember',"Here's the line to remember. Sensitivity finds the sick. Specificity clears the healthy. Now try the quick check. You finished the whole course."]]};
 for(const k in S){fs.writeFileSync(k+'-script.js','module.exports='+JSON.stringify(S[k].map(([id,text])=>({id,text})),null,1));console.log(k,S[k].map(x=>x[1]).join(' ').split(/\s+/).length)}

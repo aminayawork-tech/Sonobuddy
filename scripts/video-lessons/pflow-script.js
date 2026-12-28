@@ -13,7 +13,7 @@ module.exports=[
  },
  {
   "id": "three",
-  "text": "Three things make resistance go up. A longer vessel. Thicker blood. And a smaller vessel. Double the length, and the resistance doubles. But cut the radius in half, and it goes up sixteen times."
+  "text": "Three things make resistance go up. A longer vessel. Blood that is thicker. And a smaller vessel. Double the length, and the resistance doubles. But cut the radius in half, and it goes up sixteen times."
  },
  {
   "id": "body",

@@ -29,7 +29,7 @@ module.exports=[
  },
  {
   "id": "traps",
-  "text": "Two exam traps. A false negative is a missed disease. A false positive is a false alarm. Don't mix them up. And when a disease is more common, sensitivity does not change, but positive predictive value goes up."
+  "text": "Two exam traps. A false negative means you missed the disease. A false positive means a false alarm. Don't mix them up. And when a disease is more common, sensitivity does not change, but positive predictive value goes up."
  },
  {
   "id": "remember",
