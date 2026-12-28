@@ -1,0 +1,27 @@
+// Fun-fact marketing videos, one per app (style of "Built for babies?")
+const fs=require('fs');const S={
+fclit:[['hook',"There's a barbecue lighter hiding inside your ultrasound probe."],
+['intro',"Not the flame. The trick. And there are three places it's been hiding."],
+['one',"One. The lighter. Click the button, and a tiny hammer hits a crystal. Squeeze a crystal like that, and it makes electricity. Enough to jump as a spark. Two brothers figured this out in 1880. Jacques and Pierre Curie. Yes, that Curie. He later married Marie."],
+['two',"Two. The watch. Now do it backwards. Give a crystal electricity, and it moves. Inside a quartz watch, a tiny crystal shakes more than thirty two thousand times a second. That's how it keeps time."],
+['three',"Three. The probe. It does both. Electricity goes in, and the crystals shake. That's the sound you send. Then the echo comes back, and squeezes them. That's your picture."],
+['pay',"So every picture you've ever taken started with a squeeze. That's also why you never, ever drop the probe."],
+['app',"SonoBuddy explains the whole machine like this. What each knob does, and why. Right on your phone."],
+['outro',"SonoBuddy. Free to download on iPhone and Android."]],
+fctrn:[['hook',"The science behind hearing a baby's heartbeat was proved by trumpet players, on a train."],
+['intro',"It was 1845. And yes, this really happened."],
+['one',"One. The idea. A few years before, Christian Doppler said that moving changes a wave. Coming at you, it gets squeezed. Going away, it gets stretched. But could anybody prove it?"],
+['two',"Two. The train. A young Dutch scientist put trumpet players on an open train car. Then he put musicians next to the track, just to listen. The first try got snowed out. So in June, they tried again. As the train came closer, the note sounded high. As it went by, the note dropped. Doppler was right."],
+['three',"Three. The baby. Now trade the train for a tiny heart. The probe sends out a sound. The heart is moving, so the echo comes back a little different. The machine turns that difference into the beat you hear."],
+['pay',"Same trick. Much smaller train."],
+['app',"And yes, Doppler is on your exam. SonoBuddy Registry Prep teaches it with short videos you'll actually remember."],
+['outro',"SonoBuddy Registry Prep. Start free on iPhone and Android."]],
+fcbab:[['hook',"That 3D baby picture on the fridge? It isn't a photo."],
+['intro',"There's no camera. There's no light. It's made of sound. Here's how."],
+['one',"One. The slices. A regular ultrasound picture is one thin slice, like one slice of bread. Take a lot of slices, side by side, and you've got the whole loaf."],
+['two',"Two. The computer. In the nineteen eighties, a doctor in Tokyo put a probe on a mechanical arm, so a computer knew where every slice belonged. Then the computer stacked them up. It was way too slow to watch live. But it worked. A baby, in 3D."],
+['three',"Three. The paint. The computer finds where the water stops, and the skin starts. Then it adds light, and shadow, and that warm golden color. The baby is real. The color isn't."],
+['pay',"So that pretty picture is built from gray ones. And the gray ones are where sonographers do most of their work."],
+['app',"Want to learn to read them? SonoBuddy AI labels the parts, and shows you what to look for."],
+['outro',"SonoBuddy AI. A study tool, not a diagnosis. Free to try on iPhone and Android."]]};
+for(const k in S){fs.writeFileSync(k+'-script.js','module.exports='+JSON.stringify(S[k].map(([id,text])=>({id,text})),null,1));console.log(k,S[k].map(x=>x[1]).join(' ').split(/\s+/).length)}
