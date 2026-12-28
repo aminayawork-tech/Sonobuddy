@@ -1,0 +1,1 @@
+printf '%s\n' "brzon br-breast-zones-and-layers" "brcoo br-cooper-ligaments" "brtdl br-terminal-ductal-lobular-unit" "brlym br-lymphatic-drainage" "brlif br-physiologic-changes-across-life" "brvar br-normal-variants-and-mimics" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r27.log 2>&1; echo ALLDONE >> r27.log
