@@ -9,7 +9,7 @@ module.exports=[
  },
  {
   "id": "one",
-  "text": "One. The lighter. Click the button, and a tiny hammer hits a crystal. Squeeze a crystal like that, and it makes electricity. Enough to jump as a spark. Two brothers figured this out in 1880. Jacques and Pierre Curie. Yes, that Curie. He later married Marie."
+  "text": "One. The lighter. Click the button, and a tiny hammer hits a crystal. Squeeze a crystal like that, and it makes electricity. Enough to jump as a spark. Two brothers figured this out in eighteen eighty. Jacques and Pierre Curie. Yes, that Curie. He later married Marie."
  },
  {
   "id": "two",

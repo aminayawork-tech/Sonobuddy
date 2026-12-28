@@ -5,7 +5,7 @@ module.exports=[
  },
  {
   "id": "intro",
-  "text": "It was 1845. And yes, this really happened."
+  "text": "It was eighteen forty five. And yes, this really happened."
  },
  {
   "id": "one",
