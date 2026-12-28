@@ -9,6 +9,7 @@ import { aiDemoPosts } from './aiDemo';
 import { storyVideoPosts } from './storyVideos';
 import { threeAppsPosts } from './threeApps';
 import { janNotePosts } from './janNotes';
+import { prepVideoPosts } from './prepVideos';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -46,4 +47,5 @@ export const PACKS: Pack[] = [
   { id: 'pack-story-videos', posts: storyVideoPosts },
   { id: 'pack-three-apps', posts: threeAppsPosts },
   { id: 'pack-notes-jan-2027', posts: janNotePosts },
+  { id: 'pack-prep-videos', posts: prepVideoPosts },
 ];
