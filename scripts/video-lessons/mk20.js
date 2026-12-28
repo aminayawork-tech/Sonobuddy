@@ -43,7 +43,7 @@ kdtx:[['question',"Your patient has a new kidney. But it's not in their back. It
 ['artery',"If the artery is too narrow, you'll see very high speeds, right where it was sewn in. Past that spot, the waves look small and slow."],
 ['fluid',"Next, look for fluid, and ask when the surgery was. Blood and urine leaks come early. A lymphocele is the most common, and it comes later, about four to eight weeks."],
 ['traps',"Two exam traps. A high resistive index doesn't prove rejection. Many things can raise it. Only a biopsy can tell. And right after surgery, the usual reason for a slow start is tired, injured tubes inside the kidney."],
-['remember',"Here's the line to remember. No flow in the vein, and backward flow in the artery. Think clot, and call now. Now try the quick check. Next, the bladder and the adrenals."]],
+['remember',"Here's the line to remember. No flow in the vein, and backward flow in the artery. Think of a clot, and call right away. Now try the quick check. Next, the bladder and the adrenals."]],
 bladr:[['question',"Your patient sees blood in their urine. It doesn't hurt. You scan the bladder, and there's a lump on the wall. Is it a blood clot, or a tumor?"],
 ['why',"Think of a snow globe. Tip it over, and the snow moves. But the little house stays put. It's stuck to the bottom. Now roll your patient, and watch the lump."],
 ['moves',"If it moves, and has no flow, think of a clot. If it moves, and has a shadow, think of a stone. But if it stays stuck, and has blood flow, that's concern for a tumor."],

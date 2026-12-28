@@ -29,6 +29,6 @@ module.exports=[
  },
  {
   "id": "remember",
-  "text": "Here's the line to remember. No flow in the vein, and backward flow in the artery. Think clot, and call now. Now try the quick check. Next, the bladder and the adrenals."
+  "text": "Here's the line to remember. No flow in the vein, and backward flow in the artery. Think of a clot, and call right away. Now try the quick check. Next, the bladder and the adrenals."
  }
 ]
