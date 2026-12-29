@@ -10,6 +10,7 @@ import { storyVideoPosts } from './storyVideos';
 import { threeAppsPosts } from './threeApps';
 import { janNotePosts } from './janNotes';
 import { prepVideoPosts } from './prepVideos';
+import { factVideoPosts } from './factVideos';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -48,4 +49,8 @@ export const PACKS: Pack[] = [
   { id: 'pack-three-apps', posts: threeAppsPosts },
   { id: 'pack-notes-jan-2027', posts: janNotePosts },
   { id: 'pack-prep-videos', posts: prepVideoPosts },
+  // Loads the promo again if a planner marked it as loaded without the post.
+  // Adds nothing if it's already there.
+  { id: 'pack-prep-videos-2', posts: prepVideoPosts },
+  { id: 'pack-fact-videos', posts: factVideoPosts },
 ];
