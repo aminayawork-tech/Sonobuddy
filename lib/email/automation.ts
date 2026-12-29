@@ -28,6 +28,8 @@ export interface SavedEmail {
   sentCount?: number;
   createdAt: string;
   updatedAt: string;
+  /** Owner's address, for one extra copy when a scheduled email goes out. */
+  copyTo?: string;
 }
 
 const lib = (app: EmailApp) => keyOf(app, 'library');
@@ -58,6 +60,7 @@ export async function saveEmail(redis: Cfg, input: Partial<SavedEmail>, app: Ema
     audience: input.audience ? cleanAudience(input.audience) : prev?.audience ?? ALL,
     status: prev?.status ?? 'draft',
     sendOn: prev?.sendOn,
+    copyTo: prev?.copyTo,
     createdAt: prev?.createdAt ?? now,
     updatedAt: now,
   };
@@ -69,7 +72,7 @@ export async function deleteEmail(redis: Cfg, id: string, app: EmailApp = 'prep'
   await redisCommand(redis, ['HDEL', lib(app), id]);
 }
 
-export async function scheduleEmail(redis: Cfg, id: string, sendOn: string | null, app: EmailApp = 'prep'): Promise<SavedEmail> {
+export async function scheduleEmail(redis: Cfg, id: string, sendOn: string | null, app: EmailApp = 'prep', copyTo?: string): Promise<SavedEmail> {
   const e = await getEmail(redis, id, app);
   if (!e) throw new Error('Email not found.');
   if (e.status === 'sent') throw new Error('This email was already sent.');
@@ -78,13 +81,17 @@ export async function scheduleEmail(redis: Cfg, id: string, sendOn: string | nul
     if (!cleanDraft(e)) throw new Error('Add a subject and a message first.');
     if (!postalAddress()) throw new Error('Add your mailing address first (EMAIL_POSTAL_ADDRESS in Vercel).');
   }
-  const next: SavedEmail = { ...e, status: sendOn ? 'scheduled' : 'draft', sendOn: sendOn ?? undefined, updatedAt: new Date().toISOString() };
+  const next: SavedEmail = { ...e, status: sendOn ? 'scheduled' : 'draft', sendOn: sendOn ?? undefined, copyTo: sendOn ? copyTo : undefined, updatedAt: new Date().toISOString() };
   await redisCommand(redis, ['HSET', lib(app), id, JSON.stringify(next)]);
   return next;
 }
 
-/** Send a saved email now to its audience, and keep it in the library as sent. */
-export async function sendSavedEmail(redis: Cfg, id: string, members?: Member[], app: EmailApp = 'prep') {
+/**
+ * Send a saved email now to its audience, and keep it in the library as sent.
+ * `copyTo` gets one extra copy: admin accounts are never in the audience, so
+ * without it the owner wouldn't see what went out. The copy isn't counted.
+ */
+export async function sendSavedEmail(redis: Cfg, id: string, members?: Member[], app: EmailApp = 'prep', copyTo?: string) {
   const e = await getEmail(redis, id, app);
   if (!e) throw new Error('Email not found.');
   if (e.status === 'sent') throw new Error('This email was already sent.');
@@ -98,7 +105,17 @@ export async function sendSavedEmail(redis: Cfg, id: string, members?: Member[],
     const r = await sendCampaign(redis, draft, e.audience, { reach, skipped: skippedUnsubscribed, app });
     const done: SavedEmail = { ...e, status: 'sent', sendOn: undefined, sentAt: new Date().toISOString(), sentCount: r.sent, updatedAt: new Date().toISOString() };
     await redisCommand(redis, ['HSET', lib(app), id, JSON.stringify(done)]);
-    return r;
+    const copy = copyTo ?? e.copyTo;
+    let copied: boolean | undefined;
+    const address = postalAddress();
+    if (copy && address && r.sent && !reach.some((m) => m.email.trim().toLowerCase() === copy)) {
+      // The audience already has the email, so a failed copy must not look like a failed send.
+      try {
+        await new Promise((ok) => setTimeout(ok, 600)); // Resend's per-second limit
+        copied = !!(await sendAll(draft, [{ email: copy, name: null }], 'copy', address, app)).ids[0];
+      } catch { copied = false; }
+    }
+    return { ...r, copied };
   } finally {
     await redisCommand(redis, ['DEL', keyOf(app, `sending:${id}`)]);
   }

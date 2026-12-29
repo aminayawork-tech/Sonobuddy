@@ -285,6 +285,9 @@ function Editor({ email, s, api, reload, ready, canSend, testTo, setTestTo, send
   const [note, setNote] = useState<Note>(null);
   const [confirming, setConfirming] = useState(false);
   const [sendOn, setSendOn] = useState(email.sendOn ?? '');
+  const [wantCopy, setWantCopy] = useState(true);
+  const myEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(testTo.trim()) ? testTo.trim() : '';
+  const copyTo = wantCopy && myEmail ? myEmail : undefined;
 
   // Save a moment after typing stops (only when something actually changed).
   const lastSaved = useRef(JSON.stringify({ name: email.name, subject: email.subject, body: email.body, audience: email.audience ?? ALL }));
@@ -318,7 +321,7 @@ function Editor({ email, s, api, reload, ready, canSend, testTo, setTestTo, send
   const doTest = async () => { setBusy('test'); setNote(null); setNote(await sendTest(subject, body)); setBusy(null); };
   const doSchedule = async (date: string | null) => {
     setBusy('schedule'); setNote(null);
-    const { res, b } = await api({ action: 'schedule', id: email.id, sendOn: date });
+    const { res, b } = await api({ action: 'schedule', id: email.id, sendOn: date, copyTo });
     setBusy(null);
     if (res.ok && b.email) { onChange(b.email); setNote({ ok: true, text: date ? `Scheduled. It goes out the morning of ${dateLabel(date)}, around 9 AM Eastern.` : 'Unscheduled. It’s a draft again.' }); }
     else setNote({ ok: false, text: b.error || 'Couldn’t schedule it.' });
@@ -326,9 +329,9 @@ function Editor({ email, s, api, reload, ready, canSend, testTo, setTestTo, send
   const doSend = async () => {
     if (!reach) return;
     setBusy('send'); setNote(null);
-    const { res, b } = await api({ action: 'sendEmail', id: email.id, expect: reach.count });
+    const { res, b } = await api({ action: 'sendEmail', id: email.id, expect: reach.count, copyTo });
     setBusy(null); setConfirming(false);
-    if (res.ok) { setNote({ ok: true, text: `Sent to ${b.sent.toLocaleString()} people${b.failed ? `. ${b.failed} didn’t go out: ${b.error ?? 'Resend refused them'}` : ''}.` }); await reload(); }
+    if (res.ok) { setNote({ ok: true, text: `Sent to ${b.sent.toLocaleString()} people${b.failed ? `. ${b.failed} didn’t go out: ${b.error ?? 'Resend refused them'}` : ''}.${b.copied ? ` Your copy went to ${copyTo}.` : b.copied === false ? ' Your own copy didn’t go out.' : ''}` }); await reload(); }
     else { setNote({ ok: false, text: b.error || 'The email didn’t send.' }); if (b.count != null) setReach({ ...reach, count: b.count }); }
   };
 
@@ -368,6 +371,12 @@ function Editor({ email, s, api, reload, ready, canSend, testTo, setTestTo, send
 
           <div className="border-t border-slate-100 pt-4 space-y-3">
             <TestRow testTo={testTo} setTestTo={setTestTo} busy={busy === 'test'} disabled={busy !== null || !hasContent || s.missing.includes('RESEND_API_KEY')} onTest={doTest} />
+            {!locked && email.status !== 'scheduled' && (
+              <label className="flex items-start gap-2 text-[13px] text-slate-600">
+                <input type="checkbox" checked={wantCopy && !!myEmail} disabled={!myEmail} onChange={(e) => setWantCopy(e.target.checked)} className="mt-0.5 w-4 h-4 accent-emerald-600" />
+                <span>{myEmail ? <>Send me a copy too, at <b className="text-slate-800 break-all">{myEmail}</b></> : 'Type your email above to get a copy too'}. Your own account is never on the list.</span>
+              </label>
+            )}
             {!locked && (
               email.status === 'scheduled' && email.sendOn ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">

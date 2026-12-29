@@ -17,6 +17,11 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 const json = (b: unknown, status = 200) => NextResponse.json(b, { status, headers: noStore });
+/** A usable address, lowercased, or undefined. */
+const cleanTo = (v: unknown) => {
+  const to = typeof v === 'string' ? v.trim().toLowerCase() : '';
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) ? to : undefined;
+};
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Setup status, the email library, automatic emails, and past sends. */
@@ -111,7 +116,7 @@ export async function POST(req: NextRequest) {
         await deleteEmail(g.cfg, String(b.id ?? ''), app);
         return json({ ok: true });
       case 'schedule':
-        return json({ email: await scheduleEmail(g.cfg, String(b.id ?? ''), b.sendOn ? String(b.sendOn) : null, app) });
+        return json({ email: await scheduleEmail(g.cfg, String(b.id ?? ''), b.sendOn ? String(b.sendOn) : null, app, cleanTo(b.copyTo)) });
       case 'sendEmail': {
         const e = await getEmail(g.cfg, String(b.id ?? ''), app);
         if (!e) return json({ error: 'Email not found.' }, 404);
@@ -124,9 +129,9 @@ export async function POST(req: NextRequest) {
         if (!Number.isFinite(expect) || Math.abs(reach.length - expect) > Math.max(5, expect * 0.1)) {
           return json({ error: `The audience is now ${reach.length} people. Check it and confirm again.`, count: reach.length }, 409);
         }
-        const r = await sendSavedEmail(g.cfg, e.id, members, app);
+        const r = await sendSavedEmail(g.cfg, e.id, members, app, cleanTo(b.copyTo));
         if (r.count && r.failed === r.count) return json({ error: r.error || 'Resend didn’t accept the emails.' }, 502);
-        return json({ ok: true, sent: r.sent, failed: r.failed, error: r.error });
+        return json({ ok: true, sent: r.sent, failed: r.failed, error: r.error, copied: r.copied });
       }
       case 'saveAutomation':
         return json({ config: await saveAutomation(g.cfg, String(b.id ?? '') as AutomationId, b, app) });
