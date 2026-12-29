@@ -13,7 +13,7 @@ module.exports=[
  },
  {
   "id": "nums",
-  "text": "How tight is it? Remember three numbers. The speed is four meters per second or more. The average pressure difference is forty or more. And the opening is less than one square centimeter. Four, forty, one. That's severe."
+  "text": "How tight is it? Remember three numbers. The speed is four meters per second or more. The average pressure difference is forty or more. And the opening is less than one square centimeter. Four. Forty. One. That's severe."
  },
  {
   "id": "windows",
@@ -29,6 +29,6 @@ module.exports=[
  },
  {
   "id": "remember",
-  "text": "Here's the line to remember. Four, forty, one. And never grade it from just one window. Now try the quick check. Next, a valve born with two flaps."
+  "text": "Here's the line to remember. Four. Forty. One. And never grade it from just one window. Now try the quick check. Next, a valve born with two flaps."
  }
 ]
