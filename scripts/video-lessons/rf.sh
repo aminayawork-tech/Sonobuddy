@@ -1,0 +1,5 @@
+cd /tmp/claude-0/s/198637314403/scratchpad/yt; mkdir -p ../marketing-facts-videos
+one(){ k=$1; o=$2; mus=$3; node fact.js $k video 0 8 v2/$k-pic.mp4 || { echo FAIL $k; return; }
+ffmpeg -v error -y -i au-$k/all.mp3 -af "adelay=100:all=1" -ar 48000 v2/$k-vo.wav; bash ../music/song.sh v2/$k-vo.wav v2/$k-pic.mp4 ../music/show.wav ../marketing-facts-videos/$o.mp4 $mus -26.5
+F=../marketing-facts-videos/$o.mp4; echo "$o $(ffprobe -v error -show_entries stream=codec_name,width,height,duration -of csv=p=0 $F|tr '\n' ' ') $(ffmpeg -i $F -af ebur128=peak=true -vf blackdetect=d=0.1:pix_th=.03 -f null - 2>&1 | grep -E ' I:|Peak:|black_start'|tail -3|tr '\n' ' ') $(ls -la $F|awk '{print $5}')"; }
+export -f one; printf '%s\n' "fclit marketing-1-lighter-in-your-probe 0" "fctrn marketing-2-trumpets-on-a-train 0" "whqui marketing-4-why-we-go-quiet 0" "fcbab marketing-3-3D-baby-not-a-photo 0" "whphy marketing-5-why-physics-feels-impossible 0" | nice -n 8 xargs -P3 -L1 bash -c 'one $0 $1 $2'; echo ALLDONE

@@ -1,0 +1,1 @@
+printf '%s\n' "axnod br-normal-lymph-node" "axbad br-abnormal-lymph-node-features" "axlev br-axillary-levels" "imtyp br-breast-implant-types" "iminr br-intracapsular-rupture" "imexr br-extracapsular-rupture" | xargs -P2 -L1 sh -c 'bash one.sh $0 $1 10' > r32.log 2>&1; echo ALLDONE >> r32.log

@@ -677,7 +677,7 @@ function DayPanel({ dayKey, posts, channelsById, library, onPick, onClose, onOpe
   const [picking, setPicking] = useState<string | null>(null);
   const choose = (sl: Slot) => { setSlot(sl); setTime(weekend ? SLOTS[sl].weekend : SLOTS[sl].weekday); };
   const choices = library.filter((p) => pickApp === 'all' || appOf(p) === pickApp)
-    .sort((a, b) => Number(b.media.length > 0) - Number(a.media.length > 0) || a.title.localeCompare(b.title));
+    .sort((a, b) => Number(isNew(b)) - Number(isNew(a)) || Number(b.media.length > 0) - Number(a.media.length > 0) || a.title.localeCompare(b.title));
   const title = fromET(y, m, d, 12).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' });
   return (
     <div className="fixed inset-0 z-40 bg-slate-900/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
@@ -758,6 +758,10 @@ function DayPanel({ dayKey, posts, channelsById, library, onPick, onClose, onOpe
   );
 }
 
+/** Loaded in the last week and not planned yet: listed first, with a "New" tag. */
+const isNew = (p: PlannedPost) =>
+  !p.dueAt && (p.status === 'idea' || p.status === 'ready') && Date.now() - Date.parse(p.createdAt) < 7 * 86400000;
+
 function Library({ posts, onOpen }: { posts: PlannedPost[]; onOpen: (p: PlannedPost) => void }) {
   const [status, setStatus] = useState<PostStatus | 'all'>('all');
   const [series, setSeries] = useState('all');
@@ -765,7 +769,10 @@ function Library({ posts, onOpen }: { posts: PlannedPost[]; onOpen: (p: PlannedP
   const allSeries = Array.from(new Set(posts.map((p) => p.series))).sort();
   const list = posts
     .filter((p) => (status === 'all' || p.status === status) && (series === 'all' || p.series === series) && (app === 'all' || appOf(p) === app))
-    .sort((a, b) => (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9') || a.id.localeCompare(b.id));
+    .sort((a, b) => Number(isNew(b)) - Number(isNew(a))
+      || (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9')
+      // No date yet: newest first.
+      || (b.createdAt ?? '').localeCompare(a.createdAt ?? '') || a.id.localeCompare(b.id));
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap gap-2">
@@ -788,7 +795,10 @@ function Library({ posts, onOpen }: { posts: PlannedPost[]; onOpen: (p: PlannedP
           <button key={p.id} onClick={() => onOpen(p)} className="text-left bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-md transition-shadow">
             <Thumb post={p} className="w-full aspect-[9/16]" />
             <div className="p-2.5 space-y-1">
-              <StatusChip status={p.status} />
+              <span className="flex flex-wrap items-center gap-1">
+                <StatusChip status={p.status} />
+                {isNew(p) && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">New</span>}
+              </span>
               <p className="text-[13px] font-semibold text-slate-900 leading-tight line-clamp-2">{p.title}</p>
               <p className="text-[11px] text-slate-500">{p.dueAt ? fmtWhen(p.dueAt) : p.series}</p>
             </div>
