@@ -36,7 +36,7 @@ eCh([[330,628],[480,590],[690,580],[850,600],[850,664],[690,676],[500,690],[350,
 eCh([[206,850-10*q],[330,776+26*q],[500,756+20*q],[600,780],[610,880],[596,990],[480,1010-30*q],[320,980-30*q],[210,910]],hi.LV);
 path(cloP([[590,772],[740,712],[960,690],[990,770],[960,846],[760,848],[606,880]]),EWL,9,true,hi.AO||EBK);
 eCh([[640,900],[780,880],[910,900],[936,990],[880,1070],[740,1084],[630,1030],[616,950]],hi.LA);
-const L=(a,b,c)=>path(cr([a,b,c]),'#fff',11);
+tisB(562,790,66,80,EBK);const L=(a,b,c)=>path(cr([a,b,c]),'#fff',11);
 L([612,884],[lerp(590,540,b.av),lerp(930,890,b.av)],[lerp(578,470,b.av),lerp(960,872,b.av)]);L([604,1010],[lerp(596,560,b.av),lerp(986,1000,b.av)],[lerp(580,510,b.av),lerp(964,990,b.av)]);
 L([650,756],[lerp(676,700,b.sv),lerp(784,744,b.sv)],[lerp(706,756,b.sv),lerp(798,738,b.sv)]);L([656,868],[lerp(676,700,b.sv),lerp(830,852,b.sv)],[lerp(706,756,b.sv),lerp(802,842,b.sv)]);
 circ(800,1150,34,EBK,EWL,7)});
@@ -154,4 +154,4 @@ traps(){trp([['If the tip','Thick, round tip?\nYou’re *cutting\nit short*',(x,
 remember(){remN([['Beside the breastbone','Beside the\n*breastbone*','#fff'],['At the tip','At *the tip*','#fff'],['Under the ribs','Under *the ribs*','#fff'],['In the notch','In *the notch*','#fff']],['Next,','Next: how to measure it'])}}
 });
 /** The aortic root that appears when a four chamber view is tilted up */
-const sct5=()=>{path(cloP([[520,870],[610,880],[620,960],[590,1040],[510,1030],[500,940]]),EWL,9,true,EBK);const b=bt(T*.8);for(const e of[-1,1])path([[560+e*50,950],[560+e*lerp(4,40,b.sv),lerp(956,1000,b.sv)]],'#fff',10)};
+const sct5=()=>{path(cloP([[520,870],[610,880],[620,960],[590,1040],[510,1030],[500,940]]),EWL,9,true,EBK);path([[566,896],[604,866]],EBK,26);const b=bt(T*.8);for(const e of[-1,1])path([[560+e*50,950],[560+e*lerp(4,40,b.sv),lerp(956,1000,b.sv)]],'#fff',10)};

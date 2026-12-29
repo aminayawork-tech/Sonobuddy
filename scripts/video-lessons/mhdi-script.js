@@ -21,7 +21,7 @@ module.exports=[
  },
  {
   "id": "clues",
-  "text": "Look for four clues. The wall moves slowly at the mitral valve. That's called E prime. The E wave is more than fourteen times E prime. The left atrium is big. And the tricuspid leak is fast. More than half of them? The heart isn't relaxing well."
+  "text": "Start with the wall at the mitral valve. How fast does it move? That's called E prime. If it's slow, the heart isn't relaxing well. Then look for signs of high pressure. The E wave is more than fourteen times E prime. The left atrium is big. And the tricuspid leak is fast. The more you find, the more likely the pressure is high."
  },
  {
   "id": "traps",
