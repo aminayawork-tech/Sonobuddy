@@ -60,6 +60,7 @@ export async function saveEmail(redis: Cfg, input: Partial<SavedEmail>, app: Ema
     audience: input.audience ? cleanAudience(input.audience) : prev?.audience ?? ALL,
     status: prev?.status ?? 'draft',
     sendOn: prev?.sendOn,
+    copyTo: prev?.copyTo,
     createdAt: prev?.createdAt ?? now,
     updatedAt: now,
   };
