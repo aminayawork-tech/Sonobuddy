@@ -37,7 +37,7 @@ eCh([[206,850-10*q],[330,776+26*q],[500,756+20*q],[600,780],[610,880],[596,990],
 path(cloP([[590,772],[740,712],[960,690],[990,770],[960,846],[760,848],[606,880]]),EWL,9,true,hi.AO||EBK);
 eCh([[640,900],[780,880],[910,900],[936,990],[880,1070],[740,1084],[630,1030],[616,950]],hi.LA);
 tisB(562,790,66,80,EBK);const L=(a,b,c)=>path(cr([a,b,c]),'#fff',11);
-if(hi.ms){const o=b.av;path(cr([[612,884],[lerp(588,556,o),lerp(908,888,o)],[lerp(562,512,o),lerp(938,918,o)],[lerp(556,506,o),lerp(966,956,o)],[lerp(574,540,o),lerp(980,984,o)]]),'#fff',15);path(cr([[604,1012],[584,1008],[560,1000]]),'#fff',15)}else{L([612,884],[lerp(590,540,b.av),lerp(930,890,b.av)],[lerp(578,470,b.av),lerp(960,872,b.av)]);L([604,1010],[lerp(596,560,b.av),lerp(986,1000,b.av)],[lerp(580,510,b.av),lerp(964,990,b.av)])}
+if(hi.ms){const o=b.av;path(cr([[612,884],[lerp(588,556,o),lerp(908,888,o)],[lerp(562,512,o),lerp(938,918,o)],[lerp(556,506,o),lerp(966,956,o)],[lerp(574,540,o),lerp(980,984,o)]]),'#fff',15);path(cr([[604,1012],[584,1008],[560,1000]]),'#fff',15)}else if(!hi.nv){L([612,884],[lerp(590,540,b.av),lerp(930,890,b.av)],[lerp(578,470,b.av),lerp(960,872,b.av)]);L([604,1010],[lerp(596,560,b.av),lerp(986,1000,b.av)],[lerp(580,510,b.av),lerp(964,990,b.av)])}
 L([650,756],[lerp(676,700,b.sv),lerp(784,744,b.sv)],[lerp(706,756,b.sv),lerp(798,738,b.sv)]);L([656,868],[lerp(676,700,b.sv),lerp(830,852,b.sv)],[lerp(706,756,b.sv),lerp(802,842,b.sv)]);
 circ(800,1150,34,EBK,EWL,7)});
 /** Apical four chamber: tip on top, right heart on the image left. low = how far the tricuspid is pushed to the tip */
