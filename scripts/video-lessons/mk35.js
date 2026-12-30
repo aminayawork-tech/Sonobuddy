@@ -8,7 +8,7 @@ lkmr:[['question',"The leak looks small on your screen. But the patient is reall
 ['traps',"Two exam traps. A jet that hugs the wall looks smaller than it really is. And if a muscle suddenly tears, the left atrium can still be normal size. It hasn't had time to stretch."],
 ['remember',"Here's the line to remember. Don't trust the color. Measure the neck. And check the pulmonary veins. Now try the quick check. Next, a leaky aortic valve."]],
 lkar:[['question',"This patient's aortic valve leaks. How can the belly tell you how bad it is?"],
-['why',"Think of a bathtub with a bad plug. A tiny leak, and the water drops slowly. A big leak, and it's gone fast."],
+['why',"Think of a tub with a bad plug. A tiny leak, and the water drops slowly. A big leak, and it's gone fast."],
 ['cause',"Why does it leak? Sometimes the flaps are damaged. And sometimes the flaps are fine, but the aorta got too wide, so they can't meet in the middle."],
 ['jet',"First, look at the jet, just below the valve. How much of the space does it fill? Under twenty five percent is mild. Sixty five percent or more is severe."],
 ['time',"Next, how fast does the pressure drop? That's the half time again. But here, short is bad. Over five hundred is mild. Under two hundred is severe."],
@@ -29,7 +29,7 @@ lkmp:[['question',"In the four chamber view, this mitral valve looks like it bul
 ['view',"Use the parasternal long view. Draw a line across the ring. If a flap goes more than two millimeters past that line, into the left atrium, that's prolapse."],
 ['flail',"Now, there's something worse. If a cord breaks, the tip of the flap flips backward into the atrium. That's called a flail leaflet. The leak is usually severe."],
 ['jet',"Which way does the leak go? Away from the bad flap. So if the back flap is bad, the jet goes to the front."],
-['traps',"Two exam traps. Prolapse pushes the jet away from the bad flap. But if a flap is stuck and can't close, the jet goes toward it. And don't call prolapse from the four chamber view."],
+['traps',"Two exam traps. With prolapse, the jet goes away from the bad flap. But if a flap is stuck and can't close, the jet goes toward it. And don't call prolapse from the four chamber view."],
 ['remember',"Here's the line to remember. Long view. More than two millimeters. And the jet runs away from the bad flap. Now try the quick check. Next, an infection on the valve."]],
 lkie:[['question',"Your patient has a fever that won't go away. And there's something fuzzy moving on the valve. What could it be?"],
 ['why',"Think of leaves caught on a fence in the wind. They stick where the wind hits, and they flap all over the place."],
@@ -45,6 +45,6 @@ lkpv:[['question',"Your patient has a new valve. It has a little leak, and it ca
 ['normal',"So back to your patient. A mechanical valve has small leaks on purpose. They wash it clean. And metal makes a shadow. So both can be normal."],
 ['compare',"How do you know if it's getting worse? Compare it with the first echo after surgery. Every valve has its own normal. One number alone can fool you."],
 ['trouble',"What are the signs of trouble? If the aortic one is blocked, the flow takes longer to reach its top speed. If a valve is coming loose, it rocks. And if blood leaks around the outside of the ring, that's not normal."],
-['traps',"Two exam traps. A mechanical mitral valve hides the left atrium behind its shadow. So a leak is easy to miss. You need a T E E. And fast flow doesn't always mean it's blocked. The valve may just be too small for the patient."],
+['traps',"Two exam traps. A mechanical mitral valve hides the left atrium behind its shadow. So a leak is easy to miss. The next step is often a T E E. And fast flow doesn't always mean it's blocked. The valve may just be too small for the patient."],
 ['remember',"Here's the line to remember. Small leaks inside the ring can be normal. Leaks outside the ring are not. And always compare with the first echo. Now try the quick check. Next, hearts that get big and weak."]]};
 for(const k in S){fs.writeFileSync(k+'-script.js','module.exports='+JSON.stringify(S[k].map(([id,text])=>({id,text})),null,1));console.log(k,S[k].map(x=>x[1]).join(' ').split(/\s+/).length)}
