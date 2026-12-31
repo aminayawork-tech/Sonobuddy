@@ -86,7 +86,9 @@ public class SonoBuddyBillingPlugin extends Plugin implements PurchasesUpdatedLi
                     action.run();
                 } else {
                     if (pendingPurchaseCall == call) pendingPurchaseCall = null;
-                    call.reject("Couldn't reach Google Play. Check your connection and try again.", "unavailable");
+                    // The number is Google's own reason (3 = no billing on this phone or account).
+                    call.reject("Couldn't reach Google Play. Check your connection and try again.",
+                            "unavailable_connect_" + billingResult.getResponseCode());
                 }
             }
 
@@ -146,7 +148,9 @@ public class SonoBuddyBillingPlugin extends Plugin implements PurchasesUpdatedLi
                     || productDetailsList == null || productDetailsList.isEmpty()) {
                 PluginCall c = pendingPurchaseCall;
                 pendingPurchaseCall = null;
-                if (c != null) c.reject("That's not available yet — try again in a moment.", "unavailable");
+                // Code 0 here means Google answered but didn't offer the product.
+                if (c != null) c.reject("That's not available yet — try again in a moment.",
+                        "unavailable_product_" + billingResult.getResponseCode());
                 return;
             }
 

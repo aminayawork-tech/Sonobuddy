@@ -157,6 +157,24 @@ function beginPurchasing(kind: 'purchase' | 'restore'): boolean {
   return true;
 }
 
+/**
+ * An Android buy or restore that failed. UNIMPLEMENTED means the page never got
+ * connected to the app's Google Play code, which happens on phones with a very
+ * old Android System WebView: say what to do about it, and count the Android
+ * and WebView versions so it's clear which phones are affected.
+ */
+function androidPurchaseError(err: { message?: string; code?: string } | undefined) {
+  if (err?.code === 'UNIMPLEMENTED') {
+    const ua = navigator.userAgent;
+    const android = /Android (\d+)/.exec(ua)?.[1] ?? 'unknown';
+    const webview = /Chrome\/(\d+)/.exec(ua)?.[1] ?? 'unknown';
+    recordEvent(`paywall:result:phone:android-${android}:webview-${webview}`);
+    window.__onPurchaseError?.('This phone needs an update before it can open Google Play checkout. In the Play Store, update Android System WebView and Google Chrome, then reopen SonoBuddy and try again.', err.code);
+    return;
+  }
+  window.__onPurchaseError?.(err?.message || 'Something went wrong — please try again.', err?.code);
+}
+
 function subscribePremium(listener: () => void) {
   premiumListeners.add(listener);
   return () => { premiumListeners.delete(listener); };
@@ -268,7 +286,7 @@ export function usePremium() {
           else if (result.cancelled) window.__onPurchaseCancelled?.();
           else setPurchasing(null);
         })
-        .catch((err) => window.__onPurchaseError?.(err?.message || 'Something went wrong — please try again.', err?.code));
+        .catch(androidPurchaseError);
       return;
     }
     window.webkit?.messageHandlers?.sonobuddy?.postMessage({ action: 'purchase' });
@@ -283,7 +301,7 @@ export function usePremium() {
           else if (result.cancelled) window.__onPurchaseCancelled?.();
           else setPurchasing(null);
         })
-        .catch((err) => window.__onPurchaseError?.(err?.message || 'Something went wrong — please try again.', err?.code));
+        .catch(androidPurchaseError);
       return;
     }
     window.webkit?.messageHandlers?.sonobuddy?.postMessage({ action: 'purchaseDiscount' });
@@ -297,7 +315,7 @@ export function usePremium() {
           if (result.success) window.__onPremiumUnlocked?.('restore');
           else window.__onPurchaseError?.('No previous purchase was found for this Google account. If you bought SonoBuddy Pro before, sign in to Google Play with that account and try again.', 'restore_none');
         })
-        .catch((err) => window.__onPurchaseError?.(err?.message || 'Something went wrong — please try again.', err?.code));
+        .catch(androidPurchaseError);
       return;
     }
     window.webkit?.messageHandlers?.sonobuddy?.postMessage({ action: 'restore' });

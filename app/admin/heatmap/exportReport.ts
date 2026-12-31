@@ -36,7 +36,7 @@ export interface DayForExport {
 }
 
 const LABELS: Record<string, string> = {
-  ios: 'iOS app', android: 'Android app', web: 'Website', iostest: 'iOS TestFlight (test data)', androidtest: 'Android test purchases',
+  ios: 'iOS app', android: 'Android app', web: 'Website', iostest: 'iOS TestFlight (test data)', androidtest: 'Android tests and Google robots',
 };
 
 const cell = (v: string | number) => String(v).replace(/\|/g, '/').replace(/\n/g, ' ');
