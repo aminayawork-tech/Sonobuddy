@@ -1,0 +1,1 @@
+printf '%s\n' "casg ae-17-segment-model-wall-motion-scoring" "camc ae-mechanical-complications-of-mi" "cast ae-stress-echocardiography" "caan ae-lv-aneurysm-vs-pseudoaneurysm" "cate ae-coronary-territories" | xargs -P3 -L1 sh -c 'bash one.sh $0 $1 10' > r37.log 2>&1; echo ALLDONE >> r37.log
