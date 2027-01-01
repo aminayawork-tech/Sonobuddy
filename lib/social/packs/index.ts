@@ -11,6 +11,7 @@ import { threeAppsPosts } from './threeApps';
 import { janNotePosts } from './janNotes';
 import { prepVideoPosts } from './prepVideos';
 import { factVideoPosts } from './factVideos';
+import { basicsVideoPosts } from './basicsVideos';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -53,4 +54,5 @@ export const PACKS: Pack[] = [
   // Adds nothing if it's already there.
   { id: 'pack-prep-videos-2', posts: prepVideoPosts },
   { id: 'pack-fact-videos', posts: factVideoPosts },
+  { id: 'pack-basics-videos', posts: basicsVideoPosts },
 ];
