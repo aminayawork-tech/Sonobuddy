@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gate, noStore } from '@/lib/social/gate';
+import { redisCommand } from '@/lib/redis';
+import { lastDays, summarizeRecent } from '@/lib/suite/recent';
 import { missingVars, purchaseRows, remoteConfig, rpc, type SuiteApp } from '@/lib/suite/remote';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +35,7 @@ function mergeRows<T extends Record<string, unknown>>(lists: T[][], label: keyof
 const sumNum = (xs: Num[]) => xs.reduce<Num>((acc, x) => { for (const k in x ?? {}) acc[k] = (acc[k] ?? 0) + Number(x[k] ?? 0); return acc; }, {});
 
 /**
- * GET /api/suite/?app=prep|ai&kind=overview|days|day&platform=all|web|ios|android&day=YYYY-MM-DD
+ * GET /api/suite/?app=prep|ai&kind=overview|recent|days|day&platform=all|web|ios|android&day=YYYY-MM-DD
  * Same token as the analytics dashboard. "all" adds the three platforms together.
  */
 export async function GET(req: NextRequest) {
@@ -69,6 +71,23 @@ export async function GET(req: NextRequest) {
           journeys: ds.flatMap((d) => d.journeys ?? []).slice(0, 40),
         },
       }, { headers: noStore });
+    }
+    if (kind === 'recent') {
+      // This week and the week before. 14 reports per platform, so keep the answer for ten minutes.
+      const key = `suite:recent:${app}:${pf}`;
+      const cached = (await redisCommand(g.cfg, ['GET', key])) as string | null;
+      if (cached) return NextResponse.json({ connected: true, recent: JSON.parse(cached) }, { headers: noStore });
+      const list = lastDays(14);
+      const rows = (await Promise.all(platforms.map(async (platform) => {
+        const have = await rpc<{ day: string }[]>(app, g.cfg, 'analytics_days', { p_platform: platform, p_env: 'prod' });
+        const active = new Set(have.map((d) => d.day));
+        return Promise.all(list.filter((day) => active.has(day)).map(async (day) => ({
+          day, platform, report: await rpc<Day>(app, g.cfg, 'analytics_day', { p_platform: platform, p_env: 'prod', p_day: day }),
+        })));
+      }))).flat();
+      const recent = summarizeRecent(list, rows);
+      await redisCommand(g.cfg, ['SET', key, JSON.stringify(recent), 'EX', '600']);
+      return NextResponse.json({ connected: true, recent }, { headers: noStore });
     }
     if (kind === 'revenue') {
       const rows = await purchaseRows(app, g.cfg);

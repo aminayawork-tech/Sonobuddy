@@ -13,11 +13,24 @@ export interface DayBar {
 
 const fmt = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
+/** Adds the days with nothing recorded as zeros, so quiet days show as gaps. */
+function everyDay(data: DayBar[]): DayBar[] {
+  if (data.length < 2) return data;
+  const byDay = new Map(data.map((d) => [d.day, d]));
+  const out: DayBar[] = [];
+  const end = Date.parse(`${data[data.length - 1].day}T12:00:00Z`);
+  for (let t = Date.parse(`${data[0].day}T12:00:00Z`); t <= end && out.length < 400; t += 864e5) {
+    const day = new Date(t).toISOString().slice(0, 10);
+    out.push(byDay.get(day) ?? { day, value: 0 });
+  }
+  return out.length ? out : data;
+}
+
 /**
  * Bar chart by day. Hover (or tap, on a phone) a day to see its total; the
  * header shows the total for the whole range when nothing is selected.
  */
-export default function DayBars({ data, unit, barClass = 'bg-sky-500/80', height = 'h-28' }: {
+export default function DayBars({ data: given, unit, barClass = 'bg-sky-500/80', height = 'h-28' }: {
   data: DayBar[];
   /** Plural label for the value, e.g. "sessions". */
   unit: string;
@@ -25,6 +38,7 @@ export default function DayBars({ data, unit, barClass = 'bg-sky-500/80', height
   height?: string;
 }) {
   const [i, setI] = useState<number | null>(null);
+  const data = everyDay(given);
   if (!data.length) return null;
   const max = Math.max(1, ...data.map((d) => d.value));
   const total = data.reduce((s, d) => s + d.value, 0);
@@ -59,7 +73,7 @@ export default function DayBars({ data, unit, barClass = 'bg-sky-500/80', height
       >
         {data.map((d, k) => (
           <div key={d.day} className="flex-1 flex flex-col justify-end h-full">
-            <div className={`${barClass} rounded-t-[3px] min-h-[2px] transition-opacity ${i !== null && i !== k ? 'opacity-40' : ''}`} style={{ height: `${(d.value / max) * 100}%` }} />
+            <div className={`${d.value ? barClass : 'bg-slate-200'} rounded-t-[3px] min-h-[2px] transition-opacity ${i !== null && i !== k ? 'opacity-40' : ''}`} style={{ height: `${(d.value / max) * 100}%` }} />
           </div>
         ))}
       </div>

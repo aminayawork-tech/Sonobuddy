@@ -8,10 +8,13 @@
 
 import DayBars from '@/components/admin/DayBars';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpRight, Loader2 } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, CheckCircle2, Lightbulb, Loader2 } from 'lucide-react';
 import { net, STORE_CUT } from '@/lib/storeCut';
 import MonthlyRevenueChart from '@/components/admin/MonthlyRevenueChart';
-import TopCountries, { type CountryRow } from '@/components/admin/TopCountries';
+import TopCountries, { nameOf, type CountryRow } from '@/components/admin/TopCountries';
+import { PROBLEM_SCREENS, screenName, sourceName, triggerName } from '@/lib/suite/names';
+import type { Recent } from '@/lib/suite/recent';
+import { suggestionsFor, type Suggestion } from '@/lib/suite/suggestions';
 
 export type SuiteAppId = 'prep' | 'ai';
 
@@ -56,6 +59,8 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
   const [rev, setRev] = useState<Revenue | null | undefined>(undefined);
   // undefined = loading, null = the app's country SQL hasn't been run yet
   const [countries, setCountries] = useState<CountryRow[] | null | undefined>(undefined);
+  // undefined = loading, null = couldn't be read
+  const [recent, setRecent] = useState<Recent | null | undefined>(undefined);
   const [days, setDays] = useState<string[]>([]);
   const [day, setDay] = useState<string>('');
   const [dd, setDd] = useState<Day | null>(null);
@@ -76,6 +81,8 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
     let live = true;
     setLoading(true); setError(null); setConnected(true); setOv(null); setDd(null); setRev(undefined);
     get('kind=revenue').then((r) => live && r && setRev(r.revenue)).catch(() => live && setRev(null));
+    setRecent(undefined);
+    get('kind=recent').then((r) => live && r && setRecent(r.recent ?? null)).catch(() => live && setRecent(null));
     setCountries(undefined);
     get('kind=countries').then((r) => live && r && setCountries(r.countries)).catch(() => live && setCountries(null));
     Promise.all([get('kind=overview'), get('kind=days')])
@@ -140,6 +147,8 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
 
       {ov && (
         <>
+          <FixNext app={app} recent={recent} countries={countries} />
+
           <RevenueCard rev={rev} platform={platform} bar={meta.bar} color={meta.color} />
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -157,7 +166,7 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
               <div className="space-y-1.5">
                 {ov.views_by_month.map((m) => (
                   <div key={m.month} className="flex items-center gap-2 text-sm">
-                    <span className="w-16 text-slate-500 tabular-nums">{m.month}</span>
+                    <span className="w-20 text-slate-500">{monthYear(m.month)}</span>
                     <span className="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden"><span className={`block h-full ${meta.bar}`} style={{ width: `${(m.views / maxMonth) * 100}%` }} /></span>
                     <span className="w-14 text-right tabular-nums font-semibold text-slate-900">{m.views.toLocaleString()}</span>
                   </div>
@@ -167,21 +176,19 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
           </div>
 
           <div className="grid lg:grid-cols-3 gap-4">
-            <Card title="Top screens" sub="All time">
-              <Rows rows={ov.top_pages.map((r) => [r.screen, r.views])} />
-            </Card>
+            <TopScreens allTime={ov.top_pages} recent={recent} />
             <Card title="Paywall">
               <Funnel steps={[['Paywall shown', pw.views ?? 0], ['Unlock tapped', pw.unlock ?? 0], ['Purchased', pw.purchased ?? 0]]} bar={meta.bar} />
               <p className="text-[12px] text-slate-500 mt-2">Dismissed: {pw.dismissed ?? 0}</p>
               {ov.paywall_triggers.length > 0 && (
                 <>
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mt-4 mb-1">What opened it</p>
-                  <Rows rows={ov.paywall_triggers.map((r) => [r.trigger || '(none)', r.views])} />
+                  <Rows rows={ov.paywall_triggers.map((r) => [triggerName(r.trigger), r.views])} />
                 </>
               )}
             </Card>
             <Card title="Traffic sources" sub="Website, last 30 days">
-              {ov.sources.length ? <Rows rows={ov.sources.map((r) => [r.source, r.sessions])} /> : <p className="text-sm text-slate-500">No referrers recorded.</p>}
+              {ov.sources.length ? <Rows rows={ov.sources.map((r) => [sourceName(r.source), r.sessions])} /> : <p className="text-sm text-slate-500">No referrers recorded.</p>}
             </Card>
           </div>
 
@@ -210,7 +217,7 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Recent journeys</p>
                       <ol className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
                         {dd.journeys.slice(0, 20).map((j, i) => (
-                          <li key={i} className="text-[12px] text-slate-600 leading-snug">{j.join(' → ')}</li>
+                          <li key={i} className="text-[12px] text-slate-600 leading-snug">{j.map(screenName).join(' → ')}</li>
                         ))}
                       </ol>
                     </div>
@@ -223,6 +230,79 @@ export default function SuiteDashboard({ app, token }: { app: SuiteAppId; token:
       )}
     </div>
   );
+}
+
+const TONE: Record<Suggestion['tone'], { icon: typeof Lightbulb; label: string; chip: string; iconClass: string }> = {
+  problem: { icon: AlertTriangle, label: 'Fix', chip: 'bg-red-50 text-red-700', iconClass: 'text-red-600' },
+  improve: { icon: Lightbulb, label: 'Improve', chip: 'bg-amber-50 text-amber-800', iconClass: 'text-amber-600' },
+  good: { icon: CheckCircle2, label: 'Good news', chip: 'bg-emerald-50 text-emerald-700', iconClass: 'text-emerald-600' },
+};
+
+/** Suggestions worked out from the last seven days. */
+function FixNext({ app, recent, countries }: { app: SuiteAppId; recent: Recent | null | undefined; countries: CountryRow[] | null | undefined }) {
+  const [all, setAll] = useState(false);
+  if (recent === null) return null;
+  const list = recent ? suggestionsFor(app, recent, countries, nameOf) : [];
+  const shown = all ? list : list.slice(0, 3);
+  return (
+    <Card title="What to fix next" sub="From the last 7 days">
+      {recent === undefined ? <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 size={16} className="animate-spin" /> Reading this week’s numbers…</p>
+        : list.length === 0 ? <p className="text-sm text-slate-500">Nothing stands out this week. Suggestions show up once there are enough visits.</p> : (
+          <>
+            <ul className="divide-y divide-slate-100 -my-3">
+              {shown.map((s) => {
+                const t = TONE[s.tone];
+                return (
+                  <li key={s.id} className="flex gap-3 py-3">
+                    <t.icon size={18} className={`shrink-0 mt-0.5 ${t.iconClass}`} aria-hidden />
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-semibold text-slate-900 leading-snug">{s.title} <span className={`ml-1 inline-block align-[1px] rounded-full px-2 py-0.5 text-[11px] font-semibold ${t.chip}`}>{t.label}</span></p>
+                      <p className="text-[13px] text-slate-500 mt-0.5">{s.why}</p>
+                      {s.todo && <p className="text-[13px] text-slate-700 mt-1"><span className="font-semibold">Try:</span> {s.todo}</p>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            {list.length > 3 && (
+              <button onClick={() => setAll(!all)} className="mt-4 text-[13px] font-semibold text-slate-700 underline underline-offset-2">{all ? 'Show fewer' : `Show ${list.length - 3} more`}</button>
+            )}
+          </>
+        )}
+    </Card>
+  );
+}
+
+/** Most-opened screens, this week or all time, with problem screens in red. */
+function TopScreens({ allTime, recent }: { allTime: { screen: string; views: number }[]; recent: Recent | null | undefined }) {
+  const [range, setRange] = useState<'week' | 'all'>('week');
+  const view = recent === null ? 'all' : range;
+  const rows = view === 'all' ? allTime.map((r): [string, number] => [r.screen, r.views])
+    : Object.entries(recent?.week.screens ?? {}).sort((a, b) => b[1] - a[1]);
+  return (
+    <section className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <h2 className="font-bold text-slate-900">Top screens</h2>
+        {recent === null ? <span className="text-[12px] text-slate-400">All time</span> : (
+          <div className="inline-flex rounded-full border border-slate-200 p-0.5" role="group" aria-label="Time range">
+            {([['week', '7 days'], ['all', 'All time']] as const).map(([id, l]) => (
+              <button key={id} aria-pressed={range === id} onClick={() => setRange(id)}
+                className={`px-3 py-1 rounded-full text-[12px] font-semibold ${range === id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'}`}>{l}</button>
+            ))}
+          </div>
+        )}
+      </div>
+      {view === 'week' && !recent ? <p className="text-sm text-slate-500">Loading…</p>
+        : rows.length === 0 ? <p className="text-sm text-slate-500">No visits in the last 7 days.</p>
+          : <Rows rows={topWithProblems(rows).map(([s, n]) => [screenName(s), n])} problems={PROBLEM_SCREENS.map(screenName)} />}
+    </section>
+  );
+}
+
+/** The top 12, always keeping a problem screen in view even when it ranks lower. */
+function topWithProblems(rows: [string, number][]): [string, number][] {
+  const bad = rows.slice(12).filter(([s]) => PROBLEM_SCREENS.includes(s));
+  return [...rows.slice(0, 12 - bad.length), ...bad];
 }
 
 function Card({ title, sub, className = '', children }: { title: string; sub?: string; className?: string; children: React.ReactNode }) {
@@ -247,17 +327,20 @@ function Kpi({ label, value, sub, good = null }: { label: string; value: string;
   );
 }
 
-function Rows({ rows }: { rows: [string, number][] }) {
+function Rows({ rows, problems = [] }: { rows: [string, number][]; problems?: string[] }) {
   const max = Math.max(1, ...rows.map((r) => r[1]));
   return (
     <ul className="space-y-1.5">
-      {rows.slice(0, 12).map(([label, n]) => (
+      {rows.slice(0, 12).map(([label, n]) => {
+        const bad = problems.includes(label);
+        return (
         <li key={label} className="relative flex items-center justify-between gap-2 text-sm px-2 py-1 rounded-lg overflow-hidden">
-          <span className="absolute inset-y-0 left-0 bg-slate-100 rounded-lg" style={{ width: `${(n / max) * 100}%` }} />
-          <span className="relative truncate text-slate-700">{label}</span>
-          <span className="relative tabular-nums font-semibold text-slate-900">{n.toLocaleString()}</span>
+          <span className={`absolute inset-y-0 left-0 rounded-lg ${bad ? 'bg-red-100' : 'bg-slate-100'}`} style={{ width: `${(n / max) * 100}%` }} />
+          <span className={`relative truncate ${bad ? 'font-semibold text-red-700' : 'text-slate-700'}`}>{bad && <AlertTriangle size={13} className="inline mr-1 -mt-0.5" aria-label="Problem" />}{label}</span>
+          <span className={`relative tabular-nums font-semibold ${bad ? 'text-red-700' : 'text-slate-900'}`}>{n.toLocaleString()}</span>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }
@@ -284,6 +367,7 @@ const planName = (id: string) => {
   const last = id.split(/[._-]/).filter(Boolean).pop() ?? id;
   return last.charAt(0).toUpperCase() + last.slice(1);
 };
+const monthYear = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const monthLabel = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
 
 function RevenueCard({ rev, platform, bar, color }: { rev: Revenue | null | undefined; platform: string; bar: string; color: string }) {
