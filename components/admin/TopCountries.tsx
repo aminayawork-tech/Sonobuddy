@@ -11,7 +11,7 @@ export interface CountryRow { country: string; sessions: number; paywall: number
 const names = typeof Intl !== 'undefined' && 'DisplayNames' in Intl
   ? new Intl.DisplayNames(['en'], { type: 'region' })
   : null;
-const nameOf = (cc: string) => { try { return names?.of(cc) ?? cc; } catch { return cc; } };
+export const nameOf = (cc: string) => { try { return names?.of(cc) ?? cc; } catch { return cc; } };
 const flagOf = (cc: string) => String.fromCodePoint(...cc.split('').map((c) => 0x1f1a5 + c.charCodeAt(0)));
 
 /** Adds up several platforms' rows by country. */
