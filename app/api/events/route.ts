@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { redisConfig } from '@/lib/redis';
 import { analyticsDayKey } from '@/lib/date';
+import { isGoogleTestDevice } from '@/lib/google-test-devices';
 
 export const runtime = 'edge';
 
@@ -148,8 +149,12 @@ export async function POST(req: NextRequest) {
     const rawCountry = req.headers.get('x-vercel-ip-country') ?? '';
     const country = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : '';
 
+    // Google Play's own test phones go to the Android test bucket.
+    const testDevice = isGoogleTestDevice((req.headers.get('x-forwarded-for') ?? '').split(',')[0]);
+
     for (const e of events) {
-      const surface = clean(e.surface, 12);
+      const sentSurface = clean(e.surface, 12);
+      const surface = testDevice && sentSurface === 'android' ? 'androidtest' : sentSurface;
       const route = clean(e.route, 120);
       // Fall back to route for events sent by app builds that predate `path`.
       const path = clean(e.path, 160) ?? route;

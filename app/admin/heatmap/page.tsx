@@ -24,7 +24,7 @@ const SURFACE_LABELS: Record<string, string> = {
   ios: 'the iOS app',
   android: 'the Android app',
   iostest: 'iOS TestFlight builds',
-  androidtest: 'Android test purchases',
+  androidtest: 'Android tests (test purchases and Google robots)',
   web: 'the website',
 };
 function surfaceLabel(surface: string): string {
@@ -1449,7 +1449,7 @@ const SURFACES = [
   { id: 'android', label: 'Android' },
   { id: 'web', label: 'Website' },
   { id: 'iostest', label: 'iOS test' },
-  { id: 'androidtest', label: 'Android test' },
+  { id: 'androidtest', label: 'Android test + robots' },
 ];
 
 const SEARCH_BOXES: Record<string, string> = {
