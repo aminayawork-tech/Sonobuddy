@@ -1,0 +1,3 @@
+[ -f v2/$1-v.mp4 ] || { echo "MISSING $1"; exit 0; }
+ffmpeg -v error -y -i v2/$1-v.mp4 -i au-$1/all.mp3 -map 0:v -filter_complex "[1:a]aresample=48000,adelay=100:all=1,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.8:level=false,apad,aformat=channel_layouts=stereo[a]" -map "[a]" -c:v copy -c:a aac -aac_coder fast -b:a 256k -shortest -movflags +faststart v2/$2.mp4
+ffmpeg -v error -y -i v2/app-$2.mp4 -i v2/$2.mp4 -map 0:v -map 1:a -c:v copy -af "pan=mono|c0=c0" -c:a aac -aac_coder fast -b:a 112k -movflags +faststart v2/t-$1.mp4 && mv v2/t-$1.mp4 v2/app-$2.mp4; python3 click.py v2/$2.mp4
