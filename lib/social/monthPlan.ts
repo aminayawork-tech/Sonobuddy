@@ -10,6 +10,7 @@ export const PLAN_END = '2027-01-31';
 
 /** Vertical videos in the order they should go out: the most relatable first, each app mixed in. */
 const VIDEO_ORDER = [
+  'basics-gallbladder', 'basics-leg-veins', 'basics-thyroid', 'basics-kidney', 'basics-aorta', 'basics-ovary',
   'story-wrong', 'explainer-why-hard-short', 'story-bat', 'three-apps-video', 'story-zoo', 'blogvid-day',
   'story-lying', 'problem-scan-time', 'story-static', 'blogvid-shortage', 'story-cracks', 'problem-ai-read',
   'problem-knobology', 'problem-prep-cost-2', 'blogvid-benefits', 'demo-knobology-guides', 'blogvid-registries',
