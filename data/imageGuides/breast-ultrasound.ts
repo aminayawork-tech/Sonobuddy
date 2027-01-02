@@ -28,7 +28,7 @@ const skin = (t = 0.18, top = 0): Shape[] => [
 
 interface BreastOpts { glandTop?: number; glandBottom?: number; pec?: number; ribs?: boolean; fascia?: boolean; sd?: 'L' | 'R' }
 /** Standard breast wall: fat lobules + Cooper's ligaments, gland, retromammary fat, pectoralis, ribs. */
-function breast(o: BreastOpts = {}): Shape[] {
+export function breast(o: BreastOpts = {}): Shape[] {
   const gt = o.glandTop ?? 0.85, gb = o.glandBottom ?? 2.05, pec = o.pec ?? 2.4;
   const s: Shape[] = [
     ...skin(),

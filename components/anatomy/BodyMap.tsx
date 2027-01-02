@@ -149,12 +149,13 @@ function ProbeIcon({ flip }: { flip: boolean }) {
 }
 
 export default function BodyMap({
-  sex, back, system, region, pins, active, lit, probe, tone, hidePins, onProbe, onDrop,
+  sex, back, system, region, pins, active, lit, probe, long, tone, hidePins, onProbe, onDrop,
 }: {
   sex: Sex; back: boolean; system: System; region: Region; pins: Pin[];
   active: Pin | null;
   lit: string;                       // ids to light up, comma separated
   probe: P | null;                   // where the probe is, canvas units
+  long?: boolean;                    // probe turned lengthwise along the vessel or organ
   tone: 'blue' | 'green' | 'red';
   hidePins?: boolean;
   onProbe: (pin: Pin | null, at: P) => void;  // while moving
@@ -215,6 +216,8 @@ export default function BodyMap({
   const flip = !!px && px[1] > size[1] - 60;
   const ring = { blue: '#38bdf8', green: '#34d399', red: '#fb7185' }[tone];
   const dot = Math.max(1, 5.5 / k);
+  // Where the face of the probe sits: across the vessel, or turned along it.
+  const turn = active && active.spot.guides.length > 1 ? (active.spot.lie ?? 0) * active.side * (back ? -1 : 1) + (long ? 90 : 0) : 0;
 
   return (
     <div ref={box} className="relative h-full w-full overflow-hidden rounded-2xl bg-[#04101d] border border-white/10 select-none">
@@ -231,7 +234,12 @@ export default function BodyMap({
           const hot = active?.spot.id === p.spot.id && active.side === p.side;
           return <circle key={`${p.spot.id}${p.side}`} cx={p.x} cy={p.y} r={hot ? dot * 1.5 : dot * 0.8} fill={hot ? ring : '#fff'} stroke="#04101d" strokeWidth={dot * 0.35} opacity={hot ? 1 : 0.9} />;
         })}
-        {active && <circle cx={active.x} cy={active.y} r={dot * 2.6} fill="none" stroke={ring} strokeWidth={dot * 0.5} />}
+        {active && (
+          <g style={{ transform: `translate(${active.x}px, ${active.y}px) rotate(${turn}deg)`, transition: 'transform .25s' }}>
+            <rect x={-dot * 4.2} y={-dot * 0.95} width={dot * 8.4} height={dot * 1.9} rx={dot * 0.95} fill={ring} fillOpacity={0.35} stroke="#04101d" strokeWidth={dot * 0.9} />
+            <rect x={-dot * 4.2} y={-dot * 0.95} width={dot * 8.4} height={dot * 1.9} rx={dot * 0.95} fill="none" stroke={ring} strokeWidth={dot * 0.5} />
+          </g>
+        )}
       </svg>
       <span className="absolute left-2 bottom-1.5 text-[11px] font-semibold text-white/55 pointer-events-none">{back ? 'Left' : 'Right'}</span>
       <span className="absolute right-2 bottom-1.5 text-[11px] font-semibold text-white/55 pointer-events-none">{back ? 'Right' : 'Left'}</span>
