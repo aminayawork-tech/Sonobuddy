@@ -19,10 +19,11 @@ import { HERNIA_ABDOMINAL_WALL_GUIDES } from './hernia-abdominal-wall';
 import { MSK_SHOULDER_GUIDES } from './msk-shoulder';
 import { RENAL_DUPLEX_GUIDES } from './renal-duplex';
 import { BREAST_ULTRASOUND_GUIDES } from './breast-ultrasound';
+import { ANATOMY_GUIDES } from './anatomy';
 
 export type { ImageGuide } from './types';
 
-/** Every guide, keyed by id. Ids are prefixed with the protocol id. */
+/** Every guide, keyed by id. Ids are prefixed with the protocol id (anat- for the Anatomy Trainer). */
 export const IMAGE_GUIDES: Record<string, ImageGuide> = {
   ...CAROTID_GUIDES,
   ...RUQ_GUIDES,
@@ -44,4 +45,5 @@ export const IMAGE_GUIDES: Record<string, ImageGuide> = {
   ...MSK_SHOULDER_GUIDES,
   ...RENAL_DUPLEX_GUIDES,
   ...BREAST_ULTRASOUND_GUIDES,
+  ...ANATOMY_GUIDES,
 };

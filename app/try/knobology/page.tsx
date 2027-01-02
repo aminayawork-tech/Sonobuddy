@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CheckCircle2, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import PaywallModal from '@/components/PaywallModal';
 import { usePremium } from '@/hooks/usePremium';
+import { useDarkPage } from '@/hooks/useDarkPage';
 import { getDone } from '@/components/knobology/LessonShell';
 import { noteMoment } from '@/lib/review';
 import { recordEvent } from '@/lib/tap-tracking';
@@ -86,22 +87,7 @@ export default function KnobologyTrainer() {
     return () => window.removeEventListener('sb:knob-lesson-done', onDone);
   }, []);
 
-  // The trainer is dark, but the page behind it (iPhone app web view, Safari's
-  // overscroll and toolbar area) is the app's light grey, which showed as a
-  // pale band under the content. Match it while this screen is open.
-  useEffect(() => {
-    const DARK = '#020617';
-    const html = document.documentElement, body = document.body;
-    const prev = { html: html.style.backgroundColor, body: body.style.backgroundColor };
-    html.style.backgroundColor = DARK; body.style.backgroundColor = DARK;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const prevTheme = meta?.getAttribute('content') ?? null;
-    meta?.setAttribute('content', DARK);
-    return () => {
-      html.style.backgroundColor = prev.html; body.style.backgroundColor = prev.body;
-      if (meta && prevTheme !== null) meta.setAttribute('content', prevTheme);
-    };
-  }, []);
+  useDarkPage();
 
   const open = (id: string) => {
     if (locked(id)) { openPaywall('knobology'); return; }
