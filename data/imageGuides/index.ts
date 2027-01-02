@@ -20,6 +20,7 @@ import { MSK_SHOULDER_GUIDES } from './msk-shoulder';
 import { RENAL_DUPLEX_GUIDES } from './renal-duplex';
 import { BREAST_ULTRASOUND_GUIDES } from './breast-ultrasound';
 import { ANATOMY_GUIDES } from './anatomy';
+import { ANATOMY_PLANE_GUIDES } from './anatomy-planes';
 
 export type { ImageGuide } from './types';
 
@@ -46,4 +47,5 @@ export const IMAGE_GUIDES: Record<string, ImageGuide> = {
   ...RENAL_DUPLEX_GUIDES,
   ...BREAST_ULTRASOUND_GUIDES,
   ...ANATOMY_GUIDES,
+  ...ANATOMY_PLANE_GUIDES,
 };

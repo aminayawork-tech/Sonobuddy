@@ -51,13 +51,11 @@ function Fact({ title, children }: { title: string; children: React.ReactNode })
 }
 
 /** The ultrasound picture and everything to know about one spot. */
-function SpotCard({ pin, locked, onUnlock }: { pin: Pin; locked: boolean; onUnlock: () => void }) {
+function SpotCard({ pin, tab, onTab, locked, onUnlock }: { pin: Pin; tab: number; onTab: (i: number) => void; locked: boolean; onUnlock: () => void }) {
   const { spot } = pin;
-  const [tab, setTab] = useState(0);
   const [labels, setLabels] = useState(true);
   const [callouts, setCallouts] = useState<CalloutOut[]>([]);
-  useEffect(() => setTab(0), [spot.id]);
-  const guide = IMAGE_GUIDES[spot.guides[Math.min(tab, spot.guides.length - 1)][1]];
+  const guide = IMAGE_GUIDES[spot.guides[tab][1]];
   const shown = guide.scene?.annotation ?? guide.sim?.annotation ?? '';
   const otherSide = spot.both && ((pin.side === 1 && /^LT\b/.test(shown)) || (pin.side === -1 && /^RT\b/.test(shown)));
 
@@ -77,16 +75,16 @@ function SpotCard({ pin, locked, onUnlock }: { pin: Pin; locked: boolean; onUnlo
         </div>
       ) : (
         <>
+          {spot.guides.length > 1 ? (
+            <div role="group" aria-label="View" className="mx-3 mb-3 flex gap-1 rounded-xl bg-white/10 p-1">
+              {spot.guides.map(([label], i) => (
+                <button key={label} aria-pressed={i === tab} onClick={() => onTab(i)}
+                  className={clsx('flex-1 px-1.5 min-h-[42px] rounded-lg text-[14px] font-bold leading-tight', i === tab ? 'bg-white text-slate-950' : 'text-white/75')}>{label}</button>
+              ))}
+            </div>
+          ) : spot.note && <p className="px-4 pb-3 text-[13px] text-white/60 leading-snug">{spot.note}</p>}
           <GuideCanvas guide={guide} labels={labels} onCallouts={setCallouts} className="w-full h-auto" />
           <div className="flex flex-wrap items-center gap-2 px-3 py-2 bg-black">
-            {spot.guides.length > 1 && (
-              <div role="group" aria-label="Picture" className="flex rounded-full bg-white/10 p-0.5">
-                {spot.guides.map(([label], i) => (
-                  <button key={label} aria-pressed={i === tab} onClick={() => setTab(i)}
-                    className={clsx('px-3 min-h-[34px] rounded-full text-[12px] font-semibold', i === tab ? 'bg-white text-slate-900' : 'text-white/75')}>{label}</button>
-                ))}
-              </div>
-            )}
             <button aria-pressed={labels} onClick={() => setLabels((v) => !v)} className="ml-auto px-3 min-h-[34px] rounded-full bg-white/10 text-[12px] font-semibold text-white/80">
               {labels ? 'Hide labels' : 'Show labels'}
             </button>
@@ -137,6 +135,7 @@ export default function AnatomyTrainer() {
   const [back, setBack] = useState(false);
   const [pin, setPin] = useState<Pin | null>(null);
   const [probe, setProbe] = useState<P | null>([322, 590]);
+  const [view, setView] = useState(0);   // which picture: 0 across, 1 lengthwise, then extras
   const [seen, setSeen] = useState<string[]>([]);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
 
@@ -158,6 +157,7 @@ export default function AnatomyTrainer() {
   const turn = () => { setBack((b) => !b); clear(); };
 
   const select = (p: Pin) => {
+    setView((v) => (v > 1 ? 0 : v));   // stay in the same plane from spot to spot
     setPin(p); setProbe([p.x, p.y]);
     setSeen((old) => {
       if (old.includes(p.spot.id)) return old;
@@ -225,7 +225,10 @@ export default function AnatomyTrainer() {
 
   const revealed = !quiz || quiz.answered;
   const lit = pin && revealed ? (pin.spot.parts ?? [pin.spot.id]).join(',') : '';
-  const thumb = pin && revealed ? IMAGE_GUIDES[pin.spot.guides[0][1]] : null;
+  const tab = pin ? Math.min(view, pin.spot.guides.length - 1) : 0;
+  const thumb = pin && revealed ? IMAGE_GUIDES[pin.spot.guides[tab][1]] : null;
+  const canTurn = !!pin && pin.spot.guides.length > 1;
+  const long = canTurn && view === 1;
   const counted = mine.filter((s) => seen.includes(s.id)).length;
   const finished = quiz && quiz.at >= quiz.list.length;
 
@@ -274,15 +277,19 @@ export default function AnatomyTrainer() {
 
         <div className="mt-2 flex gap-2.5 h-[clamp(452px,58dvh,600px)]">
           <div className="flex-1 min-w-0">
-            <BodyMap sex={sex} back={back} system={system} region={region} pins={pins} active={revealed ? pin : null} lit={lit} probe={probe}
+            <BodyMap sex={sex} back={back} system={system} region={region} pins={pins} active={revealed ? pin : null} lit={lit} probe={probe} long={long}
               tone={quiz?.answered ? (quiz.misses < 2 ? 'green' : 'red') : 'blue'} onProbe={onMove} onDrop={onDrop} />
           </div>
           <div className="w-[128px] shrink-0 flex flex-col gap-1.5">
-            <div className="rounded-xl overflow-hidden border border-white/15 bg-black">
-              {thumb && pin
-                ? <GuideThumb key={pin.spot.id} guide={thumb} className={clsx('w-full aspect-[4/3]', isLocked(pin.spot) && 'blur-sm opacity-60')} />
-                : <div className="w-full aspect-[4/3] flex items-center justify-center text-[12px] text-white/45 text-center px-2">Ultrasound picture</div>}
-            </div>
+            {thumb && pin ? (
+              <button disabled={!canTurn} onClick={() => setView(long ? 0 : 1)} aria-label={canTurn ? `${pin.spot.guides[tab][0]} view. Turn the probe.` : pin.spot.guides[tab][0]}
+                className="rounded-xl overflow-hidden border border-white/15 bg-black text-left">
+                <GuideThumb key={`${pin.spot.id}${tab}`} guide={thumb} className={clsx('w-full aspect-[4/3]', isLocked(pin.spot) && 'blur-sm opacity-60')} />
+                <span className="flex items-center justify-between gap-1 bg-sky-500 px-2 min-h-[28px] text-[12px] font-bold text-slate-950">{pin.spot.guides[tab][0]}{canTurn && <RotateCw size={14} aria-hidden />}</span>
+              </button>
+            ) : (
+              <div className="w-full aspect-[4/3] rounded-xl border border-white/15 bg-black flex items-center justify-center text-[12px] text-white/45 text-center px-2">Ultrasound picture</div>
+            )}
             <p className="text-[13px] font-bold leading-tight min-h-[34px] flex items-center">{pin && revealed ? fullName(pin) : ''}</p>
             {REGIONS.map((r) => (
               <button key={r.id} aria-pressed={region === r.id} onClick={() => setRegion(r.id)}
@@ -322,7 +329,7 @@ export default function AnatomyTrainer() {
           </div>
         )}
 
-        {pin && revealed && <SpotCard key={pin.spot.id} pin={pin} locked={isLocked(pin.spot)} onUnlock={() => openPaywall('anatomy')} />}
+        {pin && revealed && <SpotCard key={pin.spot.id} pin={pin} tab={tab} onTab={setView} locked={isLocked(pin.spot)} onUnlock={() => openPaywall('anatomy')} />}
         <p className="text-[12px] text-white/45 text-center mt-6 leading-relaxed">A simple teaching map. Anatomy varies from person to person, so follow the vessel on your screen.</p>
       </main>
     </div>

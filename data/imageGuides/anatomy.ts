@@ -7,15 +7,15 @@ import type { Pt, Shape } from '@/components/imageGuide/engine';
  * is steered left and the artery rises to the right, so arterial flow is red.
  */
 
-const skin = (fat: number): Shape[] => [
+export const skin = (fat: number): Shape[] => [
   { kind: 'layer', top: 0, bottom: 0.08, echo: 1.0 },
   { kind: 'layer', top: 0.08, bottom: fat, echo: 0.26, texture: 'coarse' },
 ];
-const muscle = (top: number | Pt[], bottom: number | Pt[], grain = 6): Shape => ({ kind: 'layer', top, bottom, echo: 0.36, texture: 'striated', grain });
-const artery = (pts: Pt[], radius: number | number[]): Shape => ({ kind: 'tube', pts, radius, echo: 0.02, wall: { echo: 1.0, width: 0.07 }, flow: { dir: 1 } });
-const vein = (pts: Pt[], radius: number | number[]): Shape => ({ kind: 'tube', pts, radius, echo: 0.02, wall: { echo: 0.6, width: 0.04 }, flow: { dir: -1 } });
-const bone = (top: Pt[]): Shape => ({ kind: 'layer', top, bottom: top.map(([x, y]) => [x, y + 0.14] as Pt), echo: 1.25, shadow: 0.92 });
-const round = (x: number, y: number, r: number, side?: 'L' | 'R'): Shape => ({ kind: 'ellipse', c: [x, y], r: [r, r], echo: 0.02, wall: { echo: 1.0, width: 0.05 }, side });
+export const muscle = (top: number | Pt[], bottom: number | Pt[], grain = 6): Shape => ({ kind: 'layer', top, bottom, echo: 0.36, texture: 'striated', grain });
+export const artery = (pts: Pt[], radius: number | number[]): Shape => ({ kind: 'tube', pts, radius, echo: 0.02, wall: { echo: 1.0, width: 0.07 }, flow: { dir: 1 } });
+export const vein = (pts: Pt[], radius: number | number[]): Shape => ({ kind: 'tube', pts, radius, echo: 0.02, wall: { echo: 0.6, width: 0.04 }, flow: { dir: -1 } });
+export const bone = (top: Pt[]): Shape => ({ kind: 'layer', top, bottom: top.map(([x, y]) => [x, y + 0.14] as Pt), echo: 1.25, shadow: 0.92 });
+export const round = (x: number, y: number, r: number, side?: 'L' | 'R'): Shape => ({ kind: 'ellipse', c: [x, y], r: [r, r], echo: 0.02, wall: { echo: 1.0, width: 0.05 }, side });
 const pair = (x: number, y: number, rx: number, ry: number): Shape => ({ kind: 'ellipse', c: [x, y], r: [rx, ry], echo: 0.02, wall: { echo: 0.7, width: 0.04 }, side: 'L' });
 const fibula = (y: number, side: 'L' | 'R'): Shape => ({ kind: 'ellipse', c: [0.6, y], r: [0.5, 0.14], echo: 1.25, shadow: 0.94, side });
 const flat = (x: number, y: number, w: number): Shape => ({ kind: 'ellipse', c: [x, y], r: [w, 0.035], echo: 0.9, side: 'R' });
@@ -27,7 +27,7 @@ const SETTINGS = [
 ];
 const TRIPHASIC = 'At rest: sharp upstroke, a quick dip below the baseline, then a small forward wave (triphasic or multiphasic).';
 const ONSCREEN = ['The artery in long axis with color filling it.', 'The waveform with PSV marked.'];
-const BASIS = 'Follows common lower extremity arterial duplex practice (IAC vascular testing standards). Follow your department\'s protocol.';
+export const BASIS = 'Follows common lower extremity arterial duplex practice (IAC vascular testing standards). Follow your department\'s protocol.';
 const PSV = { spec: [1.1] as [number], text: 'PSV: caliper at the top of the peak', tone: 'amber' as const };
 const spectral = (peak: number) => ({ wave: 'triphasic' as const, peak, beats: 3, marks: [{ t: 1.1, label: 'PSV' }] });
 
