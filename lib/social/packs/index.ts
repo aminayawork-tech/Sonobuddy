@@ -12,6 +12,7 @@ import { janNotePosts } from './janNotes';
 import { prepVideoPosts } from './prepVideos';
 import { factVideoPosts } from './factVideos';
 import { basicsVideoPosts } from './basicsVideos';
+import { anatomyTrainerPosts } from './anatomyTrainer';
 
 /**
  * Content packs: batches of ready-made posts (files in public/social/<pack>/).
@@ -55,4 +56,5 @@ export const PACKS: Pack[] = [
   { id: 'pack-prep-videos-2', posts: prepVideoPosts },
   { id: 'pack-fact-videos', posts: factVideoPosts },
   { id: 'pack-basics-videos', posts: basicsVideoPosts },
+  { id: 'pack-anatomy-trainer', posts: anatomyTrainerPosts },
 ];

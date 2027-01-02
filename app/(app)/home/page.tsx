@@ -25,7 +25,7 @@ import {
   Waves, Footprints, BicepsFlexed, Baby, Divide, Percent,
   Siren, Hand, Map, GitMerge, Brain, ArrowDownUp, Thermometer, Filter,
   User, Layers, Calendar, Droplet, CalendarClock, Box, AudioWaveform,
-  Scale, Bone, CircleDot, ChevronRight, SlidersHorizontal,
+  Scale, Bone, CircleDot, ChevronRight, SlidersHorizontal, PersonStanding,
   type LucideIcon,
 } from 'lucide-react';
 import { protocols } from '@/data/protocols';
@@ -280,7 +280,7 @@ export default function HomePage() {
       </div>
 
       {/* Knobology Trainer */}
-      <div className="px-5 mb-7">
+      <div className="px-5 mb-3">
         <button
           onClick={() => { recordEvent('knob:home-card'); router.push('/try/knobology'); }}
           className="w-full bg-slate-900 rounded-2xl shadow-lg px-4 py-4 flex items-center gap-4 text-left active:scale-[0.99] transition-transform"
@@ -291,9 +291,28 @@ export default function HomePage() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <p className="text-[15px] font-bold text-white">Knobology Trainer</p>
-              <span className="text-[10px] font-bold uppercase tracking-wide text-sky-300 bg-sky-400/15 rounded-full px-2 py-0.5">New</span>
             </div>
             <p className="text-[12px] text-slate-400 leading-snug mt-0.5">Practice depth, gain, TGC, calipers and color Doppler on a simulated machine.</p>
+          </div>
+          <ChevronRight size={18} className="text-slate-500 shrink-0" strokeWidth={2} />
+        </button>
+      </div>
+
+      {/* Anatomy Trainer */}
+      <div className="px-5 mb-7">
+        <button
+          onClick={() => { recordEvent('anatomy:home-card'); router.push('/try/anatomy'); }}
+          className="w-full bg-slate-900 rounded-2xl shadow-lg px-4 py-4 flex items-center gap-4 text-left active:scale-[0.99] transition-transform"
+        >
+          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-red-500 to-blue-600 flex items-center justify-center shrink-0 shadow-md">
+            <PersonStanding size={20} className="text-white" strokeWidth={2.2} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <p className="text-[15px] font-bold text-white">Anatomy Trainer</p>
+              <span className="text-[10px] font-bold uppercase tracking-wide text-sky-300 bg-sky-400/15 rounded-full px-2 py-0.5">New</span>
+            </div>
+            <p className="text-[12px] text-slate-400 leading-snug mt-0.5">Place a probe on the body. See which artery, vein or organ is there and how it looks.</p>
           </div>
           <ChevronRight size={18} className="text-slate-500 shrink-0" strokeWidth={2} />
         </button>
